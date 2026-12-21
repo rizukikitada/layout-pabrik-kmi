@@ -532,7 +532,7 @@ function verdict(o){const theo=o.ms.filter(m=>m.hasG).reduce((s,m)=>s+Top*m.cav/
 const otb=$('otb');
 function ui(){let out=0,gs=[];
   M.forEach(m=>{out+=m.out;const u=simT>0?m.busy/simT:0;if(m.hasG)gs.push(u);
-    const s=$('s'+m.i);s.textContent=m.stopped?(m.live?({dandori:'DANDORI PROGRESS',wait:'TUNGGU SETTER',setting:'SETTING',trouble:'STOP TROUBLE'})[m.live.phase||(m.live.dandori?'dandori':'')]||'STOP':'STOP'):PHN[m.phase];s.className='st-'+(m.stopped?'WAIT':m.phase);
+    const s=$('s'+m.i);s.textContent=m.stopped?(m.live?({dandori:'DANDORI PROGRESS',wait:'TUNGGU SETTER',setting:'SETTING',trouble:'STOP TROUBLE',off:'STOP TOTAL'})[m.live.phase||(m.live.dandori?'dandori':'')]||'STOP':'STOP'):PHN[m.phase];s.className='st-'+(m.stopped?'WAIT':m.phase);
     $('c'+m.i).textContent=m.cycles.length?avg(m.cycles).toFixed(1)+' s':'–';$('h'+m.i).textContent=m.shots;
     $('g'+m.i).textContent=m.hasG?Math.round(u*100)+'%':'manual'});
   let ok=0;
