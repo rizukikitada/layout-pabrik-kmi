@@ -160,12 +160,22 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .tm{font-size:3cqh;font-weight:800;font-variant-numeric:tabular-nums;color:var(--td);line-height:1}
 .tv .ft{font-size:1.4cqh;color:var(--tm);display:flex;justify-content:space-between;gap:.8cqw;white-space:nowrap;overflow:hidden}.tv .ft b{color:var(--ti);font-variant-numeric:tabular-nums}
 .tv .bd{display:flex;flex-direction:column;gap:.3cqh;min-height:0;overflow:hidden}
-.tv .pq{flex:1 1 0;min-height:2.6cqh;display:grid;grid-template-columns:minmax(2cqw,1fr) auto;gap:.5cqw;align-items:stretch}
+.tv .pq{flex:1 1 0;min-height:2.6cqh;display:grid;grid-template-columns:minmax(2cqw,1fr) minmax(0,1.7fr);gap:.5cqw;align-items:stretch}
 .tv .pq .im{margin:0;min-height:0}
 .tv .bd:has(.pq) .nm{display:none}
-.tv .qn{display:grid;grid-template-columns:auto auto auto auto;align-content:center;column-gap:.3cqw;row-gap:.35cqh;font:700 .95cqh/1.15 Inter,sans-serif;letter-spacing:.02em;color:var(--tm);white-space:nowrap}
-.tv .qn b{color:var(--ti);text-align:right;font-variant-numeric:tabular-nums;font-weight:800;font-size:1.35cqh;padding-right:.25cqw}
-.tv .qn .lo{color:#ffb000}.tv .qn .hi{color:#3ddc84}.tv .qn .ng{color:#ff6b6b}.tv .qn .old{color:#ffb000}
+.tv .qn{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:.35cqh;min-height:0}
+.tv .qr{--q:#8b95a3;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:.3cqh;min-height:0;padding:0 .45cqw;border:1.5px solid var(--q);border-radius:.6cqh;background:color-mix(in srgb,var(--q) 16%,transparent);white-space:nowrap;overflow:hidden}
+.tv .qr i{font:800 min(1.35cqh,.7cqw)/1 Inter,sans-serif;font-style:normal;letter-spacing:.04em;color:var(--q)}
+.tv .qr b{text-align:center;font:700 min(3cqh,1.25cqw)/1 "Consolas","Lucida Console",ui-monospace,monospace;color:#fff;letter-spacing:.06em;background:#0008;border-radius:.4cqh;padding:.25cqh .3cqw;text-shadow:0 0 .8cqh currentColor}
+.tv .qr b s{text-decoration:none;opacity:.25;text-shadow:none}.tv .qr.est{border-style:dashed}
+.tv .qr.qp{--q:#4da3ff}.tv .qr.qa{--q:#ffb000}.tv .qr.qa.hi{--q:#3ddc84}.tv .qr.qa.lo b{color:#ffcf5c}.tv .qr.qa.hi b{color:#7dffb3}.tv .qr.qo{--q:#2ec4b6}.tv .qr.qg{--q:#ff5c5c}.tv .qr.qg b{color:#ff9a9a}
+.tv .qr.qa.old{border-style:dashed}
+.tv .groups:not(.s-lama):not(.s-baru) .pq{grid-template-columns:minmax(1.5cqw,.7fr) minmax(0,2.3fr)}
+.tv .groups:not(.s-lama):not(.s-baru) .qn{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.3cqh .25cqw}
+.tv .groups:not(.s-lama):not(.s-baru) .qr{padding:0 .3cqw}
+.tv .groups:not(.s-lama):not(.s-baru) .qr{flex-direction:row;justify-content:space-between;align-items:center;gap:.15cqw;padding:0 .2cqw;border-width:1px}
+.tv .groups:not(.s-lama):not(.s-baru) .qr i{font-size:0}.tv .groups:not(.s-lama):not(.s-baru) .qr i::before{content:attr(data-s);font-size:min(.85cqh,.42cqw)}
+.tv .groups:not(.s-lama):not(.s-baru) .qr b{font-size:min(1.3cqh,.62cqw);padding:.1cqh .12cqw;letter-spacing:0;text-shadow:none}
 .tv .im{flex:1 1 0;min-height:0;display:block;background:#e4ebe7;border-radius:.8cqh;overflow:hidden;margin-top:.2cqh}
 .tv .im img{width:100%;height:100%;object-fit:contain;display:block}
 .tv .t.dan .im{opacity:.45}
@@ -501,8 +511,9 @@ function qcOf(m){const e=ST.machines[m.id],q=(ST.qc||{})[m.id],day=ST.day||new D
   const cur=q&&q.day===day?q:null,ok=cur?cur.ok:0,ng=cur?cur.ng:0;let plan=cur&&cur.plan!=null?cur.plan:null,est=false;
   if(plan==null&&e&&!e.stop&&e.ct&&stat(m)==='run'){const t0=Math.max(h0,Date.parse(e.sEnd||e.xEnd||e.oEnd||e.at));plan=Math.max(0,Math.round(pcs(e)*(Date.now()-t0)/36e5));est=true}
   const last=q&&q.last;return{ok,ng,act:ok+ng,plan,est,n:cur?cur.n:0,last,lastAge:last?Date.now()-Date.parse(last.at):1e13}}
+const dg=v=>{if(v==null)return '<s>-----</s>';const t=String(Math.min(99999,Math.round(v))).padStart(5,'0'),k=t.match(/^0*/)[0].length,z=Math.min(k,4);return `<s>${t.slice(0,z)}</s>${t.slice(z)}`};
 const qcHtml=(q,run)=>{const r=q.plan?q.act/q.plan:null,cls=r==null?'':r>=.95?'hi':'lo';
-  return `<span class="qn" title="${q.last?'Cek QC terakhir '+jam(q.last.at)+' oleh '+esc(q.last.by):'Belum ada cek QC hari ini'}"><span>PLAN</span><b>${q.plan==null?'–':(q.est?'~':'')+fn(q.plan)}</b><span class="${run&&q.lastAge>135*6e4?'old':''}">ACTUAL</span><b class="${cls}">${fn(q.act)}</b><span>OK</span><b>${fn(q.ok)}</b><span>NG</span><b class="${q.ng?'ng':''}">${fn(q.ng)}</b></span>`};
+  return `<span class="qn" title="${q.last?'Cek QC terakhir '+jam(q.last.at)+' oleh '+esc(q.last.by):'Belum ada cek QC hari ini'}"><span class="qr qp${q.est?' est':''}"><i data-s="PLN${q.est?'~':''}">PLAN${q.est?' ~CT':''}</i><b>${dg(q.plan)}</b></span><span class="qr qa ${cls} ${run&&q.lastAge>135*6e4?'old':''}"><i data-s="ACT">ACTUAL</i><b>${dg(q.act)}</b></span><span class="qr qo"><i data-s="OK">OK</i><b>${dg(q.ok)}</b></span><span class="qr qg"><i data-s="NG">NG</i><b>${dg(q.ng)}</b></span></span>`};
 
 /* ---------- peta ---------- */
 const P=(x,y)=>[x*K,(PH-y)*K],map=$('map');
