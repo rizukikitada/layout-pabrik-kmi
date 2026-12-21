@@ -113,8 +113,8 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .ttl{flex:1 0 auto}.tv .ttl b{display:block;font-size:2.9cqh;letter-spacing:.04em;white-space:nowrap}.tv .ttl span{font-size:1.8cqh;color:var(--tm);white-space:nowrap}
 .tv .sum{min-width:0}
 .tv .sum{display:flex;gap:.8cqw}
-.tv .sum div{display:flex;align-items:center;gap:.6cqw;background:var(--tt);border:1px solid var(--tl);border-radius:1cqh;padding:.8cqh 1cqw}
-.tv .sum b{font-size:4.2cqh;line-height:1;font-variant-numeric:tabular-nums}.tv .sum small{font-size:1.5cqh;color:var(--tm);line-height:1.2;max-width:7em}
+.tv .sum div{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:.6cqw;align-items:center;background:var(--tt);border:1px solid var(--tl);border-radius:1cqh;padding:.6cqh .9cqw}.tv .sum .lamp{grid-row:1/3}
+.tv .sum b{font-size:4.2cqh;line-height:1;font-variant-numeric:tabular-nums}.tv .sum small{font-size:1.3cqh;color:var(--tm);line-height:1.1;white-space:nowrap}
 .tv .clock{text-align:right;font-variant-numeric:tabular-nums}.tv .clock b{display:block;font-size:4.2cqh;line-height:1}.tv .clock span{font-size:1.6cqh;color:var(--tm)}
 .tv .fs{background:transparent;border:1px solid var(--tl);color:var(--ti);border-radius:1cqh;padding:1cqh 1cqw;font:600 1.7cqh Inter,sans-serif;cursor:pointer}
 .lamp{flex:none;display:inline-block;width:var(--s,3cqh);height:var(--s,3cqh);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0,#fff0 32%),var(--c,#2c3532);box-shadow:inset 0 -.3cqh .6cqh #0006}
@@ -139,11 +139,11 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .st{font-size:2cqh;font-weight:800;letter-spacing:.05em}
 .tv .t.run .st{color:var(--tr)}.tv .t.dan .st{color:var(--td)}.tv .t.stop .st{color:var(--ts)}.tv .t.wait .st,.tv .t.wait .tm{color:#b896ff}.tv .t.set .st,.tv .t.set .tm{color:#6fb0ff}
 .tv .t.wait{border-color:#8b5cf6;background:#1d1530}.tv .t.set{border-color:#2f8cff;background:#0e1d33}.tv .t.none .st{color:var(--tm)}
-.tv .pn{font:700 1.9cqh/1.2 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.tv .pn{font:700 min(1.9cqh,.74cqw)/1.2 ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .tv .nm{font-size:1.4cqh;color:var(--tm);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .tv .tm{font-size:3cqh;font-weight:800;font-variant-numeric:tabular-nums;color:var(--td);line-height:1}
-.tv .ft{font-size:1.4cqh;color:var(--tm);display:flex;justify-content:space-between;gap:.4cqw}.tv .ft b{color:var(--ti);font-variant-numeric:tabular-nums}
-.tv .bd{display:flex;flex-direction:column;gap:.3cqh;min-height:0}
+.tv .ft{font-size:1.4cqh;color:var(--tm);display:flex;justify-content:space-between;gap:.4cqw;white-space:nowrap;overflow:hidden}.tv .ft b{color:var(--ti);font-variant-numeric:tabular-nums}
+.tv .bd{display:flex;flex-direction:column;gap:.3cqh;min-height:0;overflow:hidden}
 .tv .im{flex:1 1 0;min-height:0;display:block;background:#ffffff12;border-radius:.8cqh;overflow:hidden;margin-top:.2cqh}
 .tv .im img{width:100%;height:100%;object-fit:contain;display:block}
 .tv .t.dan .im{opacity:.45}
@@ -195,11 +195,11 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
       <img src="logo.png" alt="" onerror="this.remove()">
       <div class="ttl"><b>DANDORI &amp; PRODUKSI LIVE</b><span>PT KMI · 24 mesin injeksi</span></div>
       <div class="sum">
-        <div><i class="lamp run"></i><b id="tRun">–</b><small>Running produksi</small></div>
-        <div><i class="lamp dan"></i><b id="tDan">–</b><small>Sedang dandori</small></div>
-        <div><i class="lamp set"></i><b id="tSet">–</b><small>Tunggu setter / setting</small></div>
+        <div><i class="lamp run"></i><b id="tRun">–</b><small>Running</small></div>
+        <div><i class="lamp dan"></i><b id="tDan">–</b><small>Dandori</small></div>
+        <div><i class="lamp set"></i><b id="tSet">–</b><small>Setter</small></div>
         <div><i class="lamp stop"></i><b id="tStop">–</b><small>Stop</small></div>
-        <div><i class="lamp"></i><b id="tNone">–</b><small>Belum di-scan</small></div>
+        <div><i class="lamp"></i><b id="tNone">–</b><small>Belum scan</small></div>
       </div>
       <div class="clock"><b id="clk">--.--</b><span id="dt"></span></div>
       <button class="fs" id="tvFs" type="button">⛶ Layar penuh</button>
@@ -526,8 +526,8 @@ function renderTv(){const c={run:0,dan:0,wait:0,set:0,stop:0,none:0};
     if(t.dataset.s!==s){t.className='t '+s;t.querySelector('.lamp').className='lamp '+s;t.dataset.s=s}
     t.querySelector('.st').textContent=TSL[s];let bd='',ft='';
     if(s==='dan'){const im=imgOf(e.from)[0];bd=`<span class="tm">${clk(Date.now()-Date.parse(e.dStart))}</span><span class="nm">${e.from?'lepas '+esc(e.from):'pasang mold baru'}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>oleh <b>${esc(e.dBy)}</b></span><span>start <b>${jam(e.dStart)}</b></span>`}
-    else if(s==='wait'||s==='set'){const im=imgOf(e.code)[0],t0=s==='wait'?e.dEnd:e.sStart;bd=`<span class="tm">${clk(Date.now()-Date.parse(t0))}</span><span class="pn">${esc(e.code).split('/').join('/<wbr>')}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=s==='wait'?`<span>dandori <b>${dur(e.dMin)}</b></span><span>${esc(e.fBy||e.dBy)}</span>`:`<span>setter <b>${esc(e.sBy)}</b></span><span>start <b>${jam(e.sStart)}</b></span>`}
-    else if(s==='run'){const im=imgOf(e.code)[0];bd=`<span class="pn">${esc(e.code).split('/').join('/<wbr>')}</span><span class="nm">${esc(e.name)}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>CT <b>${e.ct||'–'}s</b> · <b>${e.cav}</b>cav</span><span><b>${pcs(e)||'–'}</b> pcs/j</span>`}
+    else if(s==='wait'||s==='set'){const im=imgOf(e.code)[0],t0=s==='wait'?e.dEnd:e.sStart;bd=`<span class="tm">${clk(Date.now()-Date.parse(t0))}</span><span class="pn">${esc(e.code).split('/').join('/')}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=s==='wait'?`<span>dandori <b>${dur(e.dMin)}</b></span><span>${esc(e.fBy||e.dBy)}</span>`:`<span>setter <b>${esc(e.sBy)}</b></span><span>start <b>${jam(e.sStart)}</b></span>`}
+    else if(s==='run'){const im=imgOf(e.code)[0];bd=`<span class="pn">${esc(e.code).split('/').join('/')}</span><span class="nm">${esc(e.name)}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>CT <b>${e.ct||'–'}s</b> · <b>${e.cav}</b>cav</span><span><b>${pcs(e)||'–'}</b> pcs/j</span>`}
     else if(s==='stop'){bd=`<span class="nm">Mesin dinyatakan stop</span>`;ft=`<span>${esc(e.by)}</span><span>${ago(e.at)}</span>`}
     else bd=`<span class="nm">Belum ada scan dandori</span>`;
     t.querySelector('.bd').innerHTML=bd;t.querySelector('.ft').innerHTML=ft;t.setAttribute('aria-label',`${m.code}: ${TSL[s]}`)});
