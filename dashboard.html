@@ -109,8 +109,15 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
   container-type:size;height:max(520px,min(calc(100vh - 150px),58vw));background:var(--tb);color:var(--ti);border-radius:14px;padding:1.2cqh 1.2cqw;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1cqh;overflow:hidden}
 .tv:fullscreen{height:100vh;width:100vw;border-radius:0}
 .tv .top{display:flex;align-items:center;gap:1.4cqw}
-.tv .top img{height:6cqh;width:6cqh;border-radius:50%;background:#fff;padding:.3cqh;object-fit:contain}
+.tv .top img{height:7cqh;width:7cqh;border-radius:50%;background:#fff;padding:.3cqh;object-fit:contain}
 .tv .ttl{flex:1 1 0;min-width:0;overflow:hidden}.tv .clock,.tv .fs{flex:none}.tv .ttl b{display:block;font-size:min(2.9cqh,1.9cqw);letter-spacing:.03em;line-height:1.1}.tv .ttl span{font-size:1.8cqh;color:var(--tm);white-space:nowrap}
+.tv .sum{display:none!important}
+.tv .ttl b{font-weight:800;letter-spacing:.06em!important;font-size:min(4.2cqh,2.3cqw)!important;display:flex!important;align-items:center;gap:1cqw;white-space:nowrap}
+.tv .ttl span{display:block;margin-top:.5cqh;font-size:1.9cqh!important;letter-spacing:.04em}.tv .ttl span i{font-style:normal;color:#e5484d;font-weight:800;padding:0 .3cqw}
+.tv .live{font:800 1.7cqh/1 Inter,sans-serif;font-style:normal;letter-spacing:.12em;color:#fff;background:#e5484d;border-radius:.6cqh;padding:.5cqh .7cqw;display:inline-flex;align-items:center;gap:.5cqw}
+.tv .live::before{content:"";width:1cqh;height:1cqh;border-radius:50%;background:#fff;animation:lv 1.4s ease-in-out infinite}
+@keyframes lv{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.tv .live::before{animation:none}}
 .tv .sum{min-width:0;flex:none}.tv .sum div{flex:none}
 .tv .sum{display:flex;gap:.8cqw}
 .tv .sum div{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:.6cqw;align-items:center;background:var(--tt);border:1px solid var(--tl);border-radius:1cqh;padding:.6cqh .9cqw}.tv .sum .lamp{grid-row:1/3}
@@ -282,7 +289,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <section class="tv" id="vTv" aria-label="Lampu status mesin">
     <div class="top">
       <img src="logo.png" alt="" onerror="this.remove()">
-      <div class="ttl"><b>DANDORI &amp; PRODUKSI LIVE</b><span>PT KMI · 24 mesin injeksi</span></div>
+      <div class="ttl"><b>INJECTION PRODUCTION MONITOR <em class="live">LIVE</em></b><span>PT KITADA MANUFACTURING INDONESIA <i>·</i> Dandori · Setting · QC · Material <i>·</i> 24 mesin injeksi</span></div>
       <div class="sum">
         <div><i class="lamp run"></i><b id="tRun">–</b><small>Running</small></div>
         <div><i class="lamp dan"></i><b id="tDan">–</b><small>Dandori</small></div>
