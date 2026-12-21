@@ -318,8 +318,8 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
     <div class="scroll"><table><thead><tr><th>Nama</th><th>PIN</th><th>Peran</th><th></th></tr></thead><tbody id="admTb"></tbody></table></div>
     <div class="row"><button type="button" class="btn alt" id="admAdd">+ Tambah orang</button><button type="button" class="btn" id="admSave">Simpan daftar PIN</button></div>
     <h3 style="margin:10px 0 0">Daftar jenis material</h3>
-    <div class="msg">Satu jenis per baris (boleh tempel dari Excel). Muncul sebagai pilihan dropdown saat tim material mengisi.</div>
-    <textarea id="admMat" rows="7" style="width:100%;font:15px/1.4 ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#fff);color:inherit" placeholder="PP J-150&#10;ABS 700-314&#10;PC LEXAN 141R"></textarea>
+    <div class="msg">Satu jenis per baris (boleh tempel dari Excel). Baris yang diawali <b>#</b> menjadi judul grup, contoh <code># RESIN MATERIAL</code>. Muncul sebagai pilihan dropdown saat tim material mengisi.</div>
+    <textarea id="admMat" rows="7" style="width:100%;font:15px/1.4 ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#fff);color:inherit" placeholder="# RESIN MATERIAL&#10;PP - 90992&#10;ABS - 91171&#10;# CHILD PART&#10;SCREW M4"></textarea>
     <div class="row"><button type="button" class="btn" id="admMatSave">Simpan daftar material</button></div>
     <div class="msg">PIN baru dibuat acak 6 angka; boleh diganti. Perubahan berlaku ±1 menit setelah disimpan. Untuk mencabut akses, hapus orangnya lalu Simpan.</div>
   </div>
@@ -728,8 +728,10 @@ async function loadLog(){try{const r=await fetch(API+'?log='+$('lgDays').value,{
   catch{$('lgTb').innerHTML='<tr><td colspan="12" class="msg">Log dandori tidak bisa dimuat (cek koneksi).</td></tr>'}}
 $('lgDays').onchange=loadLog;
 /* ---------- dropdown jenis material ---------- */
-function matOpts(last){const L=ST.matlist||[],sel=$('mJenis');
-  sel.innerHTML=(L.length?'<option value="">– pilih jenis material –</option>':'')+L.map(x=>`<option>${esc(x)}</option>`).join('')+'<option value="__lain">Lain-lain (ketik sendiri)</option>';
+function matOpts(last){const A=ST.matlist||[],L=A.filter(x=>!/^#/.test(x)),sel=$('mJenis');let h='',g=false;
+  // baris diawali # = judul grup dropdown
+  A.forEach(x=>{if(/^#/.test(x)){h+=(g?'</optgroup>':'')+`<optgroup label="${esc(x.replace(/^#+\s*/,''))}">`;g=true}else h+=`<option>${esc(x)}</option>`});if(g)h+='</optgroup>';
+  sel.innerHTML=(L.length?'<option value="">– pilih jenis material –</option>':'')+h+'<option value="__lain">Lain-lain (ketik sendiri)</option>';
   sel.value=last&&L.includes(last)?last:L.length?'':'__lain';$('mJenisL').value=last&&!L.includes(last)?last:'';$('mJenisLW').hidden=sel.value!=='__lain'}
 $('mJenis').onchange=()=>{$('mJenisLW').hidden=$('mJenis').value!=='__lain';if(!$('mJenisLW').hidden)$('mJenisL').focus()};
 /* ---------- log isi material ---------- */
