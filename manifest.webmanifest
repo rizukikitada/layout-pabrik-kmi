@@ -3,7 +3,7 @@
  "short_name": "Produksi KMI",
  "start_url": "dashboard.html",
  "scope": "./",
- "display": "standalone",
+ "display": "fullscreen",
  "background_color": "#0f1513",
  "theme_color": "#00463c",
  "lang": "id",
@@ -20,5 +20,10 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
- ]
+ ],
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any"
 }

@@ -192,10 +192,17 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .hpbar{display:none}
 @media(max-width:700px){
   .hpbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:light-dark(#ffffffee,#0f1513ee);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
-  .hpbar .btn{flex:1;min-height:56px;font-size:17px}.hpbar .btn.alt{flex:0 0 auto}
+  .hpbar .btn{flex:1;min-height:56px;font-size:17px;white-space:nowrap;padding-inline:14px}.hpbar .btn.alt{flex:0 0 auto}
+  .views{gap:6px!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}.views .btn{flex:none;min-height:40px;padding:6px 11px;font-size:14px}
+  .live{font-size:13px;margin:4px 0 8px}
   body{padding-bottom:90px}
   #vbFs{display:none}
 }
+/* layar penuh (tombol ⛶ atau dibuka dari ikon di layar utama HP): sembunyikan menu & judul */
+body.fs>nav,body.fs>footer,body.fs header.band,body.fs .views .msg{display:none!important}
+@media (display-mode:fullscreen),(display-mode:standalone){body>nav,body>footer,header.band,.views .msg{display:none!important}}
+@media (display-mode:fullscreen){#hpFs{display:none!important}}
+body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-top))}
 @media(prefers-reduced-motion:reduce){.hpc .dt{animation:none!important}}
 #qrd{width:min(520px,94vw);border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--ink)}#qrd::backdrop{background:#000a}
 #reader3{width:100%;min-height:260px;background:#000;border-radius:12px;overflow:hidden}
@@ -351,7 +358,7 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
   <button type="button" class="btn alt small" id="bMode"></button>
 </form></dialog>
 
-<div class="hpbar" id="hpBar"><button type="button" class="btn" id="hpScan">📷 Scan QR mesin</button><a class="btn alt" href="panduan.html">Panduan</a></div>
+<div class="hpbar" id="hpBar"><button type="button" class="btn" id="hpScan">📷 Scan QR</button><a class="btn alt" href="panduan.html">Panduan</a><button type="button" class="btn alt" id="hpFs" aria-label="Layar penuh" title="Layar penuh">⛶</button></div>
 <dialog id="qrd" aria-label="Scan QR mesin"><div class="dlg" style="display:grid;gap:12px">
   <h2 style="margin:0">Scan QR mesin</h2>
   <div id="reader3"></div>
@@ -670,11 +677,13 @@ function renderTv(){const c={run:0,dan:0,wait:0,set:0,trb:0,off:0,stop:0,none:0}
 setInterval(renderTv,1000);
 /* layar penuh (TV: hanya lampu; peta: seluruh halaman) + kunci landscape di HP/tablet */
 async function full(){try{if(document.fullscreenElement)return await document.exitFullscreen();await (VIEW==='tv'?$('vTv'):document.documentElement).requestFullscreen({navigationUI:'hide'})}catch{}
-  try{if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch{}}
-$('vbFs').onclick=full;$('tvFs').onclick=full;
+  try{if(document.fullscreenElement&&VIEW==='tv'&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch{}}
+$('vbFs').onclick=full;$('tvFs').onclick=full;$('hpFs').onclick=full;
+if(!document.documentElement.requestFullscreen)$('hpFs').hidden=true; /* iPhone: pakai "Tambahkan ke Layar Utama" */
 document.addEventListener('fullscreenchange',()=>{const t=document.fullscreenElement?'✕ Keluar layar penuh':'⛶ Layar penuh';$('vbFs').textContent=t;$('tvFs').textContent=t;
+  document.body.classList.toggle('fs',document.fullscreenElement===document.documentElement);$('hpFs').textContent=document.fullscreenElement?'✕':'⛶';$('hpFs').setAttribute('aria-label',document.fullscreenElement?'Keluar layar penuh':'Layar penuh');
   /* dialog harus di dalam elemen layar penuh supaya tetap terlihat */
-  const host=document.fullscreenElement&&document.fullscreenElement!==document.documentElement?document.fullscreenElement:document.body;['det','dlg','adm'].forEach(id=>host.append($(id)))});
+  const host=document.fullscreenElement&&document.fullscreenElement!==document.documentElement?document.fullscreenElement:document.body;['det','dlg','adm','qrd'].forEach(id=>host.append($(id)))});
 let wl=null;async function wake(){try{if('wakeLock'in navigator&&document.visibilityState==='visible')wl=await navigator.wakeLock.request('screen')}catch{}}
 document.addEventListener('visibilitychange',wake);wake();
 setView(VIEW);
