@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panduan tim · PT Kitada Manufacturing Indonesia</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#0f1714,#e6efeb);--mute:light-dark(#56635e,#9db0a8);--line:light-dark(#dbe3df,#26332e);--panel:light-dark(#f5f8f6,#16201c);--head:#00463c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 16px 100px}
+h1{font:800 28px/1.15 'Inter Tight',Inter,sans-serif;margin:8px 0 6px}
+h2{font:800 22px/1.2 Inter,sans-serif;margin:34px 0 10px;scroll-margin-top:72px}
+h3{font:700 18px/1.3 Inter,sans-serif;margin:0 0 4px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:15px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:var(--bg);scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;font:600 15px Inter,sans-serif;padding:9px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:42px;display:inline-flex;align-items:center}
+.tabs a.on{background:var(--head);border-color:var(--head);color:#fff}
+.role{display:inline-block;font:700 13px Inter,sans-serif;padding:3px 10px;border-radius:99px;color:#fff;margin-bottom:6px}
+.r-d{background:#c08a00}.r-s{background:#2f8cff}.r-m{background:#0fa3a3}.r-a{background:#00463c}.r-t{background:#56635e}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:10px 0}
+.step .n{grid-row:1/4;width:36px;height:36px;border-radius:50%;background:var(--head);color:#fff;font:800 18px Inter,sans-serif;display:grid;place-items:center}
+.step img{grid-column:2;width:min(100%,300px);border-radius:12px;border:1px solid var(--line);margin-top:8px;display:block}
+.step img.wide{width:100%}
+.lamps{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.lamps div{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:15px}
+.lamps i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 -3px 6px #0005}
+.tip{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#e0a100 14%,var(--bg));border:1px solid color-mix(in srgb,#e0a100 40%,var(--bg));font-size:15px;margin:10px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:700 17px Inter,sans-serif;min-height:54px;padding:12px 18px;border-radius:12px;background:var(--head);color:#fff;text-decoration:none;width:100%}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.qrs figure{margin:0;padding:10px;border:1px solid var(--line);border-radius:12px;text-align:center;background:#fff;color:#111}
+.qrs figcaption{font:700 14px Inter,sans-serif}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--panel)}
+summary{font-weight:700;cursor:pointer}
+@media print{.tabs,nav,footer,.noprint{display:none!important}body{background:#fff;color:#000}h2{break-before:page}.step{break-inside:avoid}}
+</style>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00463c">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<nav style="background:#0b2e28;font:600 15px Inter,system-ui,sans-serif;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px">
+<a href="index.html" style="display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none"><img src="logo.png" alt="Logo PT Kitada Manufacturing Indonesia" style="height:44px;width:44px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;flex:none"><span style="font:700 clamp(16px,2.2vw,20px)/1.2 'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:.01em">PT KITADA MANUFACTURING INDONESIA</span></a>
+<span style="display:flex;flex-wrap:wrap;gap:6px 18px">
+<a href="dashboard.html" style="color:#e6f5c8">Dashboard produksi</a>
+<a href="index.html" style="color:#e6f5c8">Layout &amp; QR mesin</a>
+<a href="simulasi-pabrik.html" style="color:#e6f5c8">Simulasi pabrik</a>
+<a href="simulasi-gantry.html" style="color:#e6f5c8">Simulasi MC 1 &amp; MC (3)</a>
+<a href="panduan.html" style="color:#e6f5c8">Panduan</a></span></nav>
+<main>
+<h1>Panduan tim: dashboard dandori &amp; produksi</h1>
+<p class="mute">Cukup pakai HP. Pilih bagian Anda di bawah. Semua langkah memakai <b>QR yang tertempel di mesin</b> dan <b>PIN pribadi</b> masing-masing.</p>
+
+<nav class="tabs" id="tabs">
+  <a href="#mulai">Mulai</a><a href="#dandori">Tim dandori</a><a href="#setter">Tim setter</a><a href="#material">Tim material</a><a href="#lampu">Arti warna</a><a href="#admin">Admin / leader</a><a href="#masalah">Masalah</a>
+</nav>
+
+<h2 id="mulai">1. Mulai pakai di HP</h2>
+<div class="step"><span class="n">1</span><h3>Buka dashboard</h3><p>Scan QR mesin pakai kamera HP, atau buka <b>Dashboard produksi</b>. Di HP otomatis tampil <b>Daftar mesin</b> dengan kartu besar.</p><img src="panduan-img/hp-daftar.jpg" alt="Daftar mesin di HP" loading="lazy"></div>
+<div class="step"><span class="n">2</span><h3>Pasang seperti aplikasi (sekali saja)</h3><p><b>Android (Chrome):</b> menu ⋮ → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.<br><b>iPhone (Safari):</b> tombol Bagikan → <b>Tambahkan ke Layar Utama</b>.<br>Setelah itu buka dari ikon <b>Produksi KMI</b> di layar HP.</p></div>
+<div class="step"><span class="n">3</span><h3>Tombol bawah</h3><p><b>📷 Scan QR mesin</b> membuka kamera langsung dari web. Arahkan ke QR mesin, layar langkah berikutnya terbuka sendiri. <b>Panduan</b> membuka halaman ini.</p></div>
+<div class="step"><span class="n">4</span><h3>PIN pribadi</h3><p>Setiap orang punya PIN sendiri dari admin. Nama Anda tercatat otomatis dari PIN. PIN cukup diketik sekali, HP akan mengingatnya. <b>Jangan pinjamkan PIN.</b></p></div>
+<p class="noprint"><a class="btn" href="dashboard.html">Buka Dashboard produksi</a></p>
+
+<h2 id="dandori"><span class="role r-d">TIM DANDORI</span><br>2. Ganti mold (dandori)</h2>
+<div class="step"><span class="n">1</span><h3>START DANDORI</h3><p>Sebelum lepas mold: scan QR mesin → masukkan PIN → tekan <b>START DANDORI</b>. Lampu mesin jadi <b>kuning berkedip</b> dan waktu mulai berjalan.</p><img src="panduan-img/hp-start.jpg" alt="Layar START DANDORI" loading="lazy"></div>
+<div class="step"><span class="n">2</span><h3>FINISH DANDORI</h3><p>Setelah mold baru terpasang: scan QR mesin yang sama → <b>Scan barcode part</b> di label mold (atau pilih dari daftar) → tekan <b>FINISH DANDORI</b>. Mesin lanjut ke <b>Tunggu setter</b> (ungu).</p><img src="panduan-img/hp-finish.jpg" alt="Layar FINISH DANDORI" loading="lazy"></div>
+<div class="tip">Kamera tidak bisa membaca barcode? Pakai <b>Foto label mold</b>, pilih dari daftar, atau ketik nomor part.</div>
+
+<h2 id="setter"><span class="role r-s">TIM SETTER</span><br>3. Setting, stop trouble &amp; stop total</h2>
+<div class="step"><span class="n">1</span><h3>START SETTING</h3><p>Mesin ungu (tunggu setter): scan QR → PIN → <b>START SETTING</b>. Lampu jadi <b>biru berkedip</b>.</p><img src="panduan-img/hp-sstart.jpg" alt="Layar START SETTING" loading="lazy"></div>
+<div class="step"><span class="n">2</span><h3>FINISH SETTING</h3><p>Part sudah OK: scan QR → isi <b>CT actual</b> dan cavity → <b>FINISH SETTING</b>. Mesin tercatat <b>RUNNING</b> (hijau).</p><img src="panduan-img/hp-sfinish.jpg" alt="Layar FINISH SETTING" loading="lazy"></div>
+<div class="step"><span class="n">3</span><h3>STOP TROUBLE (mesin berhenti di tengah produksi)</h3><p>Scan QR → <b>STOP mesin (trouble)</b> → pilih alasan → <b>STOP MESIN</b>. Lampu <b>merah berkedip</b> dan waktu stop dihitung.</p><img src="panduan-img/hp-xstop.jpg" alt="Layar STOP TROUBLE" loading="lazy"></div>
+<div class="step"><span class="n">4</span><h3>JALAN LAGI</h3><p>Setelah trouble beres: scan QR → cek CT → <b>JALAN LAGI</b>. Lama stop masuk log downtime.</p><img src="panduan-img/hp-xgo.jpg" alt="Layar JALAN LAGI" loading="lazy"></div>
+<div class="step"><span class="n">5</span><h3>STOP TOTAL (mesin dimatikan)</h3><p>Tidak ada order, PM, overhaul, libur: buka mesin → <b>STOP TOTAL mesin</b> → pilih alasan + keterangan → simpan. Tile mesin jadi <b>abu-abu bergaris</b>.</p><img src="panduan-img/hp-ostop.jpg" alt="Layar STOP TOTAL" loading="lazy"></div>
+<div class="step"><span class="n">6</span><h3>Hidupkan lagi setelah STOP TOTAL</h3><p>Part sama: <b>JALAN LAGI</b> (setter). Ganti mold: tim dandori <b>START DANDORI</b>.</p><img src="panduan-img/hp-ogo.jpg" alt="Layar JALAN LAGI setelah STOP TOTAL" loading="lazy"></div>
+
+<h2 id="material"><span class="role r-m">TIM MATERIAL HANDLING</span><br>4. Isi material</h2>
+<div class="step"><span class="n">1</span><h3>Scan QR mesin + PIN</h3><p>PIN tim material otomatis membuka layar <b>ISI MATERIAL</b>.</p></div>
+<div class="step"><span class="n">2</span><h3>Isi kg dan pilih jenis</h3><p>Isi <b>berat (kg)</b>, pilih <b>jenis material</b> dari daftar (Resin / Child part), lot boleh dikosongkan → <b>SIMPAN ISI MATERIAL</b>. Tidak ada di daftar? Pilih <b>Lain-lain</b> lalu ketik.</p><img src="panduan-img/hp-mat.jpg" alt="Layar ISI MATERIAL" loading="lazy"></div>
+<div class="tip">Isi material <b>tidak mengubah status mesin</b>. Di layar TV muncul chip toska <b>"25kg 6m"</b> (berkedip 15 menit pertama).</div>
+
+<h2 id="lampu">5. Arti warna lampu</h2>
+<div class="lamps">
+  <div><i style="background:#1fd068"></i><span><b>Hijau</b> · running produksi</span></div>
+  <div><i style="background:#ffb000"></i><span><b>Kuning kedip</b> · dandori</span></div>
+  <div><i style="background:#a47bff"></i><span><b>Ungu</b> · tunggu setter</span></div>
+  <div><i style="background:#2f8cff"></i><span><b>Biru kedip</b> · setting</span></div>
+  <div><i style="background:#ff3b3b"></i><span><b>Merah kedip</b> · stop trouble</span></div>
+  <div><i style="background:#8b95a3"></i><span><b>Abu-abu</b> · stop total</span></div>
+  <div><i style="background:#14c8c8"></i><span><b>Chip toska</b> · baru isi material</span></div>
+  <div><i style="background:#2c3532"></i><span><b>Gelap</b> · belum di-scan</span></div>
+</div>
+<div class="step"><span class="n">i</span><h3>Layar TV</h3><p>Tombol kanan bawah: <b>Semua · Mesin lama · Mesin baru · Bergantian</b>. Untuk TV lobby buka <code>dashboard.html?view=tv&amp;slide=auto</code>.</p><img class="wide" src="panduan-img/tv.jpg" alt="Layar TV" loading="lazy"></div>
+
+<h2 id="admin"><span class="role r-a">ADMIN / LEADER</span><br>6. Kelola tim &amp; data</h2>
+<div class="step"><span class="n">1</span><h3>Kelola PIN tim &amp; daftar material</h3><p>Dashboard → paling bawah → <b>Kelola PIN tim &amp; daftar material (admin)</b> → PIN admin. Tambah orang, atur <b>peran</b> (Dandori / Setter / Dandori + setter / Material handling), lalu <b>Simpan daftar PIN</b>. Daftar material: satu jenis per baris, baris diawali <b>#</b> = judul grup.</p></div>
+<div class="step"><span class="n">2</span><h3>Log &amp; laporan</h3><p>Dashboard bagian <b>Waktu dandori</b> (dandori, setting, stop trouble, stop total) dan <b>Isi material</b>. Tekan <b>Download CSV (Excel)</b>. Data yang sama tersimpan di Google Sheet <b>Data Dandori KMI</b>.</p></div>
+<div class="step"><span class="n">3</span><h3>Cetak QR panduan</h3><p>Tempel di area produksi supaya tim bisa membuka panduan bagiannya sendiri.</p></div>
+<div class="qrs" id="qrs"></div>
+
+<h2 id="masalah">7. Masalah umum</h2>
+<details><summary>"Server status tidak terhubung"</summary><p>WiFi memblokir Google. Pakai data seluler / hotspot, atau minta IT membuka akses <b>script.google.com</b>.</p></details>
+<details><summary>"PIN tidak dikenal"</summary><p>Cek lagi PIN Anda. Lupa? Minta ke admin.</p></details>
+<details><summary>"Langkah ini bukan untuk …"</summary><p>Langkah itu milik peran lain (contoh: START SETTING hanya untuk setter). Panggil orang yang sesuai.</p></details>
+<details><summary>Kamera tidak mau terbuka</summary><p>Buka web di <b>Chrome</b> (bukan browser bawaan aplikasi scanner), izinkan akses kamera. Atau scan QR mesin dengan aplikasi kamera HP.</p></details>
+<details><summary>Salah tekan / status keliru</summary><p>Lapor ke admin. Admin bisa mengoreksi atau menghapus data mesin.</p></details>
+<details><summary>Tampilan masih versi lama</summary><p>Tarik layar ke bawah untuk refresh.</p></details>
+</main>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function(){
+  // tab aktif mengikuti bagian yang sedang dibaca
+  const tabs=[...document.querySelectorAll('#tabs a')],secs=tabs.map(a=>document.querySelector(a.getAttribute('href')));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=secs.indexOf(e.target);tabs.forEach((a,j)=>a.classList.toggle('on',i===j));tabs[i].scrollIntoView({inline:'center',block:'nearest'})}}),{rootMargin:'-20% 0px -70% 0px'});
+  secs.forEach(s=>s&&io.observe(s));
+  // QR per bagian (alamat mengikuti tempat halaman dibuka)
+  const base=location.href.split('#')[0],box=document.getElementById('qrs');
+  if(!window.qrcode){box.innerHTML='<p class="mute">QR tidak termuat.</p>';return}
+  [['mulai','Mulai pakai'],['dandori','Tim dandori'],['setter','Tim setter'],['material','Tim material']].forEach(([id,l])=>{
+    const q=qrcode(0,'M');q.addData(base+'#'+id);q.make();
+    box.insertAdjacentHTML('beforeend',`<figure>${q.createSvgTag({cellSize:4,margin:2,scalable:true})}<figcaption>Panduan<br>${l}</figcaption></figure>`)});
+})();
+</script>
+<footer style="padding:18px max(4vw,16px);font:14px Inter,system-ui,sans-serif;color:#7a8580;border-top:1px solid rgba(127,127,127,.25)">© PT Kitada Manufacturing Indonesia · Layout mesin injeksi dan simulasi gantry</footer>
+</body>
+</html>

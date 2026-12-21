@@ -167,9 +167,46 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .hint{color:var(--tm)}
 @media(prefers-reduced-motion:reduce){.lamp.dan,.lamp.set,.lamp.trb,svg .m.set{animation:none}}
 #det{width:min(560px,96vw)}#det .dhead{display:flex;justify-content:flex-end;padding:10px 12px 0}#det .card{border:none;background:transparent;padding:4px 18px 18px}
+/* ---------- tampilan HP ---------- */
+.hpv{display:grid;gap:10px}
+.hpf{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.hpf::-webkit-scrollbar{display:none}
+.hpf button{flex:none;font:600 15px Inter,sans-serif;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);min-height:42px}
+.hpf button[aria-pressed="true"]{background:var(--head);border-color:var(--head);color:#fff}
+.hps{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
+.hpg{font:800 13px Inter,sans-serif;letter-spacing:.08em;color:var(--mute);margin:8px 2px 0}.hpg.baru{color:#e5484d}
+.hpc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.hpc .dt{grid-row:1/4;width:26px;height:26px;border-radius:50%;background:#4a5550;box-shadow:inset 0 -3px 6px #0005}
+.hpc .no{font:800 17px Inter,sans-serif}.hpc .no small{font-weight:600;color:var(--mute);font-size:13px;margin-left:6px}
+.hpc .tm{font:800 18px Inter,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.hpc .sx{grid-column:2/4;font:800 14px Inter,sans-serif;letter-spacing:.04em}
+.hpc .pt{grid-column:2/4;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hpc .pt b{color:var(--ink);font-family:ui-monospace,Consolas,monospace}
+.hpc .mk{grid-column:2/4;justify-self:start;font:700 12px Inter,sans-serif;color:#0b8f8f;border:1px solid #14c8c8;border-radius:99px;padding:2px 8px}
+.hpc.run{border-color:#18a95766}.hpc.run .dt{background:#1fd068}.hpc.run .sx{color:#18a957}
+.hpc.dan{border-color:#e0a100;background:color-mix(in srgb,#e0a100 10%,var(--panel))}.hpc.dan .dt{background:#ffb000;animation:hpb 1s steps(2,jump-none) infinite}.hpc.dan .sx,.hpc.dan .tm{color:#c08a00}
+.hpc.wait{border-color:#8b5cf6;background:color-mix(in srgb,#8b5cf6 10%,var(--panel))}.hpc.wait .dt{background:#a47bff}.hpc.wait .sx,.hpc.wait .tm{color:#8b5cf6}
+.hpc.set{border-color:#2f8cff;background:color-mix(in srgb,#2f8cff 10%,var(--panel))}.hpc.set .dt{background:#2f8cff;animation:hpb 1s steps(2,jump-none) infinite}.hpc.set .sx,.hpc.set .tm{color:#2f8cff}
+.hpc.trb,.hpc.stop{border-color:#e5484d;background:color-mix(in srgb,#e5484d 10%,var(--panel))}.hpc.trb .dt,.hpc.stop .dt{background:#ff3b3b}.hpc.trb .dt{animation:hpb 1s steps(2,jump-none) infinite}.hpc.trb .sx,.hpc.trb .tm,.hpc.stop .sx{color:#e5484d}
+.hpc.off{border-color:#5b6470}.hpc.off .dt{background:#8b95a3}.hpc.off .sx{color:var(--mute)}
+.hpc.none .sx{color:var(--mute)}
+@keyframes hpb{50%{opacity:.25}}
+.hpbar{display:none}
+@media(max-width:700px){
+  .hpbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:light-dark(#ffffffee,#0f1513ee);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+  .hpbar .btn{flex:1;min-height:56px;font-size:17px}.hpbar .btn.alt{flex:0 0 auto}
+  body{padding-bottom:90px}
+  #vbFs{display:none}
+}
+@media(prefers-reduced-motion:reduce){.hpc .dt{animation:none!important}}
+#qrd{width:min(520px,94vw);border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--ink)}#qrd::backdrop{background:#000a}
+#reader3{width:100%;min-height:260px;background:#000;border-radius:12px;overflow:hidden}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.map{position:static}.map svg{max-height:none}.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00463c">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
 <nav style="background:#0b2e28;font:600 15px Inter,system-ui,sans-serif;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px">
@@ -178,7 +215,8 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 <a href="dashboard.html" style="color:#e6f5c8">Dashboard produksi</a>
 <a href="index.html" style="color:#e6f5c8">Layout &amp; QR mesin</a>
 <a href="simulasi-pabrik.html" style="color:#e6f5c8">Simulasi pabrik</a>
-<a href="simulasi-gantry.html" style="color:#e6f5c8">Simulasi MC 1 &amp; MC (3)</a></span></nav>
+<a href="simulasi-gantry.html" style="color:#e6f5c8">Simulasi MC 1 &amp; MC (3)</a>
+<a href="panduan.html" style="color:#e6f5c8">Panduan</a></span></nav>
 <header class="band"><div class="in">
   <div>
     <h1>Dashboard produksi</h1>
@@ -198,11 +236,17 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 <main class="band"><div class="in">
   <p class="live" id="live"><i></i><span>Menghubungkan…</span></p>
   <div class="views" role="group" aria-label="Tampilan">
+    <button type="button" class="btn" id="vbHp" aria-pressed="false">Daftar mesin (HP)</button>
     <button type="button" class="btn" id="vbTv" aria-pressed="true">Lampu mesin (TV)</button>
     <button type="button" class="btn" id="vbMap" aria-pressed="false">Peta &amp; detail</button>
     <button type="button" class="btn alt" id="vbFs">⛶ Layar penuh</button>
     <span class="msg">Klik mesin untuk melihat detail, riwayat, dan START/FINISH dandori.</span>
   </div>
+  <section class="hpv" id="vHp" hidden aria-label="Daftar mesin untuk HP">
+    <div class="hpf" id="hpF" role="group" aria-label="Filter status"></div>
+    <input class="hps" id="hpQ" type="search" placeholder="Cari nomor mesin atau part, contoh: E05 / M015" autocomplete="off">
+    <div id="hpL" style="display:grid;gap:8px"></div>
+  </section>
   <section class="tv" id="vTv" aria-label="Lampu status mesin">
     <div class="top">
       <img src="logo.png" alt="" onerror="this.remove()">
@@ -307,6 +351,13 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
   <button type="button" class="btn alt small" id="bMode"></button>
 </form></dialog>
 
+<div class="hpbar" id="hpBar"><button type="button" class="btn" id="hpScan">📷 Scan QR mesin</button><a class="btn alt" href="panduan.html">Panduan</a></div>
+<dialog id="qrd" aria-label="Scan QR mesin"><div class="dlg" style="display:grid;gap:12px">
+  <h2 style="margin:0">Scan QR mesin</h2>
+  <div id="reader3"></div>
+  <div class="msg" id="qrMsg" aria-live="polite"></div>
+  <button type="button" class="btn alt big" id="qrX">Tutup</button>
+</div></dialog>
 <dialog id="det" aria-label="Detail mesin"><div class="dhead"><button type="button" class="btn alt small" id="detX">✕ Tutup</button></div><div id="detBody"></div></dialog>
 
 <dialog id="adm"><form class="dlg" method="dialog" autocomplete="off">
@@ -506,7 +557,7 @@ function render(){let run=0,stop=0,none=0,dan=0,set=0,tot=0;
     <td>${e&&(!e.stop||s==='wait'||s==='set'||s==='trb'||(s==='off'&&e.code))?`<b>${esc(e.code)}</b> ${esc(e.name)}`:s==='dan'&&e.from?`<span class="msg">lepas ${esc(e.from)}</span>`:'–'}</td><td>${e&&!e.stop?esc(e.proj):''}</td>
     <td class="n">${e&&!e.stop&&e.ct?e.ct:''}</td><td class="n">${e&&!e.stop?e.cav:''}</td><td class="n">${pcs(e)||''}</td>
     <td>${e?ago(e.at):''}</td><td>${e?esc(e.by):''}</td></tr>`}).join('');
-  side();renderTv()}
+  side();renderTv();renderHp()}
 
 function side(){const m=sel,box=$('side');
   if(!m){const run=M.filter(x=>stat(x)==='run').length;
@@ -544,15 +595,18 @@ async function load(){try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)t
   render()}
 
 function route(){const h=decodeURIComponent(location.hash.slice(1)).toLowerCase(),[id,act]=h.split('/');sel=byId[id]||null;
-  if(VIEW==='tv'){if(sel){$('detBody').append($('side'));if(!$('det').open)$('det').showModal()}else if($('det').open)$('det').close()}
+  if(VIEW!=='map'){if(sel){$('detBody').append($('side'));if(!$('det').open)$('det').showModal()}else if($('det').open)$('det').close()}
   render();
-  if(sel&&act==='dandori')openDlg(sel);else if(sel&&VIEW!=='tv'&&innerWidth<860)$('side').scrollIntoView({block:'start'})}
+  if(sel&&act==='dandori')openDlg(sel);else if(sel&&VIEW==='map'&&innerWidth<860)$('side').scrollIntoView({block:'start'})}
 /* ---------- tampilan lampu (TV) ---------- */
-let VIEW=new URLSearchParams(location.search).get('view')||localStorage.getItem('dashView')||'tv';
-function setView(v){VIEW=v;localStorage.setItem('dashView',v);$('vTv').hidden=v!=='tv';$('vMap').hidden=v==='tv';$('vbTv').setAttribute('aria-pressed',v==='tv');$('vbMap').setAttribute('aria-pressed',v!=='tv');
-  if(v!=='tv'&&$('det').open){$('det').close()}}
-$('vbTv').onclick=()=>setView('tv');$('vbMap').onclick=()=>{setView('map');route()};
-$('det').addEventListener('close',()=>{$('vMap').append($('side'));if(sel&&VIEW==='tv'){sel=null;history.replaceState(null,'',location.pathname+location.search);render()}});
+const HP=matchMedia('(max-width:700px)').matches,VKEY=HP?'dashViewHp':'dashView';
+let VIEW=new URLSearchParams(location.search).get('view')||localStorage.getItem(VKEY)||(HP?'hp':'tv');
+if(!['tv','map','hp'].includes(VIEW))VIEW='tv';
+function setView(v){VIEW=v;localStorage.setItem(VKEY,v);$('vTv').hidden=v!=='tv';$('vMap').hidden=v!=='map';$('vHp').hidden=v!=='hp';
+  $('vbTv').setAttribute('aria-pressed',v==='tv');$('vbMap').setAttribute('aria-pressed',v==='map');$('vbHp').setAttribute('aria-pressed',v==='hp');
+  if(v==='map'&&$('det').open){$('det').close()}}
+$('vbTv').onclick=()=>setView('tv');$('vbHp').onclick=()=>{setView('hp');renderHp()};$('vbMap').onclick=()=>{setView('map');route()};
+$('det').addEventListener('close',()=>{$('vMap').append($('side'));if(sel&&VIEW!=='map'){sel=null;history.replaceState(null,'',location.pathname+location.search);render()}});
 $('detX').onclick=()=>$('det').close();
 /* urutan: mesin lama dulu (MC 1, 2, 3 …), lalu mesin baru (1, 2, 3 …) */
 const tile=m=>`<button type="button" class="t none${m.s==='N'?' nw':''}" id="t-${m.id}" data-id="${m.id}"><span class="hd"><span class="no">${esc(m.n)}</span><span class="mc">${esc(m.code)}<br>${esc(m.ton)} T</span><i class="lamp"></i></span><span class="st"></span><span class="mt"></span><span class="bd"></span><span class="ft"></span><span class="area">${AC[m.area]}</span></button>`;
@@ -563,6 +617,39 @@ $('glE').textContent=ME.length+' mesin';$('glN').textContent=MN.length+' mesin';
 $('tvGrid').addEventListener('click',e=>{const t=e.target.closest('.t');if(t)location.hash=t.dataset.id});
 const clk=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const TSL={run:'RUNNING',dan:'DANDORI',wait:'TUNGGU SETTER',set:'SETTING',trb:'STOP TROUBLE',off:'STOP TOTAL',stop:'STOP',none:'BELUM SCAN'};
+/* ---------- daftar mesin untuk HP ---------- */
+let hpF='all';
+const HPF=[['all','Semua'],['run','Jalan'],['ds','Dandori / setter'],['stop','Stop'],['none','Belum scan']];
+const hpGrp=s=>s==='run'?'run':s==='dan'||s==='wait'||s==='set'?'ds':s==='none'?'none':'stop';
+function hpCard(m){const e=ST.machines[m.id],s=stat(m),t0=sejak(m,e),mi=(ST.mat||{})[m.id],l=mi&&mi.last,age=l?Date.now()-Date.parse(l.at):1e13;
+  const part=e&&e.code&&s!=='dan'?`<b>${esc(e.code)}</b> ${esc(e.name)}`:s==='dan'?(e.from?'lepas '+esc(e.from):'pasang mold baru'):s==='none'?'Belum ada scan dandori':'Tidak ada part';
+  const info=s==='trb'?' · '+esc(e.xWhy):s==='off'?' · '+esc(e.oWhy):s==='run'&&e.ct?` · CT ${e.ct}s · ${pcs(e)}/jam`:'';
+  return `<button type="button" class="hpc ${s}" data-id="${m.id}"><i class="dt"></i><span class="no">MC ${esc(m.n)}${m.s==='N'?' baru':''}<small>${esc(m.code)} · ${m.ton}T</small></span><span class="tm">${t0?(mins(t0)<1440?clk(Date.now()-Date.parse(t0)):dur(mins(t0))):''}</span>
+   <span class="sx">${TSL[s]}${info}</span><span class="pt">${part}</span>${l&&age<8*36e5?`<span class="mk">Material ${fkg(l.kg)} kg · ${agoS(age)} lalu</span>`:''}</button>`}
+function renderHp(){if(VIEW!=='hp')return;const q=$('hpQ').value.trim().toLowerCase().replace(/\s+/g,'');
+  const cnt={all:M.length,run:0,ds:0,stop:0,none:0};M.forEach(m=>cnt[hpGrp(stat(m))]++);
+  $('hpF').innerHTML=HPF.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${hpF===k}">${l} (${cnt[k]})</button>`).join('');
+  const ok=m=>{if(!q)return hpF==='all'||hpGrp(stat(m))===hpF;const e=ST.machines[m.id]||{};return (m.code+' mc'+m.n+' '+(e.code||'')+' '+(e.name||'')).toLowerCase().replace(/\s+/g,'').includes(q)};
+  const a=ME.filter(ok),b=MN.filter(ok);
+  $('hpL').innerHTML=(a.length?'<div class="hpg">MESIN LAMA</div>'+a.map(hpCard).join(''):'')+(b.length?'<div class="hpg baru">MESIN BARU</div>'+b.map(hpCard).join(''):'')||'<p class="msg">Tidak ada mesin yang cocok.</p>'}
+$('hpF').addEventListener('click',e=>{const b=e.target.closest('button');if(b){hpF=b.dataset.f;renderHp()}});
+$('hpQ').addEventListener('input',renderHp);
+$('hpL').addEventListener('click',e=>{const c=e.target.closest('.hpc');if(c)location.hash=c.dataset.id});
+setInterval(()=>{if(VIEW==='hp'&&!document.hidden)document.querySelectorAll('#hpL .hpc').forEach(c=>{const m=byId[c.dataset.id],t0=sejak(m,ST.machines[m.id]);if(t0&&mins(t0)<1440)c.querySelector('.tm').textContent=clk(Date.now()-Date.parse(t0))})},1000);
+/* scan QR mesin langsung dari web */
+let qr3=null;
+async function stopQr3(){const q=qr3;qr3=null;if(q){try{await q.stop()}catch{}try{q.clear()}catch{}}}
+$('hpScan').onclick=async()=>{const d=$('qrd'),msg=t=>$('qrMsg').textContent=t;d.showModal();msg('Membuka kamera… arahkan ke QR yang tertempel di mesin.');
+  if(!window.Html5Qrcode){msg('Pemindai tidak termuat. Pakai aplikasi kamera HP untuk scan QR mesin.');return}
+  if(!window.isSecureContext){msg('Kamera hanya bisa dipakai lewat alamat https (web online).');return}
+  const q=new Html5Qrcode('reader3',{verbose:false});qr3=q;
+  try{await q.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>{const k=Math.floor(Math.min(w,h)*0.7);return{width:k,height:k}}},txt=>{
+      if(qr3!==q)return;const m=String(txt).match(/mc-(ba|kl|kn)-[ne]\d{2}/i);
+      if(!m){msg('Itu bukan QR mesin. Cari QR bertuliskan kode mesin (MC-…).');return}
+      if(navigator.vibrate)navigator.vibrate(80);stopQr3();d.close();location.hash=m[0].toLowerCase()+'/dandori'},()=>{});
+    msg('Kamera aktif. Arahkan ke QR mesin, jarak ±20 cm.')}
+  catch(e){stopQr3();msg(inApp?'Kamera diblokir browser bawaan aplikasi. Buka web ini di Chrome.':'Kamera tidak bisa dibuka. Izinkan akses kamera untuk situs ini.')}};
+$('qrX').onclick=()=>$('qrd').close();$('qrd').addEventListener('close',stopQr3);
 function renderTv(){const c={run:0,dan:0,wait:0,set:0,trb:0,off:0,stop:0,none:0};
   M.forEach(m=>{const e=ST.machines[m.id],s=stat(m);c[s]++;const t=$('t-'+m.id);
     if(t.dataset.s!==s){t.className='t '+s;t.querySelector('.lamp').className='lamp '+s;t.dataset.s=s}
@@ -704,7 +791,7 @@ async function cekPin(){const pin=$('dPin').value.trim(),q=++pinSeq;$('pinMsg').
     if(!r.ok)return;
     const PR={dandori:'tim dandori',setter:'tim setter',both:'dandori + setter',material:'tim material',admin:'admin'};
     if(j.peran==='material'&&mode!=='mat'){stopCam();setMode('mat');return}
-    const salah=(mode==='mat'&&j.peran!=='material'&&j.peran!=='admin')||(j.peran==='dandori'&&/^s/.test(mode))||(j.peran==='setter'&&(mode==='start'||mode==='finish'))||(j.peran==='dandori'&&/^[xo]/.test(mode));
+    const salah=(mode==='mat'&&j.peran!=='material'&&j.peran!=='admin')||(j.peran==='dandori'&&(mode==='sstart'||mode==='sfinish'))||(j.peran==='setter'&&(mode==='start'||mode==='finish'))||(j.peran==='dandori'&&/^[xo]/.test(mode));
     $('pinMsg').innerHTML='✓ Tercatat atas nama <b>'+esc(j.nama)+'</b> ('+(PR[j.peran]||'')+') · bukan Anda? hapus lalu ketik PIN Anda'+(salah?'<br><span style="color:var(--stop)">Langkah ini bukan untuk '+(PR[j.peran]||'')+'.</span>':'')}catch{}}
 $('dPin').addEventListener('input',()=>{clearTimeout(pinT);pinT=setTimeout(cekPin,400)});
 
