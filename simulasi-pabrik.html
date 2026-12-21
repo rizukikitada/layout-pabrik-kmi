@@ -1,0 +1,678 @@
+<link rel="icon" href="logo.png">
+<title>Simulasi Gantry Pabrik · PT Kitada Manufacturing Indonesia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: plant-scale simulation for the engineering team
+   IDEA the factory layout PDF come alive, with a verdict: can one operator at the conveyor end serve two machines
+   PICTURE the 3D plant: 24 machines, gantries, two-lane conveyors in the gaps, operators walking between conveyor ends
+   COLOUR light/dark page; scene fixed CAD-black; gantry orange #ff8a1f, red #ef5b5b new, green #19c94a existing, verdict green/amber/red
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: title + figures, 3D view with controls/selected machine at right, operator verdict table, machine settings table; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f7,#0d1013);--panel:light-dark(#ffffff,#161a1f);--ink:light-dark(#0e1419,#e7ecf1);--mute:light-dark(#55606b,#9aa5b0);--line:light-dark(#d9dee3,#2a3138);--cy:#0fa9bd;--or:#ff8a1f;--red:#ef5b5b;--gr:#19c94a;--warn:#ff5a3c;--ok:light-dark(#11894a,#2fd27a);--amb:light-dark(#b86e00,#ffb02e);--bad:light-dark(#c8302a,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(16px,2.6vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1500px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:end}
+h1{font:700 clamp(28px,3.4vw,44px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:700 16px "Space Grotesk",sans-serif;margin:0 0 10px}
+.lead{color:var(--mute);margin:0;max-width:64ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.fig b{display:block;font:700 clamp(22px,2.3vw,30px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig span{font-size:13px;color:var(--mute)}
+.stage{padding-top:0}
+.stage .wrap{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}
+.view{position:relative;height:clamp(440px,74vh,860px);border-radius:12px;overflow:hidden;background:#14181c;border:1px solid var(--line)}
+.view canvas{display:block;width:100%!important;height:100%!important}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#9aa5b0}
+.cams{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.cams button,.btn{font:600 13px Inter,sans-serif;border:1px solid #3a434c;background:rgba(20,24,28,.82);color:#e7ecf1;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:36px}
+.cams button:hover{border-color:var(--cy)}
+.hud{position:absolute;left:10px;bottom:10px;right:10px;z-index:2;color:#e7ecf1;font-size:13px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.hud span{background:rgba(20,24,28,.82);border:1px solid #3a434c;border-radius:8px;padding:6px 10px}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.row{display:flex;gap:8px}
+.row .btn{flex:1;background:var(--ink);color:var(--bg);border-color:var(--ink);min-height:44px;font-size:14px}
+.row .btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.wide{width:100%;margin-top:12px;background:transparent;color:var(--ink);border-color:var(--or);min-height:42px}
+label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin-top:10px}
+label output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--or);height:28px}
+select,input[type=number]{font:15px Inter,sans-serif;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:36px}
+label select{grid-column:1/-1}
+input[type=number]{width:72px;text-align:right}
+.chip{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:12px;font-weight:700;font-size:12px;color:#fff;background:#6b7480}
+.chip.r{background:var(--red)}.chip.g{background:var(--gr)}
+.sel-h{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.sel-h b{font:700 17px "Space Grotesk",sans-serif}
+.ph{font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:var(--cy)}
+.bar.wait i{background:var(--warn);width:100%!important}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mute)}
+.kv b{display:block;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.legend{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.legend div{display:flex;gap:8px;align-items:center}
+.tbl .wrap{display:grid;gap:12px}
+.tbl h2{font-size:22px;margin:0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:color-mix(in srgb,var(--cy) 8%,transparent)}
+tbody tr.on{background:color-mix(in srgb,var(--or) 14%,transparent)}
+.st-WAIT{color:var(--warn);font-weight:600}
+.v{font-weight:700;padding:3px 10px;border-radius:12px;display:inline-block}
+.v.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.v.amb{color:var(--amb);background:color-mix(in srgb,var(--amb) 16%,transparent)}
+.v.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.v.wait{color:var(--mute);background:color-mix(in srgb,var(--mute) 12%,transparent)}
+.meter{width:110px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.meter i{display:block;height:100%}
+.note{color:var(--mute);font-size:14px;max-width:95ch;margin:0}
+.areas .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.areas h2 .ph{font:400 13px Inter,sans-serif}
+.ctrow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:14px}
+.btn.alt2{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.full{width:100%;margin-top:10px}
+tr.grp td{background:color-mix(in srgb,var(--mute) 10%,transparent);font:700 14px "Space Grotesk",sans-serif;cursor:default}
+@media(max-width:900px){.areas .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.stage .wrap,header .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+
+<nav style="background:#0b2e28;font:600 15px Inter,system-ui,sans-serif;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px">
+<a href="index.html" style="display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none"><img src="logo.png" alt="Logo PT Kitada Manufacturing Indonesia" style="height:44px;width:44px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;flex:none"><span style="font:700 clamp(16px,2.2vw,20px)/1.2 'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:.01em">PT KITADA MANUFACTURING INDONESIA</span></a>
+<span style="display:flex;flex-wrap:wrap;gap:6px 18px">
+<a href="dashboard.html" style="color:#e6f5c8">Dashboard produksi</a>
+<a href="index.html" style="color:#e6f5c8">Layout &amp; QR mesin</a>
+<a href="simulasi-pabrik.html" style="color:#e6f5c8">Simulasi pabrik</a>
+<a href="simulasi-gantry.html" style="color:#e6f5c8">Simulasi MC 1 &amp; MC (3)</a></span></nav>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Simulasi gantry dan operator satu pabrik</h1>
+    <p class="lead">24 mesin sesuai PDF layout (merah = mesin baru, hijau = existing). Atur arah robot tiap mesin ke sisi operator atau anti-operator, isi cycle time tiap mesin, lalu lihat apakah satu operator di ujung conveyor sanggup menangani dua mesin.</p>
+  </div>
+  <div class="figs">
+    <div class="fig"><b id="fOut">–</b><span>Output pabrik / jam</span></div>
+    <div class="fig"><b id="fOp">–</b><span>Operator yang sanggup</span></div>
+    <div class="fig"><b id="fN">0</b><span>Jumlah operator</span></div>
+    <div class="fig"><b id="fAvg">0%</b><span>Rata-rata utilisasi gantry</span></div>
+  </div>
+</div></header>
+
+<main class="band stage"><div class="wrap">
+  <div class="view" id="view">
+    <div class="loading" id="loading">Memuat model 3D pabrik…</div>
+    <div class="cams">
+      <button data-cam="all">Seluruh pabrik</button>
+      <button data-cam="top">Atas (layout)</button>
+      <button data-cam="rowT">Baris atas</button>
+      <button data-cam="colL">Kolom kiri</button>
+      <button data-cam="colR">Kolom kanan</button>
+      <button data-cam="sel">Mesin terpilih</button>
+    </div>
+    <div class="hud"><span>Waktu sim: <b id="hT">0:00</b></span><span>Total part selesai: <b id="hP">0</b></span></div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Kontrol</h2>
+      <div class="row"><button class="btn" id="play">Pause</button><button class="btn alt" id="reset">Reset</button></div>
+      <label for="spd">Kecepatan simulasi <output id="oSpd">4×</output><input type="range" id="spd" min="0.5" max="12" step="0.5" value="4"></label>
+      <label for="top">Waktu kerja operator per part (dikali cavity) <output id="oTop">10 s</output><input type="range" id="top" min="2" max="40" step="1" value="10"></label>
+      <div class="ph">Inspeksi, potong gate, dan packing satu part di ujung conveyor.</div>
+      <label for="ctf">Faktor cycle time semua mesin <output id="oCtf">100%</output><input type="range" id="ctf" min="50" max="150" step="5" value="100"></label>
+      <label for="gv">Kecepatan sumbu gantry <output id="oGv">1.5 m/s</output><input type="range" id="gv" min="0.5" max="3" step="0.1" value="1.5"></label>
+      <label for="gMode" style="grid-template-columns:1fr">Gantry dipasang di
+        <select id="gMode"><option value="all">Semua 24 mesin</option><option value="new">Hanya mesin baru (merah, 13)</option><option value="exist">Hanya mesin existing (11)</option></select></label>
+      <button class="btn wide" id="pair">Pasangkan otomatis: 2 mesin, 1 operator</button>
+    </div>
+    <div class="card" id="sel">
+      <div class="sel-h"><span class="chip" id="sChip">–</span><b id="sName">Pilih mesin</b></div>
+      <div class="ph" id="sInfo">Klik mesin di model 3D atau baris di tabel.</div>
+      <div class="ph" id="sPh">–</div><div class="bar" id="sBar"><i></i></div>
+      <div class="kv"><div>Shot<b id="sSh">0</b></div><div>Cycle aktual<b id="sCy">–</b></div><div>Antre di conveyor<b id="sQ">0</b></div></div>
+      <label for="sCt">Cycle time mesin ini <output id="oSCt">–</output><input type="range" id="sCt" min="10" max="120" step="1" value="30"></label>
+      <div class="two">
+        <label for="sDir" style="grid-template-columns:1fr">Robot ke<select id="sDir"><option value="op">Sisi operator</option><option value="anti">Sisi anti-operator</option></select></label>
+        <label for="sOpS" style="grid-template-columns:1fr">Sisi operator<select id="sOpS"></select></label>
+      </div>
+      <label for="sOpr" style="grid-template-columns:1fr">Operator produksi<select id="sOpr"></select></label>
+      <div class="ph" id="sG" style="margin-top:8px">–</div>
+    </div>
+    <div class="card legend">
+      <div><span class="chip r">1</span>Lingkaran merah: mesin baru (13)</div>
+      <div><span class="chip g">5</span>Lingkaran hijau: mesin existing (4)</div>
+      <div><span class="chip">9</span>Tanpa tanda: existing (7)</div>
+      <div><span class="chip" style="background:#ffd23f;color:#14181c">O</span>Operator berdiri di ujung conveyor</div>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band tbl areas" style="padding-top:0"><div class="wrap">
+  <h2>Setting per area</h2>
+  <p class="note">Satu pengaturan berlaku untuk semua mesin di area itu. Setelah itu mesin tertentu masih bisa diubah sendiri di tabel bawah.</p>
+  <div class="grid" id="areas"></div>
+</div></section>
+
+<section class="band tbl" style="padding-top:0"><div class="wrap">
+  <h2>Bisa atau tidak: 1 operator untuk 2 mesin</h2>
+  <p class="note">Operator berdiri di ujung conveyor. Setiap part yang sampai harus dikerjakan operator; kalau tidak terkejar, part menumpuk di conveyor. Beban teoretis = waktu kerja per part ÷ cycle time, dijumlah untuk semua mesin milik operator itu. Kesimpulan diambil dari hasil simulasi setelah 2 menit waktu sim.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Operator</th><th>Mesin</th><th class="n">Jarak antar ujung conveyor</th><th>Beban teoretis</th><th>Utilisasi simulasi</th><th class="n">Antrean sekarang / maks</th><th>Kesimpulan</th></tr></thead>
+    <tbody id="otb"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band tbl" style="padding-top:0"><div class="wrap">
+  <h2>Setting tiap mesin</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>No.</th><th>Mesin</th><th>Tipe (Powerjet)</th><th>Area</th><th>Status</th><th class="n">Ton</th><th>Part (data Excel)</th><th class="n">CT (s)</th><th>Robot ke</th><th>Operator</th><th>Fase</th><th class="n">Cycle aktual</th><th class="n">Shot</th><th class="n">Util. gantry</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <p class="note">Posisi dan ukuran mesin diambil dari koordinat di PDF (sekitar 1 pt = 37,4 mm, dicek terhadap dimensi 4402,6 dan 5250). Sisi kanan PDF terpotong, jadi panjang mesin kolom kanan dan MC 1 diperkirakan. Sisi operator awal: kolom kiri dan kanan di sisi bawah gambar, baris atas di sisi kiri; bisa diubah per mesin. Conveyor di celah antar mesin dibuat dua lajur, jadi dua mesin yang robotnya saling berhadapan berbagi satu conveyor dan satu operator. Mesin tanpa gantry dianggap di-unload terpisah dan tidak masuk beban operator.</p>
+</div></section>
+
+<script src="api.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const K=0.0374, PH=1190.5;
+const D=[
+ {n:'13',c:'r',name:'MC (4)',ton:250,x:192.5,y:1044,L:6.0,W:1.53,rot:1,area:'Baris atas'},
+ {n:'12',c:'r',name:'MC (4)',ton:250,x:269,y:1044,L:6.0,W:1.53,rot:1,area:'Baris atas'},
+ {n:'11',c:'r',name:'MC (4)',ton:250,x:346,y:1044,L:6.0,W:1.53,rot:1,area:'Baris atas'},
+ {n:'4',c:'',name:'MC (4)',ton:250,x:428,y:1044,L:6.0,W:1.53,rot:1,area:'Baris atas'},
+ {n:'3',c:'',name:'MC (3)',ton:200,x:504.5,y:1052,L:5.4,W:1.5,rot:1,area:'Baris atas'},
+ {n:'2',c:'',name:'MC (2)',ton:200,x:580,y:1052,L:5.4,W:1.5,rot:1,area:'Baris atas'},
+ {n:'1',c:'',name:'MC 1',ton:128,x:656,y:1052,L:5.25,W:1.4,rot:1,area:'Baris atas'},
+ {n:'6',c:'r',name:'NEW 288',ton:288,x:259,y:889,L:6.5,W:1.86,area:'Kolom kiri'},
+ {n:'7',c:'r',name:'NEW 288',ton:288,x:259,y:802,L:6.5,W:1.86,area:'Kolom kiri'},
+ {n:'5',c:'g',name:'250 TON',ton:250,x:259,y:715,L:6.5,W:1.86,area:'Kolom kiri'},
+ {n:'6',c:'g',name:'288 TON',ton:288,x:259,y:629,L:6.5,W:1.86,area:'Kolom kiri'},
+ {n:'7',c:'g',name:'288 TON',ton:288,x:259,y:542,L:6.5,W:1.86,area:'Kolom kiri'},
+ {n:'8',c:'g',name:'NEW 330',ton:330,x:268.5,y:459,L:7.2,W:1.86,area:'Kolom kiri'},
+ {n:'8',c:'r',name:'330 TON',ton:330,x:268.5,y:373,L:7.2,W:1.86,area:'Kolom kiri'},
+ {n:'9',c:'r',name:'330 TON',ton:330,x:268.5,y:286,L:7.2,W:1.86,area:'Kolom kiri'},
+ {n:'10',c:'r',name:'330 TON',ton:330,x:268.5,y:200,L:7.2,W:1.86,area:'Kolom kiri'},
+ {n:'1',c:'r',name:'MCnew 560',ton:560,x:551.5,y:878,L:9.0,W:2.3,area:'Kolom kanan'},
+ {n:'2',c:'r',name:'MCnew 560',ton:560,x:551.5,y:783,L:9.0,W:2.3,area:'Kolom kanan'},
+ {n:'3',c:'r',name:'MCnew 560',ton:560,x:551.5,y:688,L:9.0,W:2.3,area:'Kolom kanan'},
+ {n:'4',c:'r',name:'MCnew 560',ton:560,x:551.5,y:593,L:9.0,W:2.3,area:'Kolom kanan'},
+ {n:'9',c:'',name:'MC 560',ton:560,x:551.5,y:498,L:9.0,W:2.3,area:'Kolom kanan'},
+ {n:'10',c:'',name:'MC 500',ton:500,x:551.5,y:403,L:8.8,W:2.3,area:'Kolom kanan'},
+ {n:'11',c:'',name:'MC 560',ton:560,x:551.5,y:309,L:9.0,W:2.3,area:'Kolom kanan'},
+ {n:'5',c:'r',name:'MC 1000',ton:1000,x:540,y:203,L:9.8,W:3.1,area:'Kolom kanan'}
+];
+/* Powerjet KII-S8 brochure (06/2025): L×W×H m, opening stroke mm, platen mm, tie-bar space mm, mold height mm, shot weight PS g, weight t */
+const PJ={
+ 128:{m:'KII128-S8',L:4.5,W:1.3,H:1.85,st:360,pl:'610×610',tb:'410×410',mh:'145–450',sw:'178–278',wt:3.8},
+ 200:{m:'KII200-S8',L:5.4,W:1.4,H:2.05,st:490,pl:'793×793',tb:'530×530',mh:'180–550',sw:'363–617',wt:6.4},
+ 250:{m:'KII250-S8',L:5.6,W:1.5,H:2.05,st:540,pl:'871×871',tb:'580×580',mh:'220–580',sw:'408–695',wt:7.6},
+ 288:{m:'KII288-S8',L:6.2,W:1.5,H:2.2,st:550,pl:'905×905',tb:'610×610',mh:'230–610',sw:'540–924',wt:8.5},
+ 330:{m:'KII330-S8',L:6.6,W:1.8,H:2.2,st:640,pl:'980×980',tb:'670×670',mh:'250–680',sw:'780–1219',wt:9.7},
+ 500:{m:'KII500-S8',L:8.7,W:2.1,H:2.2,st:830,pl:'1230×1190',tb:'820×780',mh:'300–850',sw:'1534–2727',wt:17},
+ 560:{m:'KII560-S8',L:9.2,W:2.3,H:2.1,st:860,pl:'1230×1230',tb:'860×860',mh:'300–880',sw:'1769–3145',wt:23},
+ 1000:{m:'KII1000-S8',L:11.4,W:2.7,H:2.5,st:1150,pl:'1690×1690',tb:'1160×1160',mh:'500–1200',sw:'3931–6643',wt:50}
+};
+
+/* Data CT dari "STUDY ENG (LOAD CAPACITY) 271026.xlsx", sheet LOADING CAPACITY (CUST) (3), update 27 Okt 2026.
+   Per mesin layout (urutan D): [kode part, nama part, project, cavity, CT detik, forecast/bulan, mesin di Excel] */
+const PARTS={
+ 2:[['M095C101','LEVER_RCL_2NDB','5P45',2,80,6000,'baru 250T'],['M095C08A','HINGE COVER SA INR AR RH','5P45',2,70,6000,'baru 250T'],['M091C101','RISER CVR OTR RH','5P45',1,75,6000,'baru 250T']],
+ 3:[['M015C051','LOCK CVR LWR 2NDC INR RH','4L45',1,58,12646,'MC 4'],['M015C031','LOCK CVR LWR 2NDC OTR RH','4L45',1,61,12646,'MC 4']],
+ 4:[['M081C710','PLATE RAIL','5J45',1,55,9816,'MC 3'],['M015C191','DAMPER CVR 2NDC RH','4L45',1,36,8772,'MC 3'],['M085C181','HARNES COVER 2NDC','5J45',1,45,4908,'MC 3'],['M085C191','DAMPER CVR 2NDC','5J45',1,50,4908,'MC 3'],['M095C091','DAMPER HARNESS CVR 2NDC','5P45',2,70,6000,'baru 200T']],
+ 5:[['M015C091','RECL LEVER 2ND','4L45',2,90,25291,'MC 2'],['M081C805','HINGE','5J45',2,45,9816,'MC 2'],['M081C804','BASE UPR','5J45',2,55,9816,'MC 2']],
+ 6:[['M081C815','PLATE','5J45',2,45,9816,'MC 1'],['M081C802','CUP HOLDER','5J45',1,50,9816,'MC 1'],['M087Z111','CLIP HARNES','5J45',2,45,9816,'MC 1'],['M035C111','BUSH PIVOT BLUE','5H45',4,30,14695,'MC 1'],['M035C121','BUSH PIVOT BLACK','5H45',4,30,14463,'MC 1'],['M035C101','BELT GUIDE CAP','5H45',1,35,5572,'MC 1'],['M081C803','BASE','5J45',2,40,9816,'MC 1'],['M081W093','HOLDER FLOAT NUT','5J45',4,52,3120,'MC 1'],['M095C201','AR COVER CAP','5P45V',4,55,6000,'baru 128T']],
+ 7:[['M095C021','LOCK CVR LWR 2NDC INR RH','5P45',1,70,6000,'baru 288T'],['M095C011','LOCK CVR LWR 2NDC OTR RH','5P45',1,80,6000,'baru 288T'],['M095C111','LEVER ESC 2NDB','5P45',2,80,6000,'baru 288T'],['M095C16A','CUP HOLDER_ASM_BENCH','5P45',1,70,6000,'baru 288T'],['M091C111','RISER CVR INR RH','5P45',1,70,6000,'baru 288T'],['M095C121','CASE RCL LEVER 2NDB RH','5P45',1,70,6000,'baru 288T']],
+ 8:[['M095C021','LOCK CVR LWR 2NDC INR RH','5P45',1,70,6000,'baru 288T'],['M095C011','LOCK CVR LWR 2NDC OTR RH','5P45',1,80,6000,'baru 288T'],['M095C111','LEVER ESC 2NDB','5P45',2,80,6000,'baru 288T'],['M095C16A','CUP HOLDER_ASM_BENCH','5P45',1,70,6000,'baru 288T'],['M091C111','RISER CVR INR RH','5P45',1,70,6000,'baru 288T'],['M095C121','CASE RCL LEVER 2NDB RH','5P45',1,70,6000,'baru 288T']],
+ 9:[['M015C101','AR CVR 2NDB OTR','4L45',2,61,2799,'MC 5'],['M015C071','HINGE CVR SA 2NDC INR RH','4L45',1,78,12646,'MC 5'],['M035C051','AR CVR RB OTR','5H45',1,38,14463,'MC 5']],
+ 10:[['M015C041','LOCK CVR UPR 2NDC INR','4L45',1,62,12646,'MC 6'],['M035C061','AR CVR RB INR','5H45',1,38,14463,'MC 6']],
+ 11:[['M035C02A','HINGE CVR SA RB INR RH','5H45',1,45,5572,'MC 7'],['M035C04A','HINGE CVR SA RB INR LH','5H45',1,45,5572,'MC 7'],['M015C081','HINGE CVR 2NDC INR RH','4L45',2,66,12435,'MC 7'],['M015C102','AR CVR 2NDB INR','4L45',2,45,2799,'MC 7'],['M087C001','FIN_INSIDE_3RDB_INR RH','5J45',1,60,9816,'MC 7']],
+ 12:[['M085C102','AR CVR 2NDB INR','5J45',2,45,0,'MC 8'],['M085C101','AR CVR 2NDB OTR','5J45',2,55,0,'MC 8'],['M081Y011','CVR FR SEAT LEG OTR','5J45',1,65,3120,'MC 8'],['M015C061','HINGE CVR 2NDC OTR','4L45',1,62,12646,'MC 8'],['M035C01A','HINGE CVR SA RB INR RH','5H45',1,45,5572,'MC 8'],['M051C081','COVER ANCHOR RR SS','5H45',1,60,1468,'MC 8'],['M051C081X','COVER ANCHOR RR SS','5H45',1,60,0,'MC 8'],['M035C700','BELT GUIDE ASM','5H45',1,55,5572,'MC 8']],
+ 13:[['M095C041','LOCK CVR UPR 2NDC INR RH','5P45',1,70,6000,'baru 330T'],['M095C031','LOCK CVR UPR 2NDC OTR RH','5P45',1,80,6000,'baru 330T'],['M095C211','AR CAPTAIN RH','5P45',1,70,6000,'baru 330T']],
+ 16:[['M091C110','SIDE FIN ASM INR RH','5P45',1,65,6000,'baru 500T'],['M092C010','SIDE FIN OTR RH','5P45V',1,90,6000,'baru 500T'],['M092C010','SIDE FIN OTR LH','5P45',1,90,6000,'baru 500T']],
+ 17:[['M096C071','HINGE CVR INR RH','5P45',1,80,6000,'baru 500T'],['M095C051','HINGE COVER OTR RH','5P45',1,80,6000,'baru 500T'],['M095C06A','HINGE CVR SA 2NDC INR RH','5P45',1,80,6000,'baru 500T'],['M095C151','LEG CVR RR OTR RH','5P45',1,70,6000,'baru 500T']],
+ 18:[['M092Y001','LEG COVER OTR RR LH','5P45',1,65,6000,'baru 500T'],['M091C210','INSIDE FIN ASM RH','5P45',1,70,6000,'baru 500T'],['M091Y061','LEG COVER OTR RR RH HEV PWR','5P45V',1,70,6000,'baru 500T'],['M095C141','LEG CVR FR OTR RH','5P45',1,80,6000,'baru 500T'],['M095C131','LEG CVR FR INR RH','5P45',1,80,6000,'baru 500T'],['M091Y051','LEG COVER OTR RR RH HEV MNL','5P45V',1,70,6000,'baru 500T']],
+ 19:[['M092Y001','LEG COVER OTR RR LH','5P45',1,65,6000,'baru 500T'],['M091C210','INSIDE FIN ASM RH','5P45',1,70,6000,'baru 500T'],['M091Y061','LEG COVER OTR RR RH HEV PWR','5P45V',1,70,6000,'baru 500T'],['M095C141','LEG CVR FR OTR RH','5P45',1,80,6000,'baru 500T'],['M095C131','LEG CVR FR INR RH','5P45',1,80,6000,'baru 500T'],['M091Y051','LEG COVER OTR RR RH HEV MNL','5P45V',1,70,6000,'baru 500T']],
+ 20:[['M085C011','LEG COVER 2ND BB RH','5J45',1,68,4902,'MC 9'],['M035C00A','HINGE CVR SA RB OTR','5H45',1,65,5572,'MC 9'],['M015C001','CVR ANCHOR FR SS','4L45',1,68,13229,'MC 9']],
+ 21:[['M071Y001','LEG COVER RH','5H45',1,48,192,'MC 10'],['M072Y001','LEG COVER LH','5H45',1,48,544,'MC 10'],['M015C011','CVR ANCHOR FR BB','4L45',1,68,9166,'MC 10'],['M015C161','CVR ANCHOR RR SS RH/LH','4L45',1,65,13199,'MC 10']],
+ 22:[['M015C021','LOCK CVR UPR 2NDC OTR','4L45',1,58,12646,'MC 11'],['M031Y001','COVER ANCOR RR SS','5H45',1,50,5280,'MC 11'],['M081C801','TABLE','5J45',1,65,9816,'MC 11']],
+ 23:[['M095C001','BACKBOARD RH','5P45',1,100,6000,'baru 1100T']],
+};
+D.forEach(d=>{const s=PJ[d.ton];Object.assign(d,{model:s.m,L:s.L,W:s.W,H:s.H,stroke:s.st,spec:s})});
+const W2=(x,y)=>[x*K,(PH-y)*K];
+const CX=16, CZ=24;
+const V3=THREE.Vector3;
+
+const view=$('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+view.appendChild(renderer.domElement);
+$('loading').remove();
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x14181c);
+scene.fog=new THREE.Fog(0x14181c,60,140);
+const camera=new THREE.PerspectiveCamera(40,1,0.1,300);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.495;controls.minDistance=2;controls.maxDistance=110;
+scene.add(new THREE.HemisphereLight(0xdfe8f0,0x30343a,0.8));
+const sun=new THREE.DirectionalLight(0xffffff,0.8);
+sun.position.set(CX-18,40,CZ+14);sun.target.position.set(CX,0,CZ);scene.add(sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:120});
+scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x22272d,roughness:.95}));
+floor.rotation.x=-Math.PI/2;floor.position.set(CX,0,CZ);floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(80,80,0x2f363e,0x283038);grid.position.set(CX,.003,CZ);scene.add(grid);
+
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.25},o));
+function box(w,h,d,m,x,y,z,p,sh=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;p.add(o);return o}
+function cyl(r1,r2,len,m,axis,x,y,z,p,seg=18){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,seg),m);if(axis==='x')o.rotation.z=Math.PI/2;if(axis==='z')o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
+function tex(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+function floorText(txt,color,x,z,w,rotZ=0){const t=tex((g,cw,ch)=>{g.fillStyle=color;g.font='700 56px Inter,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,cw/2,ch/2)},768,96);
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,w*96/768),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+  p.rotation.x=-Math.PI/2;p.rotation.z=rotZ;p.position.set(x,.02,z);scene.add(p);return p}
+function outline(x0,z0,x1,z1,color){const g=new THREE.BufferGeometry().setFromPoints([[x0,z0],[x1,z0],[x1,z1],[x0,z1],[x0,z0]].map(([x,z])=>new V3(x,.02,z)));scene.add(new THREE.Line(g,new THREE.LineBasicMaterial({color})))}
+
+const MB=mat(0xc7ced6),MD=mat(0x3a4048),MS=mat(0xb9c2cb,{metalness:.8,roughness:.25}),MM=mat(0x8a929b,{metalness:.7,roughness:.3}),MF=mat(0x2c3238);
+const MG=new THREE.MeshStandardMaterial({color:0x9fe6f0,transparent:true,opacity:.14,roughness:.1,depthWrite:false});
+const OR=mat(0xff8a1f,{metalness:.4,roughness:.4}),GS=mat(0x4a525b,{metalness:.6}),CH=mat(0xd6dde3,{metalness:.7,roughness:.3});
+const BELTM=mat(0x1d2126,{roughness:.9}),RAIL=mat(0x6d7781),BINM=mat(0x2f6fd6,{roughness:.7});
+const ACC={r:0xd9534f,g:0x22b35a,'':0x5b8def};
+const BELT_Y=0.85, BELT_V=0.4, WALK_V=1.0;
+const ease=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2;
+const pickables=[];
+
+function tagSprite(d){const t=tex((g,w,h)=>{
+    const col=d.c==='r'?'#ef5b5b':d.c==='g'?'#19d13f':'#e7ecf1';
+    g.fillStyle=col;g.beginPath();g.arc(64,64,56,0,7);g.fill();
+    g.fillStyle=d.c?'#fff':'#14181c';g.font='700 56px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(d.n,64,68);
+    g.textAlign='left';g.fillStyle='#ffffff';g.font='600 46px Inter,Arial';g.fillText(d.name,136,44);
+    g.fillStyle='#5fe0ef';g.font='500 38px Inter,Arial';g.fillText(d.model+' · '+d.ton+' T',136,96)},512,128);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(2.6,.65,1);s.renderOrder=5;scene.add(s);return s}
+
+/* ---------- machine body (static) ---------- */
+function buildMachine(d,i){
+  const sx=d.L/5.25, sz=d.W/1.4, hs=d.H/2.2, so=d.stroke/1000/sx;
+  const g=new THREE.Group();const[X,Z]=W2(d.x,d.y);g.position.set(X,0,Z);g.rotation.y=d.rot?Math.PI/2:0;scene.add(g);
+  const b=new THREE.Group();b.scale.set(sx,hs,sz);g.add(b);
+  const acc=mat(ACC[d.c]);
+  const parts=[
+    box(5.25,0.95,1.3,MB,0.025,0.475,0,b),box(5.25,0.12,1.32,acc,0.025,0.9,0,b),
+    box(0.28,1.3,1.4,MB,0.14,1.6,0,b),box(0.25,0.7,0.8,MM,-0.125,1.6,0,b),box(0.3,1.3,1.4,MB,-2.3,1.6,0,b),
+    cyl(.24,.24,0.6,MD,'x',-2.0,1.6,0,b),cyl(.1,.1,1.3,mat(0x6b7480,{metalness:.6}),'x',0.93,1.6,0,b),
+    box(1.0,0.62,0.62,acc,2.05,1.55,0,b),cyl(.3,.07,.5,MB,'y',1.35,2.3,0,b),cyl(.07,.07,.25,MB,'y',1.35,1.95,0,b)];
+  [[.5,.55],[.5,-.55],[-.5,.55],[-.5,-.55]].forEach(([dy,dz])=>cyl(.06,.06,2.6,MS,'x',-1.0,1.6+dy,dz,b,10));
+  const mv=new THREE.Group();b.add(mv);
+  parts.push(box(0.28,1.25,1.3,MB,-0.64,1.6,0,mv),box(0.25,0.7,0.8,MM,-0.375,1.6,0,mv));
+  cyl(.11,.11,1.35,MS,'x',-1.45,1.6,0,mv,10);
+  [-.76,.76].forEach(z=>{box(2.7,1.35,.02,MG,-1.05,1.68,z,b,false);box(2.72,.04,.04,MF,-1.05,2.36,z,b,false)});
+  parts.forEach(p=>{p.userData.mi=i;pickables.push(p)});
+  const tag=tagSprite(d);tag.position.set(X,2.6*hs+2.1,Z);
+  const selG=new THREE.BufferGeometry().setFromPoints([[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,c])=>new V3(a*(d.L/2+.35),.03,c*(d.W/2+.35))));
+  const sel=new THREE.Line(selG,new THREE.LineBasicMaterial({color:0xff8a1f}));sel.visible=false;g.add(sel);
+  const hh=0.1+d.ton/1000*0.13, cup=i%2===0;
+  const geo=cup?new THREE.CylinderGeometry(hh,hh*.85,hh*1.4,20).rotateZ(Math.PI/2):new THREE.BoxGeometry(.16,2*hh,2*hh*1.3);
+  const pMat=mat([0xeef6f9,0xffc94a,0xa7c7ff,0xff9f7a,0xb8f5d0][i%5],{roughness:.45,metalness:.05});
+  const PL=PARTS[i]||[], load=p=>p[5]*p[4]/p[3], pi0=PL.length?PL.reduce((b,p,k)=>load(p)>load(PL[b])?k:b,0):-1;
+  const ct=pi0>=0?PL[pi0][4]:Math.round(18+d.ton*0.04);
+  /* local z axis in world: used to find which side faces a neighbour */
+  const zAxis=d.rot?new V3(1,0,0):new V3(0,0,1);
+  return Object.assign({},d,{i,g,b,mv,tag,sel,geo,pMat,sx,hs,so,hh,lx:cup?hh*1.4:.16,px:-so*sx,py:1.6*hs,yTop:2.36*hs+2*hh+0.2,zAxis,
+    opS:d.rot?-1:1,dir:'anti',opId:0,baseCt:ct,ct,parts:PL,pi:pi0,pi0,stopped:false,cav:pi0>=0?PL[pi0][3]:1,open:0,phase:'INJ',t:0,dur:4,shots:0,out:0,waitT:0,part:null,lastStart:null,cycles:[],belt:[],q:[],full:false,
+    gz:0,gy:0,seq:[],carry:null,busy:0,picks:0,label:'Siaga',hasG:true,manT:0});
+}
+const M=D.map(buildMachine);
+const OPS_LABEL=m=>m.rot?['Kiri','Kanan']:['Atas','Bawah'];
+
+/* ---------- gantry + conveyor + panel (rebuilt when sides change) ---------- */
+function buildDyn(m){
+  if(m.dyn)m.g.remove(m.dyn);
+  const dyn=new THREE.Group();m.g.add(dyn);m.dyn=dyn;
+  const {sx,hs,hh,px,py,W,yTop}=m;
+  const dz=(m.dir==='op'?1:-1)*m.opS;m.dz=dz;
+  const dropZ=dz*(W/2+0.4);m.dropZ=dropZ;
+  /* operator panel on operator side */
+  const oz=m.opS*(W*0.6);
+  box(.08,1.5,.08,MD,0.9*sx,.75,oz,dyn);box(.6,.62,.1,mat(0x2a2f35),0.9*sx,1.8,oz,dyn);
+  box(.5,.34,.02,new THREE.MeshBasicMaterial({color:ACC[m.c]}),0.9*sx,1.85,oz+m.opS*.06,dyn,false);
+  /* gantry */
+  const gant=new THREE.Group();dyn.add(gant);m.gant=gant;
+  const beamY=yTop+0.8, zFar=-dz*0.45, zEnd=dropZ+dz*0.12, len=Math.abs(zEnd-zFar), zc=(zEnd+zFar)/2;
+  const colX=0.14*sx, platTop=2.25*hs;
+  box(.3,.08,.5,GS,colX,platTop+.04,0,gant);
+  box(.18,beamY-platTop,.18,GS,colX,(beamY+platTop)/2,0,gant);
+  box(Math.abs(colX-px)+.2,.16,.22,GS,(colX+px)/2,beamY+.2,0,gant);
+  box(.26,.3,len,OR,px,beamY,zc,gant);
+  const carriage=new THREE.Group();gant.add(carriage);carriage.position.x=px;m.carriage=carriage;
+  box(.5,.42,.5,OR,0,beamY,0,carriage);
+  const arm=new THREE.Group();carriage.add(arm);m.arm=arm;
+  const colLen=beamY-(py+hh)+0.6;
+  box(.14,colLen,.14,CH,0,colLen/2+.06,0,arm);
+  const eoat=new THREE.Group();arm.add(eoat);m.eoat=eoat;
+  box(.42,.04,.42,MF,0,.06,0,eoat,false);
+  [[.14,.14],[.14,-.14],[-.14,.14],[-.14,-.14]].forEach(([x,z])=>cyl(.03,.02,.04,mat(0x19c94a),'y',x,0,z,eoat,8));
+  m.vac=box(.06,.06,.06,new THREE.MeshBasicMaterial({color:0x333333}),0,.11,.18,eoat,false);
+  /* conveyor lane in the gap, running toward the clamp end */
+  const cx0=px+0.4, cx1=px-1.7;m.cx0=cx0;m.cx1=cx1;
+  box(cx0-cx1,.04,.46,BELTM,(cx0+cx1)/2,BELT_Y-.02,dropZ,dyn);
+  [-.25,.25].forEach(o=>box(cx0-cx1,.1,.04,RAIL,(cx0+cx1)/2,BELT_Y-.02,dropZ+o,dyn,false));
+  [cx0-.1,cx1+.1].forEach(x=>box(.05,BELT_Y-.05,.42,RAIL,x,(BELT_Y-.05)/2,dropZ,dyn,false));
+  box(.06,.02,.46,mat(0xffe600),cx1+.02,BELT_Y+.01,dropZ,dyn,false);
+  const bx=cx1-1.05;
+  box(.6,.05,.6,BINM,bx,.025,dropZ,dyn,false);
+  [.3,-.3].forEach(o=>box(.6,.5,.03,BINM,bx,.27,dropZ+o,dyn,false));
+  [-.3,.3].forEach(o=>box(.03,.5,.6,BINM,bx+o,.27,dropZ,dyn,false));
+  m.pile=box(.52,1,.52,m.pMat,bx,.05,dropZ,dyn,false);m.pile.scale.y=.001;
+  m.stLocal=new V3(cx1-0.45,0,dropZ);
+}
+M.forEach(buildDyn);
+
+/* zones from the drawing */
+{const[a,b]=W2(164,172),[c,e]=W2(270,0);
+ const blow=new THREE.Mesh(new THREE.BoxGeometry(c-a,2.2,e-b),mat(0x8d97a3));blow.position.set((a+c)/2,1.1,(b+e)/2);blow.castShadow=blow.receiveShadow=true;scene.add(blow);
+ floorText('MACHINE BLOW PLASTIC','#ffe14a',(a+c)/2,b-.6,5)}
+{const[a,b]=W2(418,120),[c,e]=W2(671,54);outline(a,b,c,e,0x22c3d6);
+ for(let x=a+.6;x<c-.5;x+=2.2)box(1.8,1.8,1.2,mat(0x55606b),x,.9,(b+e)/2,scene);
+ floorText('AREA RACK MOLD','#5fe0ef',(a+c)/2,b-.5,4.5)}
+
+/* ---------- operators ---------- */
+let ops=[];
+const opBody=mat(0xffd23f),opLeg=mat(0x2a3a55),opSkin=mat(0xf1c27d),opHat=mat(0xffffff);
+function opMesh(id){const g=new THREE.Group();
+  [-.09,.09].forEach(x=>cyl(.07,.07,.8,opLeg,'y',x,.4,0,g,8));
+  cyl(.2,.18,.7,opBody,'y',0,1.15,0,g,12);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),opSkin);h.position.y=1.65;g.add(h);
+  const hat=new THREE.Mesh(new THREE.SphereGeometry(.15,14,8,0,Math.PI*2,0,Math.PI/2),opHat);hat.position.y=1.7;g.add(hat);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);
+  const t=tex((c,w,hh)=>{c.fillStyle='#ffd23f';c.beginPath();c.roundRect?c.roundRect(4,4,w-8,hh-8,30):c.fillRect(4,4,w-8,hh-8);c.fill();c.fillStyle='#14181c';c.font='700 64px Inter,Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('O'+id,w/2,hh/2+4)},192,96);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(.8,.4,1);s.renderOrder=6;scene.add(s);
+  return {g,s}}
+function stationW(m){return m.g.localToWorld(m.stLocal.clone())}
+function rebuildOps(){ops.forEach(o=>{scene.remove(o.mesh.g);scene.remove(o.mesh.s)});ops=[];
+  scene.updateMatrixWorld(true);
+  const ids=[...new Set(M.filter(m=>m.opId).map(m=>m.opId))].sort((a,b)=>a-b);
+  ids.forEach(id=>{const ms=M.filter(m=>m.opId===id);ms.forEach(m=>m.stW=stationW(m));
+    const mesh=opMesh(id);const pos=ms[0].stW.clone();
+    let dist=0;for(let a=0;a<ms.length;a++)for(let b=a+1;b<ms.length;b++)dist=Math.max(dist,ms[a].stW.distanceTo(ms[b].stW));
+    ops.push({id,ms,mesh,pos,st:'idle',t:0,cur:null,busy:0,done:0,maxQ:0,dist,label:'Menunggu part'})});
+  M.forEach(m=>m.stW=stationW(m))}
+
+/* per-area settings: monitor side, robot direction rule, operator pattern */
+const AREAS=['Baris atas','Kolom kiri','Kolom kanan'];
+const AC=AREAS.map(a=>({a,opS:a==='Baris atas'?-1:1,robot:'pair',opMode:'pair2'}));
+function assignAll(){let id=1;
+  AC.forEach(c=>{const list=M.filter(m=>m.area===c.a);
+    list.forEach(m=>m.opS=c.opS);
+    for(let k=0;k<list.length;k+=2){const a=list[k],b=list[k+1];
+      if(c.robot==='pair'){if(b)[[a,b],[b,a]].forEach(([m,p])=>{const v=p.g.position.clone().sub(m.g.position);const s=Math.sign(v.dot(m.zAxis));m.dir=s===m.opS?'op':'anti'});else a.dir='anti'}
+      else{a.dir=c.robot;if(b)b.dir=c.robot}
+      if(c.opMode==='pair2'){a.opId=id;if(b)b.opId=id;id++}
+      else if(c.opMode==='one'){a.opId=id++;if(b)b.opId=id++}
+      else{a.opId=0;if(b)b.opId=0}}});
+  M.forEach(buildDyn);syncTable();reset()}
+function autoPair(){AC.forEach(c=>{c.robot='pair';c.opMode='pair2'});syncAreas();assignAll()}
+
+/* ---------- machine + gantry logic ---------- */
+const DUR={CLOSE:1.4,OPEN:1.4,EJ:0.8};const TAKE=3.5, MAN_T=5;
+const injDur=m=>Math.max(3,m.ct-DUR.CLOSE-DUR.OPEN-DUR.EJ-TAKE);
+let simT=0,gv=1.5,ctf=1,gMode='all',Top=10;
+const wantG=m=>gMode==='all'||(gMode==='new'&&m.c==='r')||(gMode==='exist'&&m.c!=='r');
+function setPhase(m,p){m.phase=p;m.t=0;m.dur=p==='INJ'?injDur(m):(DUR[p]||Infinity);
+  if(p==='CLOSE'){if(m.lastStart!==null){m.cycles.push(simT-m.lastStart);if(m.cycles.length>6)m.cycles.shift()}m.lastStart=simT}}
+function spawn(m){const p=new THREE.Mesh(m.geo,m.pMat);p.castShadow=true;p.position.set(m.sx*-0.16,m.py,0);m.g.add(p);return p}
+function stepMachine(m,dt){if(m.stopped)return;m.t+=dt;const k=Math.min(1,m.t/m.dur);
+  if(m.phase==='CLOSE'){m.open=1-ease(k);if(k>=1)setPhase(m,'INJ')}
+  else if(m.phase==='INJ'){m.open=0;if(k>=1){m.shots++;m.part=spawn(m);setPhase(m,'OPEN')}}
+  else if(m.phase==='OPEN'){m.open=ease(k);if(m.part)m.part.position.x=m.sx*(-0.16-m.so*m.open);if(k>=1)setPhase(m,'EJ')}
+  else if(m.phase==='EJ'){m.open=1;if(m.part)m.part.position.x=m.sx*(-0.16-m.so+0.16*ease(k));if(k>=1)setPhase(m,'WAIT')}
+  else if(m.phase==='WAIT'){m.waitT+=dt;
+    if(!m.hasG){m.manT+=dt;if(m.manT>=MAN_T){m.manT=0;m.g.remove(m.part);m.part=null;m.out+=m.cav;setPhase(m,'CLOSE')}}}
+  m.mv.position.x=-m.so*m.open}
+const approach=(a,b,d)=>Math.abs(b-a)<=d?b:a+Math.sign(b-a)*d;
+function buildSeq(m){m.seq=[
+  {t:'z',to:0,l:'Ke atas mold'},{t:'y',to:m.py+m.hh,l:'Turun ke mold'},
+  {t:'w',d:.4,l:'Vacuum ON',f:()=>{m.phase='TAKE';m.eoat.attach(m.part);m.carry=m.part;m.part=null;m.vac.material.color.set(0x19e619)}},
+  {t:'y',to:m.yTop,l:'Angkat produk'},{t:'w',d:.1,l:'Sinyal area aman',f:()=>setPhase(m,'CLOSE')},
+  {t:'z',to:m.dropZ,l:'Ke conveyor (sisi '+(m.dir==='op'?'operator':'anti-operator')+')'},{t:'y',to:BELT_Y+2*m.hh+.01,l:'Turun ke conveyor'},
+  {t:'w',d:.3,l:'Vacuum OFF',f:()=>{const p=m.carry;m.g.attach(p);p.position.set(m.px,BELT_Y+m.hh,m.dropZ);p.rotation.set(0,0,0);m.belt.push(p);m.carry=null;m.picks++;m.vac.material.color.set(0x333333)}},
+  {t:'y',to:m.yTop,l:'Kembali naik'},{t:'z',to:0,l:'Kembali ke mold'}]}
+function stepGantry(m,dt){if(!m.hasG)return;
+  if(!m.seq.length&&m.phase==='WAIT')buildSeq(m);
+  if(m.seq.length){m.busy+=dt;const s=m.seq[0];m.label=s.l;
+    if(s.t==='z'){m.gz=approach(m.gz,s.to,gv*dt);if(m.gz===s.to)m.seq.shift()}
+    else if(s.t==='y'){m.gy=approach(m.gy,s.to,gv*.8*dt);if(m.gy===s.to)m.seq.shift()}
+    else{s.e=(s.e||0)+dt;if(s.e>=s.d){s.f();m.seq.shift()}}}
+  else m.label='Siaga di atas mold'}
+function finishPart(m){m.out+=m.cav;m.pile.scale.y=Math.min(.4,m.out*.004);m.pile.position.y=.05+m.pile.scale.y/2}
+function stepBelt(m,dt){const pitch=m.lx+.06, base=m.cx1+m.lx/2+.03;
+  m.q.forEach((p,j)=>{p.position.x=Math.max(p.position.x-BELT_V*dt,base+j*pitch)});
+  for(let k=0;k<m.belt.length;k++){const p=m.belt[k];const stop=base+(m.q.length+k)*pitch;
+    if(stop>m.cx0-.05)m.full=true;
+    p.position.x=Math.max(p.position.x-BELT_V*dt,stop);
+    if(k===0&&p.position.x<=stop+1e-6){m.belt.shift();k--;
+      if(m.opId){p.userData.t=simT;m.q.push(p)}else{m.g.remove(p);finishPart(m)}}}}
+function stepOp(o,dt){
+  if(o.st==='work'){o.t+=dt;o.busy+=dt;if(o.t>=Top*o.cur.cav){finishPart(o.cur);o.done++;o.st='idle';o.cur=null}return}
+  let m=null;for(const c of o.ms)if(c.q.length&&(!m||c.q[0].userData.t<m.q[0].userData.t))m=c;
+  if(!m){o.label='Menunggu part';return}
+  const d=o.pos.distanceTo(m.stW);
+  if(d>0.02){o.busy+=dt;const s=Math.min(d,WALK_V*dt);o.pos.add(m.stW.clone().sub(o.pos).normalize().multiplyScalar(s));o.label='Jalan ke '+m.name;return}
+  const p=m.q.shift();m.g.remove(p);o.cur=m;o.st='work';o.t=0;o.label='Inspeksi + packing '+m.name}
+
+function reset(){simT=0;
+  M.forEach(m=>{if(m.part)m.g.remove(m.part);if(m.carry)m.eoat.remove(m.carry);m.belt.concat(m.q).forEach(p=>m.g.remove(p));
+    m.hasG=wantG(m);m.gant.visible=m.hasG;
+    Object.assign(m,{part:null,carry:null,belt:[],q:[],full:false,seq:[],gz:0,gy:m.yTop,busy:0,picks:0,shots:0,out:0,waitT:0,cycles:[],lastStart:null,open:0,manT:0,label:m.hasG?'Siaga':'Manual'});
+    m.vac.material.color.set(0x333333);m.pile.scale.y=.001;
+    setPhase(m,'INJ');m.t=Math.random()*injDur(m)});
+  rebuildOps()}
+
+/* ---------- UI ---------- */
+const STAT=m=>m.c==='r'?'Baru':'Existing';
+const PHN={CLOSE:'Clamp menutup',INJ:'Injeksi + cooling',OPEN:'Mold membuka',EJ:'Ejector maju',WAIT:'Menunggu unload',TAKE:'Gantry mengambil'};
+const opOpts=sel=>'<option value="0">–</option>'+Array.from({length:24},(_,k)=>`<option value="${k+1}"${sel===k+1?' selected':''}>O${k+1}</option>`).join('');
+const partOpts=m=>m.parts.map((p,k)=>`<option value="${k}">${p[1]} · ${p[4]} s · ${p[3]} cav</option>`).join('')+`<option value="-1">${m.parts.length?'CT manual':'Belum ada data (estimasi)'}</option>`;
+const tb=$('tb');
+tb.innerHTML=M.map(m=>(m.i===0||M[m.i-1].area!==m.area?`<tr class="grp"><td colspan="14">${m.area}</td></tr>`:'')+`<tr data-i="${m.i}"><td><span class="chip ${m.c}">${m.n}</span></td><td>${m.name}</td><td>${m.model}</td><td>${m.area}</td><td>${STAT(m)}</td><td class="n">${m.ton}</td>
+<td><select id="pt${m.i}" aria-label="Part ${m.name}" style="max-width:230px">${partOpts(m)}</select></td>
+<td class="n"><input type="number" min="8" max="120" step="1" id="ct${m.i}" aria-label="Cycle time ${m.name}"></td>
+<td><select id="dr${m.i}" aria-label="Arah robot ${m.name}"><option value="op">Operator</option><option value="anti">Anti-operator</option></select></td>
+<td><select id="op${m.i}" aria-label="Operator ${m.name}">${opOpts(0)}</select></td>
+<td id="s${m.i}"></td><td class="n" id="c${m.i}">–</td><td class="n" id="h${m.i}">0</td><td class="n" id="g${m.i}">–</td></tr>`).join('');
+function syncTable(){M.forEach(m=>{$('ct'+m.i).value=m.baseCt;$('pt'+m.i).value=String(m.pi);$('dr'+m.i).value=m.dir;$('op'+m.i).value=m.opId});if(selI>=0)select(selI)}
+function setCt(m,v,keep){if(!keep&&m.pi>=0&&v!==m.parts[m.pi][4]){m.pi=-1;$('pt'+m.i).value='-1'}m.baseCt=v;m.ct=v*ctf;$('ct'+m.i).value=v;if(selI===m.i){$('sCt').value=v;$('oSCt').textContent=v+' s'}}
+function setPart(m,k){m.pi=k;if(k>=0){const p=m.parts[k];m.cav=p[3];setCt(m,p[4],true)}syncTable();reset()}
+function setDir(m,v){m.dir=v;buildDyn(m);syncTable();reset()}
+function setOpr(m,v){m.opId=v;syncTable();reset()}
+tb.addEventListener('change',e=>{const id=e.target.id,i=+id.replace(/\D/g,''),m=M[i];
+  if(id.startsWith('ct')){const v=Math.max(8,Math.min(120,+e.target.value||m.baseCt));setCt(m,v)}
+  else if(id.startsWith('dr'))setDir(m,e.target.value);
+  else if(id.startsWith('pt'))setPart(m,+e.target.value);
+  else if(id.startsWith('op'))setOpr(m,+e.target.value)});
+tb.addEventListener('click',e=>{if(e.target.closest('input,select'))return;const r=e.target.closest('tr[data-i]');if(r){select(+r.dataset.i);setCam('sel')}});
+let selI=-1;
+const rowOf=i=>tb.querySelector(`tr[data-i="${i}"]`);
+function select(i){if(selI>=0){M[selI].sel.visible=false;rowOf(selI).classList.remove('on')}selI=i;const m=M[i];m.sel.visible=true;rowOf(i).classList.add('on');
+  $('sChip').className='chip '+m.c;$('sChip').textContent=m.n;$('sName').textContent=m.name+' · '+m.model;
+  {const p=m.spec;$('sInfo').innerHTML=`${STAT(m)} · ${m.area} · ${m.ton} ton<br>Dimensi ${p.L} × ${p.W} × ${p.H} m · berat ${p.wt} t<br>Opening stroke ${p.st} mm · platen ${p.pl} · tie bar ${p.tb}<br>Mold height ${p.mh} mm · shot weight ${p.sw} g (PS)`+(m.pi>=0?`<br><b>Part:</b> ${m.parts[m.pi][0]} ${m.parts[m.pi][1]} (${m.parts[m.pi][2]}) · CT ${m.parts[m.pi][4]} s · ${m.parts[m.pi][3]} cavity · forecast ${m.parts[m.pi][5].toLocaleString('id-ID')}/bln · data ${m.parts[m.pi][6]}`:m.parts.length?'<br><b>Part:</b> CT manual':'<br><b>Part:</b> belum ada data di Excel, CT estimasi')}
+  $('sCt').value=m.baseCt;$('oSCt').textContent=m.baseCt+' s';$('sDir').value=m.dir;
+  const lb=OPS_LABEL(m);$('sOpS').innerHTML=`<option value="-1">${lb[0]}</option><option value="1">${lb[1]}</option>`;$('sOpS').value=String(m.opS);
+  $('sOpr').innerHTML=opOpts(m.opId)}
+$('sCt').oninput=e=>{if(selI>=0)setCt(M[selI],+e.target.value)};
+$('sDir').onchange=e=>{if(selI>=0)setDir(M[selI],e.target.value)};
+$('sOpS').onchange=e=>{if(selI<0)return;const m=M[selI];m.opS=+e.target.value;buildDyn(m);syncTable();reset()};
+$('sOpr').onchange=e=>{if(selI>=0)setOpr(M[selI],+e.target.value)};
+
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const cyc=m=>m.cycles.length?avg(m.cycles):m.ct;
+function meter(p,col){return `<span class="meter"><i style="width:${Math.min(100,p*100).toFixed(0)}%;background:${col}"></i></span>${Math.round(p*100)}%`}
+function verdict(o){const theo=o.ms.filter(m=>m.hasG).reduce((s,m)=>s+Top*m.cav/cyc(m),0);
+  const util=simT>0?o.busy/simT:0, q=o.ms.reduce((s,m)=>s+m.q.length,0), full=o.ms.some(m=>m.full);
+  let v,cls;
+  if(simT<120){v=theo>1?'Tidak bisa (perkiraan)':theo>0.85?'Kritis (perkiraan)':'Menghitung…';cls=theo>1?'bad':theo>0.85?'amb':'wait'}
+  else if(theo>1||full||util>0.93||q>=6){v='Tidak bisa';cls='bad'}
+  else if(theo>0.85||util>0.8||o.maxQ>=4){v='Kritis';cls='amb'}
+  else{v='Bisa';cls='ok'}
+  return{theo,util,q,v,cls}}
+const otb=$('otb');
+function ui(){let out=0,gs=[];
+  M.forEach(m=>{out+=m.out;const u=simT>0?m.busy/simT:0;if(m.hasG)gs.push(u);
+    const s=$('s'+m.i);s.textContent=m.stopped?(m.live?({dandori:'DANDORI PROGRESS',wait:'TUNGGU SETTER',setting:'SETTING'})[m.live.phase||(m.live.dandori?'dandori':'')]||'STOP':'STOP'):PHN[m.phase];s.className='st-'+(m.stopped?'WAIT':m.phase);
+    $('c'+m.i).textContent=m.cycles.length?avg(m.cycles).toFixed(1)+' s':'–';$('h'+m.i).textContent=m.shots;
+    $('g'+m.i).textContent=m.hasG?Math.round(u*100)+'%':'manual'});
+  let ok=0;
+  otb.innerHTML=ops.map(o=>{const r=verdict(o);if(r.cls==='ok')ok++;
+    return `<tr data-o="${o.id}"><td><b>O${o.id}</b></td><td>${o.ms.map(m=>`<span class="chip ${m.c}">${m.n}</span> ${m.name}`).join(' &nbsp;')}</td>
+<td class="n">${o.ms.length>1?o.dist.toFixed(1)+' m':'–'}</td><td>${meter(r.theo,r.theo>1?'var(--bad)':r.theo>.85?'var(--amb)':'var(--ok)')}</td>
+<td>${meter(r.util,r.util>.93?'var(--bad)':r.util>.8?'var(--amb)':'var(--ok)')}</td><td class="n">${r.q} / ${o.maxQ}</td><td><span class="v ${r.cls}">${r.v}</span></td></tr>`}).join('')||'<tr><td colspan="7">Belum ada operator. Tekan "Pasangkan otomatis" atau pilih operator di tabel mesin.</td></tr>';
+  $('fOut').textContent=simT>90?Math.round(out/simT*3600).toLocaleString('id-ID'):'–';
+  $('fOp').textContent=simT>=120?ok+' / '+ops.length:'…';$('fN').textContent=ops.length;
+  $('fAvg').textContent=Math.round(avg(gs)*100)+'%';
+  $('hT').textContent=fmt(simT);$('hP').textContent=out;
+  if(selI>=0){const m=M[selI];$('sPh').textContent=PHN[m.phase];const b=$('sBar');b.classList.toggle('wait',m.phase==='WAIT');
+    b.firstElementChild.style.width=(m.phase==='TAKE'?100:Math.min(100,m.t/m.dur*100))+'%';
+    $('sSh').textContent=m.shots;$('sCy').textContent=m.cycles.length?avg(m.cycles).toFixed(1)+' s':'–';$('sQ').textContent=m.q.length+m.belt.length;
+    const o=ops.find(o=>o.id===m.opId);
+    $('sG').textContent=(m.hasG?'Gantry: '+m.label+' · utilisasi '+Math.round(m.busy/Math.max(simT,1e-6)*100)+'%':'Unload manual')+(o?' · O'+o.id+': '+o.label:' · tanpa operator')}}
+otb.addEventListener('click',e=>{const r=e.target.closest('tr[data-o]');if(!r)return;const o=ops.find(x=>x.id===+r.dataset.o);if(!o)return;
+  select(o.ms[0].i);const p=o.pos;camera.position.set(p.x-5,6,p.z+5);controls.target.set(p.x,1,p.z);controls.update();view.scrollIntoView({behavior:'smooth',block:'center'})});
+
+/* ---------- camera ---------- */
+const CAMS={all:[[CX-20,34,CZ+34],[CX,0,CZ]],top:[[CX,72,CZ+.01],[CX,0,CZ]],rowT:[[CX,13,20],[CX,1.5,5.5]],
+  colL:[[-6,14,24],[9.7,1.5,23]],colR:[[36,15,22],[20.6,1.5,20]]};
+function setCam(k){if(k==='sel'){if(selI<0)select(16);const p=M[selI].g.position;camera.position.set(p.x-6,7,p.z+7);controls.target.set(p.x,1.6,p.z)}
+  else{const[p,t]=CAMS[k];camera.position.set(...p);controls.target.set(...t)}controls.update()}
+setCam('all');
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  const r=renderer.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(mp,camera);const h=ray.intersectObjects(pickables,false)[0];if(h)select(h.object.userData.mi)});
+
+/* ---------- controls ---------- */
+let speed=4,playing=true;
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+$('reset').onclick=reset;
+$('pair').onclick=autoPair;
+const bind=(id,out,f,u)=>{const el=$(id);const h=()=>{const v=+el.value;$(out).textContent=v+u;f(v)};el.oninput=h;h()};
+bind('spd','oSpd',v=>speed=v,'×');
+bind('top','oTop',v=>Top=v,' s');
+bind('ctf','oCtf',v=>{ctf=v/100;M.forEach(m=>m.ct=m.baseCt*ctf)},'%');
+bind('gv','oGv',v=>gv=v,' m/s');
+$('gMode').onchange=e=>{gMode=e.target.value;reset()};
+
+const areasEl=$('areas');
+areasEl.innerHTML=AC.map((c,j)=>{const ms=M.filter(m=>m.area===c.a),lb=OPS_LABEL(ms[0]);
+  return `<div class="card"><h2>${c.a} <span class="ph">· ${ms.length} mesin</span></h2>
+  <label for="aO${j}" style="grid-template-columns:1fr">Monitor / sisi operator<select id="aO${j}"><option value="-1">${lb[0]}</option><option value="1">${lb[1]}</option></select></label>
+  <label for="aR${j}" style="grid-template-columns:1fr">Robot ke<select id="aR${j}"><option value="pair">Berpasangan, saling berhadapan</option><option value="op">Semua ke sisi operator</option><option value="anti">Semua ke sisi anti-operator</option></select></label>
+  <label for="aP${j}" style="grid-template-columns:1fr">Operator produksi<select id="aP${j}"><option value="pair2">1 operator untuk 2 mesin</option><option value="one">1 operator untuk 1 mesin</option><option value="none">Tanpa operator</option></select></label>
+  <div class="ctrow"><label for="aC${j}" style="margin:0;display:block">CT semua mesin</label><input type="number" id="aC${j}" min="8" max="120" placeholder="detik"><button class="btn alt2" id="aCb${j}">Terapkan</button></div>
+  <button class="btn alt2 full" id="aV${j}">Lihat area ini di 3D</button></div>`}).join('');
+function syncAreas(){AC.forEach((c,j)=>{$('aO'+j).value=String(c.opS);$('aR'+j).value=c.robot;$('aP'+j).value=c.opMode})}
+AC.forEach((c,j)=>{
+  $('aO'+j).onchange=e=>{c.opS=+e.target.value;assignAll()};
+  $('aR'+j).onchange=e=>{c.robot=e.target.value;assignAll()};
+  $('aP'+j).onchange=e=>{c.opMode=e.target.value;assignAll()};
+  $('aCb'+j).onclick=()=>{const v=+$('aC'+j).value;if(!(v>=8&&v<=120))return;M.filter(m=>m.area===c.a).forEach(m=>setCt(m,v))};
+  $('aV'+j).onclick=()=>{setCam(['rowT','colL','colR'][j]);view.scrollIntoView({behavior:'smooth',block:'center'})}});
+syncAreas();
+select(16);assignAll();
+
+const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});
+ro.observe(view);
+let last=performance.now(),uiT=0;
+function frame(now){const real=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){let rem=real*speed;while(rem>0){const dt=Math.min(.025,rem);rem-=dt;simT+=dt;
+    for(const m of M){stepMachine(m,dt);stepGantry(m,dt);stepBelt(m,dt)}
+    for(const o of ops){stepOp(o,dt);o.maxQ=Math.max(o.maxQ,o.ms.reduce((s,m)=>s+m.q.length,0))}}}
+  for(const m of M){m.carriage.position.z=m.gz;m.arm.position.y=m.gy}
+  for(const o of ops){o.mesh.g.position.copy(o.pos);o.mesh.s.position.set(o.pos.x,2.15,o.pos.z);
+    const tgt=o.cur||o.ms.find(m=>m.q.length);if(tgt){const d=tgt.stW.clone().sub(o.pos);if(d.lengthSq()>1e-4)o.mesh.g.rotation.y=Math.atan2(d.x,d.z);else{const c=tgt.g.localToWorld(new V3(tgt.cx1+.3,0,tgt.dropZ)).sub(o.pos);o.mesh.g.rotation.y=Math.atan2(c.x,c.z)}}}
+  controls.update();renderer.render(scene,camera);
+  uiT+=real;if(uiT>.5){uiT=0;ui()}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- data live dari Dashboard produksi (scan tim dandori) ----------
+   Aktif hanya di web Netlify; di tempat lain simulasi tetap memakai data Excel. */
+const ACX={'Baris atas':'ba','Kolom kiri':'kl','Kolom kanan':'kn'};
+M.forEach(m=>{m.mid=`mc-${ACX[m.area]}-${m.c==='r'?'n':'e'}${m.n.padStart(2,'0')}`});
+let liveAt={};
+const liveBox=document.createElement('div');liveBox.className='card';
+liveBox.innerHTML='<h2>Data live dandori</h2><div class="ph" id="liveTxt">Menghubungkan…</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;grid-template-columns:none"><input type="checkbox" id="liveOn" checked style="width:20px;height:20px"> Pakai part yang di-scan tim dandori</label><a href="dashboard.html" style="display:block;margin-top:8px;color:inherit;font-weight:600">Buka Dashboard produksi</a>';
+document.querySelector('aside').prepend(liveBox);
+function liveOff(){liveAt={};M.forEach(m=>{m.stopped=false;m.live=null;m.parts=m.parts.filter(p=>p[6]!=='scan dandori');$('pt'+m.i).innerHTML=partOpts(m);m.pi=m.pi0;
+  if(m.pi0>=0){m.cav=m.parts[m.pi0][3];setCt(m,m.parts[m.pi0][4],true)}});syncTable()}
+async function liveSync(){if(!$('liveOn').checked)return;
+  try{const r=await fetch('/.netlify/functions/status',{cache:'no-store'});if(!r.ok)throw 0;const st=await r.json(),ms=st.machines||{};let n=0,chg=false;
+    M.forEach(m=>{const e=ms[m.mid];if(!e)return;n++;if(liveAt[m.mid]===e.at)return;liveAt[m.mid]=e.at;chg=true;m.live=e;m.stopped=!!e.stop;if(e.stop)return;
+      const codes=String(e.code).toUpperCase().split('/').map(x=>x.trim());
+      let k=m.parts.findIndex(p=>codes.includes(p[0]));
+      if(k<0){m.parts=m.parts.filter(p=>p[6]!=='scan dandori');m.parts.push([e.code,e.name,e.proj,e.cav||1,e.ct||m.baseCt,0,'scan dandori']);k=m.parts.length-1;$('pt'+m.i).innerHTML=partOpts(m)}
+      m.pi=k;m.cav=e.cav||m.parts[k][3];setCt(m,e.ct||m.parts[k][4],true);
+      const o=$('pt'+m.i).options[k];o.text=`${m.parts[k][1]} · ${m.ct} s · ${m.cav} cav (scan dandori)`});
+    if(chg)syncTable();
+    $('liveTxt').textContent='Terhubung · '+n+' mesin sudah di-scan dandori'+(st.updated?' · terakhir '+new Date(st.updated).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')}
+  catch{$('liveTxt').textContent='Tidak terhubung ke server dandori (hanya aktif di web online / server pabrik). Simulasi memakai data Excel.'}}
+$('liveOn').onchange=e=>{if(e.target.checked)liveSync();else{liveOff();$('liveTxt').textContent='Dimatikan. Simulasi memakai data Excel.'}};
+liveSync();setInterval(liveSync,window.API_GOOGLE?30000:20000);
+
+/* ---------- pengaturan bersama (arah robot, sisi operator, operator) ----------
+   Disimpan admin ke server; semua yang membuka simulasi memakai pengaturan yang sama.
+   CT & part tidak disimpan: ikut data actual running (scan dandori) / Excel. */
+const shBox=document.createElement('div');shBox.className='card';
+shBox.innerHTML='<h2>Pengaturan bersama</h2><div class="ph" id="shTxt">Memuat pengaturan dari server…</div>'+
+  '<label for="shPin" style="grid-template-columns:1fr;margin-top:8px">PIN admin<input id="shPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off" style="font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #2a3a35;background:transparent;color:inherit"></label>'+
+  '<div class="row" style="margin-top:8px"><button class="btn" id="shSave">Simpan untuk semua</button><button class="btn alt" id="shLoad">Muat ulang</button></div>'+
+  '<div class="ph" id="shMsg" style="margin-top:6px"></div>';
+liveBox.after(shBox);
+let shDirty=false,shAt=null;
+const shGet=()=>({v:1,gMode,Top,areas:AC.map(c=>({a:c.a,opS:c.opS,robot:c.robot,opMode:c.opMode})),
+  m:Object.fromEntries(M.map(m=>[m.mid,{dir:m.dir,opS:m.opS,op:m.opId}]))});
+function shApply(c){if(!c||!c.m)return;
+  (c.areas||[]).forEach(x=>{const a=AC.find(k=>k.a===x.a);if(a){a.opS=x.opS===-1?-1:1;a.robot=['pair','op','anti'].includes(x.robot)?x.robot:a.robot;a.opMode=['pair2','one','none'].includes(x.opMode)?x.opMode:a.opMode}});
+  M.forEach(m=>{const x=c.m[m.mid];if(!x)return;m.dir=x.dir==='op'?'op':'anti';m.opS=x.opS===-1?-1:1;m.opId=Math.max(0,Math.min(99,+x.op||0))});
+  if(['all','new','exist'].includes(c.gMode)){gMode=c.gMode;$('gMode').value=gMode}
+  if(c.Top>=2&&c.Top<=40){$('top').value=c.Top;$('top').dispatchEvent(new Event('input'))}
+  syncAreas();M.forEach(buildDyn);syncTable();reset();shDirty=false}
+const shFmt=iso=>new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function shLoad(force){try{const r=await fetch('/.netlify/functions/status?sim=1',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+    if(!d.cfg){$('shTxt').textContent='Belum ada pengaturan tersimpan. Atur robot lalu simpan dengan PIN admin.';return}
+    if(d.at!==shAt||force){if(shDirty&&!force){$('shTxt').innerHTML='Ada pengaturan baru dari '+d.by+' ('+shFmt(d.at)+'). Tekan <b>Muat ulang</b> untuk memakainya (perubahan Anda yang belum disimpan akan hilang).';return}
+      shAt=d.at;shApply(d.cfg)}
+    $('shTxt').innerHTML='Memakai pengaturan dari <b>'+d.by+'</b> · '+shFmt(d.at)+(shDirty?'<br><b>Anda mengubah pengaturan</b> (belum disimpan).':'')}
+  catch{$('shTxt').textContent='Server tidak terhubung. Pengaturan di sini hanya untuk Anda.'}}
+document.addEventListener('change',e=>{const t=e.target;if(t.closest('#tb')&&/^(dr|op)/.test(t.id)||/^(aO|aR|aP)\d$|^(sDir|sOpS|sOpr|gMode)$/.test(t.id)){shDirty=true;$('shMsg').textContent='Perubahan belum disimpan untuk semua.'}});
+$('top').addEventListener('change',()=>{shDirty=true});
+$('pair').addEventListener('click',()=>{shDirty=true});
+$('shLoad').onclick=()=>{shLoad(true);$('shMsg').textContent=''};
+$('shSave').onclick=async()=>{const pin=$('shPin').value.trim();if(!pin){$('shMsg').textContent='Isi PIN admin dulu.';return}
+  $('shSave').disabled=true;$('shMsg').textContent='Menyimpan…';
+  try{const r=await fetch('/.netlify/functions/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,simSave:shGet()})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(r.status===401||r.status===403?'Bukan PIN admin.':j.error||'Gagal ('+r.status+')');
+    shDirty=false;shAt=j.at;$('shPin').value='';$('shMsg').textContent='✓ Tersimpan. Semua yang membuka simulasi akan memakai pengaturan ini.';
+    $('shTxt').innerHTML='Memakai pengaturan dari <b>'+j.by+'</b> · '+shFmt(j.at)}
+  catch(e){$('shMsg').textContent=e.message==='Failed to fetch'?'Tidak ada koneksi ke server.':e.message}
+  finally{$('shSave').disabled=false}};
+shLoad();setInterval(()=>shLoad(false),60000);
+}
+</script>
+
+<footer style="padding:18px max(4vw,16px);font:14px Inter,system-ui,sans-serif;color:#7a8580;border-top:1px solid rgba(127,127,127,.25)">© PT Kitada Manufacturing Indonesia · Layout mesin injeksi dan simulasi gantry</footer>

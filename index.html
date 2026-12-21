@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barcode mesin injeksi · PT Kitada Manufacturing Indonesia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#0f1714,#e6efeb);--mute:light-dark(#56635e,#9db0a8);--line:light-dark(#dbe3df,#26332e);--panel:light-dark(#f5f8f6,#16201c);--map:light-dark(#eef3f0,#121a17);--mc:light-dark(#c9d3ce,#2f3c37);--head:#00463c;--lime:#e6f5c8;--red:#e5484d;--gr:#18a957;--gray:#7a8580;--hot:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,36px) max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:#fff}
+header .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(28px,4vw,46px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+header p{margin:0;color:var(--lime);max-width:62ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card .code{font:700 clamp(28px,5vw,40px)/1.1 "Inter Tight",sans-serif;margin:6px 0 2px}
+.card .nm{font-size:18px;font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute)}
+.kv b{display:block;color:var(--ink);font-size:17px}
+.where{font-size:17px;margin:0}
+.where b{color:var(--hot)}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.map{background:var(--map);border:1px solid var(--line);border-radius:14px;padding:8px;position:sticky;top:8px}
+.map svg{display:block;width:100%;height:auto;max-height:86vh}
+.map .cap{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);padding:6px 6px 2px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+svg .m{fill:var(--mc);stroke:var(--line);stroke-width:.06;cursor:pointer}
+svg .m.N{fill:color-mix(in srgb,var(--red) 32%,var(--mc))}
+svg .m.G{fill:color-mix(in srgb,var(--gr) 32%,var(--mc))}
+svg .m.on{fill:var(--hot);stroke:#fff;stroke-width:.18}
+svg.has .m:not(.on){opacity:.45}
+svg .t{font:700 .85px Inter,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+svg .on+.t,svg .t.on{fill:#fff}
+svg .z{fill:none;stroke:var(--mute);stroke-width:.06;stroke-dasharray:.3 .2}
+svg .zt{font:600 .7px Inter,sans-serif;fill:var(--mute);text-anchor:middle}
+svg .walk{stroke:#e0b400;stroke-width:.08;fill:none}
+svg .ring{fill:none;stroke:var(--hot);stroke-width:.2;animation:p 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes p{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){svg .ring{animation:none}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px;border-bottom:1px solid var(--line)}
+.bar input,.bar select{font:16px Inter,sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.bar input{flex:1 1 220px}
+.btn{font:600 15px Inter,sans-serif;padding:10px 16px;border-radius:8px;border:1px solid var(--head);background:var(--head);color:#fff;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,.bar input:focus-visible,.bar select:focus-visible,svg .m:focus-visible{outline:3px solid #7fd1a8;outline-offset:2px}
+.msg{font-size:14px;color:var(--mute)}
+.sr{position:absolute;left:-9999px}
+h2{font:700 24px/1.2 "Inter Tight",sans-serif;margin:28px 0 12px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--panel)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.grp td{background:var(--panel);font-weight:700}
+td a{color:inherit;font-weight:600}
+code{font:600 15px ui-monospace,Consolas,monospace}
+.dot{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:12px;color:#fff;font:700 12px Inter,sans-serif;background:var(--gray);margin-right:6px}
+.dot.N{background:var(--red)}.dot.G{background:var(--gr)}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:24px}
+.lbl{background:#fff;color:#111;border:1px solid #c9d1cd;border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;break-inside:avoid}
+.lbl .qr{grid-row:span 4;width:104px;height:104px;line-height:0}
+.lbl .qr svg{width:100%;height:100%}
+.lbl b{font:700 17px ui-monospace,Consolas,monospace}
+.lbl span{font-size:14px}
+.lbl small{font-size:12px;color:#4a5550}
+.lbl.dan{border:2px solid #e5484d}
+.lbl.dan>b{color:#c62828;font-size:18px}
+.note{font-size:14px;color:var(--mute);max-width:90ch}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.map{position:static}.map svg{max-height:none}}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff;color:#000}
+  header,.bar,.listsec,.note,h2,#locate{display:none!important}
+  .band{padding:0}
+  .sheet{grid-template-columns:repeat(3,1fr);gap:5mm}
+  .lbl{border:1px dashed #999}
+}
+</style>
+<link rel="icon" href="logo.png">
+</head>
+<body>
+<nav style="background:#0b2e28;font:600 15px Inter,system-ui,sans-serif;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px">
+<a href="index.html" style="display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none"><img src="logo.png" alt="Logo PT Kitada Manufacturing Indonesia" style="height:44px;width:44px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;flex:none"><span style="font:700 clamp(16px,2.2vw,20px)/1.2 'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:.01em">PT KITADA MANUFACTURING INDONESIA</span></a>
+<span style="display:flex;flex-wrap:wrap;gap:6px 18px">
+<a href="dashboard.html" style="color:#e6f5c8">Dashboard produksi</a>
+<a href="index.html" style="color:#e6f5c8">Layout &amp; QR mesin</a>
+<a href="simulasi-pabrik.html" style="color:#e6f5c8">Simulasi pabrik</a>
+<a href="simulasi-gantry.html" style="color:#e6f5c8">Simulasi MC 1 &amp; MC (3)</a></span></nav>
+<header class="band"><div class="in">
+  <div>
+    <h1>Barcode mesin injeksi</h1>
+    <p>Scan QR di label mesin dengan kamera HP. Halaman ini terbuka dan langsung menunjukkan posisi mesin itu di layout pabrik.</p>
+  </div>
+  <a class="btn alt" href="#" id="allBtn" style="color:#fff;border-color:rgba(255,255,255,.4)">Lihat semua mesin</a>
+</div></header>
+
+<section class="band" id="locate"><div class="in stage">
+  <div class="card" id="info"></div>
+  <div class="map"><svg id="map" role="img" aria-label="Peta layout mesin"></svg>
+    <div class="cap"><span><i class="sw" style="background:var(--hot)"></i>Mesin yang di-scan</span><span><i class="sw" style="background:color-mix(in srgb,var(--red) 32%,var(--mc))"></i>Baru</span><span><i class="sw" style="background:color-mix(in srgb,var(--gr) 32%,var(--mc))"></i>Existing (hijau)</span><span><i class="sw" style="background:var(--mc)"></i>Existing</span><span><i class="sw" style="background:#e0b400;height:3px"></i>Jalur utama</span></div>
+  </div>
+</div></section>
+
+<main class="band" style="padding-top:0"><div class="in">
+  <div class="bar">
+    <label for="q" class="sr">Cari mesin</label>
+    <input id="q" type="search" placeholder="Cari kode, mesin, atau tonase">
+    <label for="area" class="sr">Area</label>
+    <select id="area"><option value="">Semua area</option><option>Baris atas</option><option>Kolom kiri</option><option>Kolom kanan</option></select>
+    <label for="st" class="sr">Status</label>
+    <select id="st"><option value="">Baru + existing</option><option value="Baru">Baru</option><option value="Existing">Existing</option></select>
+    <label for="jenis" class="sr">Jenis label</label>
+    <select id="jenis"><option value="pos">Label QR posisi mesin</option><option value="dan">Label QR DANDORI (start / finish)</option><option value="dua">Keduanya (posisi + dandori)</option></select>
+    <button class="btn alt" id="copy">Salin CSV</button>
+    <button class="btn" id="print">Cetak label</button>
+    <span class="msg" id="msg" aria-live="polite"></span>
+  </div>
+
+  <section class="listsec">
+    <h2>Daftar mesin</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>No. layout</th><th>Kode</th><th>Mesin</th><th>Tipe</th><th class="n">Ton</th><th>Area</th><th>Status</th><th>Posisi</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </section>
+
+  <h2>Label QR siap tempel</h2>
+  <p class="note" style="margin-top:-6px">Label pertama membuka peta layout utuh tanpa mesin yang ditandai; tempel di pintu masuk area produksi. Label lainnya membuka posisi tiap mesin.</p>
+  <div class="sheet" id="sheet"></div>
+
+  <p class="note">QR berisi alamat halaman ini ditambah kode mesin, misalnya <code>…#mc-kn-n01</code>. Cetak label <b>dari alamat yang sama dengan yang akan dibuka HP</b> (alamat server pabrik atau hosting), bukan dari file di komputer, supaya isi QR benar. Format kode: <code>MC-[area]-[status][nomor]</code>, area BA = baris atas, KL = kolom kiri, KN = kolom kanan, status N = baru, E = existing. Tekan Cetak label atau Ctrl+P untuk 3 label per baris di A4.</p>
+<p class="note" id="fileWarn" style="display:none;color:#e5484d;font-weight:600">Halaman ini dibuka sebagai file lokal. QR yang dicetak dari sini tidak bisa dibuka HP. Jalankan jalankan-server.bat atau upload folder ke hosting dulu.</p>
+</div></main>
+
+<script src="lib/qrcode.min.js"></script>
+<script>
+{
+const BASE=location.href.split('#')[0].replace(/index\.html$/,'');
+const DASH=BASE.replace(/[^/]*$/,'')+'dashboard.html'; // halaman dandori (web Netlify)
+const K=0.0374, PH=1190.5;
+/* no, status, name, ton, area, pdf x, pdf y, length m, width m, rotated */
+const D=[
+ ['13','N','MC (4)',250,'Baris atas',192.5,1044,6.0,1.53,1],['12','N','MC (4)',250,'Baris atas',269,1044,6.0,1.53,1],['11','N','MC (4)',250,'Baris atas',346,1044,6.0,1.53,1],
+ ['4','E','MC (4)',250,'Baris atas',428,1044,6.0,1.53,1],['3','E','MC (3)',200,'Baris atas',504.5,1052,5.4,1.5,1],['2','E','MC (2)',200,'Baris atas',580,1052,5.4,1.5,1],['1','E','MC 1',128,'Baris atas',656,1052,5.25,1.4,1],
+ ['6','N','NEW 288',288,'Kolom kiri',259,889,6.5,1.86,0],['7','N','NEW 288',288,'Kolom kiri',259,802,6.5,1.86,0],['5','G','250 TON',250,'Kolom kiri',259,715,6.5,1.86,0],
+ ['6','G','288 TON',288,'Kolom kiri',259,629,6.5,1.86,0],['7','G','288 TON',288,'Kolom kiri',259,542,6.5,1.86,0],['8','G','NEW 330',330,'Kolom kiri',268.5,459,7.2,1.86,0],
+ ['8','N','330 TON',330,'Kolom kiri',268.5,373,7.2,1.86,0],['9','N','330 TON',330,'Kolom kiri',268.5,286,7.2,1.86,0],['10','N','330 TON',330,'Kolom kiri',268.5,200,7.2,1.86,0],
+ ['1','N','MCnew 560',560,'Kolom kanan',551.5,878,9.0,2.3,0],['2','N','MCnew 560',560,'Kolom kanan',551.5,783,9.0,2.3,0],['3','N','MCnew 560',560,'Kolom kanan',551.5,688,9.0,2.3,0],
+ ['4','N','MCnew 560',560,'Kolom kanan',551.5,593,9.0,2.3,0],['9','E','MC 560',560,'Kolom kanan',551.5,498,9.0,2.3,0],['10','E','MC 500',500,'Kolom kanan',551.5,403,8.8,2.3,0],
+ ['11','E','MC 560',560,'Kolom kanan',551.5,309,9.0,2.3,0],['5','N','MC 1000',1000,'Kolom kanan',540,203,9.8,3.1,0]
+];
+const AC={'Baris atas':'BA','Kolom kiri':'KL','Kolom kanan':'KN'};
+const cnt={};
+const PJ={128:['KII128-S8',4.5,1.3],200:['KII200-S8',5.4,1.4],250:['KII250-S8',5.6,1.5],288:['KII288-S8',6.2,1.5],330:['KII330-S8',6.6,1.8],500:['KII500-S8',8.7,2.1],560:['KII560-S8',9.2,2.3],1000:['KII1000-S8',11.4,2.7]};
+const M=D.map(([n,s,name,ton,area,x,y,L,W,rot])=>{const[model]=PJ[ton];[,L,W]=PJ[ton];cnt[area]=(cnt[area]||0)+1;const code=`MC-${AC[area]}-${s==='N'?'N':'E'}${n.padStart(2,'0')}`;
+  const cx=x*K, cz=(PH-y)*K, w=rot?W:L, h=rot?L:W;
+  return {n,s,name,model,ton,area,code,id:code.toLowerCase(),stat:s==='N'?'Baru':'Existing',cx,cz,w,h,ord:cnt[area],
+    pos:area==='Baris atas'?`Baris atas, urutan ke-${cnt[area]} dari kiri`:`${area}, urutan ke-${cnt[area]} dari atas`}});
+const byId=Object.fromEntries(M.map(m=>[m.id,m]));
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- map ---------- */
+const P=(x,y)=>[x*K,(PH-y)*K];
+const map=$('map');
+{const[x0,z0]=P(150,1135),[x1,z1]=P(700,0);map.setAttribute('viewBox',`${x0} ${z0} ${x1-x0} ${z1-z0}`)}
+function zone(xa,ya,xb,yb,label){const[a,b]=P(xa,ya),[c,d]=P(xb,yb);return `<rect class="z" x="${a}" y="${b}" width="${c-a}" height="${d-b}"/><text class="zt" x="${(a+c)/2}" y="${(b+d)/2}">${label}</text>`}
+const[wx0,wy]=P(160,935),[wx1]=P(690,935),[wxv]=P(392,0),[,wye]=P(0,40);
+map.innerHTML=
+  `<path class="walk" d="M${wx0} ${wy}H${wx1}M${wxv} ${wy}V${wye}"/>`+
+  zone(164,172,270,0,'Blow plastic')+zone(418,120,671,54,'Rack mold')+
+  M.map(m=>`<g><rect class="m ${m.s}" data-id="${m.id}" tabindex="0" role="button" aria-label="${esc(m.code+' '+m.name)}" x="${m.cx-m.w/2}" y="${m.cz-m.h/2}" width="${m.w}" height="${m.h}" rx=".15"/><text class="t" x="${m.cx}" y="${m.cz}">${esc(m.n)}</text></g>`).join('')+
+  `<g id="mark"></g>`;
+map.addEventListener('click',e=>{const r=e.target.closest('rect.m');if(r)location.hash=r.dataset.id});
+map.addEventListener('keydown',e=>{const r=e.target.closest('rect.m');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=r.dataset.id}});
+
+function show(){const id=decodeURIComponent(location.hash.slice(1)).toLowerCase(),m=byId[id];
+  map.querySelectorAll('rect.m').forEach(r=>{const on=r.dataset.id===id;r.classList.toggle('on',on);r.nextElementSibling.classList.toggle('on',on)});
+  map.classList.toggle('has',!!m);
+  $('mark').innerHTML=m?`<rect class="ring" x="${m.cx-m.w/2-.3}" y="${m.cz-m.h/2-.3}" width="${m.w+.6}" height="${m.h+.6}" rx=".4"/>`:'';
+  $('info').innerHTML=m?`<div class="msg">Mesin yang di-scan</div>
+    <div class="code">${esc(m.code)}</div><div class="nm"><span class="dot ${m.s}">${esc(m.n)}</span>${esc(m.name)}</div>
+    <div class="kv"><div>Tipe<b>${esc(m.model)}</b></div><div>Tonase<b>${m.ton} ton</b></div><div>Status<b>${m.stat}</b></div><div>Area<b>${esc(m.area)}</b></div><div>No. di layout<b>${esc(m.n)}</b></div><div>Merek<b>Powerjet</b></div></div>
+    <p class="where">Posisi: <b>${esc(m.pos)}</b>. Kotak oranye di peta adalah mesin ini.</p>
+    <p style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0"><a class="btn" href="dashboard.html#${m.id}">Lihat part yang jalan</a><a class="btn alt" href="dashboard.html#${m.id}/dandori">Dandori: ganti part</a></p><p class="hint">Ketuk mesin lain di peta untuk melihat posisinya.</p>`
+   :`<div class="msg">Peta layout</div><div class="code">24 mesin</div><div class="nm">13 baru, 11 existing</div>
+    <p class="hint">Scan QR di label mesin, atau ketuk kotak mesin di peta, untuk melihat detail dan posisinya.</p>`;
+  if(m&&innerWidth<820)$('locate').scrollIntoView({block:'start'});
+  if(id==='layout')document.querySelector('.map').scrollIntoView({block:'start'})}
+addEventListener('hashchange',show);
+$('allBtn').onclick=e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);show()};
+
+/* ---------- list + labels ---------- */
+function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}}
+function rows(){const q=$('q').value.trim().toLowerCase(),a=$('area').value,st=$('st').value;
+  return M.filter(m=>(!a||m.area===a)&&(!st||m.stat===st)&&(!q||(m.code+' '+m.name+' '+m.model+' '+m.ton).toLowerCase().includes(q)))}
+function render(){const list=rows();let last='';
+  $('tb').innerHTML=list.map(m=>{const g=m.area!==last?`<tr class="grp"><td colspan="8">${esc(m.area)}</td></tr>`:'';last=m.area;
+    return g+`<tr><td><span class="dot ${m.s}">${esc(m.n)}</span></td><td><code>${esc(m.code)}</code></td><td>${esc(m.name)}</td><td>${esc(m.model)}</td><td class="n">${m.ton}</td><td>${esc(m.area)}</td><td>${m.stat}</td><td><a href="#${m.id}">${esc(m.pos)}</a></td></tr>`}).join('')||'<tr><td colspan="8">Tidak ada mesin yang cocok.</td></tr>';
+  const J=$('jenis').value;
+  const posLbl=m=>`<div class="lbl"><div class="qr">${qrSvg(BASE+'#'+m.id)}</div><b>${esc(m.code)}</b><span><span class="dot ${m.s}">${esc(m.n)}</span>${esc(m.model)} · ${m.ton} T</span><small>${esc(m.pos)}</small><small>Scan untuk lihat posisi di layout</small></div>`;
+  const danLbl=m=>`<div class="lbl dan"><div class="qr">${qrSvg(DASH+'#'+m.id+'/dandori')}</div><b>DANDORI</b><span><b style="font-size:15px">${esc(m.code)}</b> · ${esc(m.model)} · ${m.ton} T</span><small>Scan 1×: START dandori</small><small>Scan lagi: FINISH + scan mold baru</small></div>`;
+  $('sheet').innerHTML=(J==='dan'?'':`<div class="lbl" style="grid-column:1/-1;max-width:460px"><div class="qr" style="width:140px;height:140px">${qrSvg(BASE+'#layout')}</div><b>LAYOUT PABRIK</b><span>Peta utuh 24 mesin injeksi</span><small>Baris atas, kolom kiri, kolom kanan</small><small>Scan untuk lihat seluruh layout</small></div>`)+list.map(m=>J==='pos'?posLbl(m):J==='dan'?danLbl(m):posLbl(m)+danLbl(m)).join('');
+  $('msg').textContent=list.length+' mesin ditampilkan'}
+['q','area','st','jenis'].forEach(id=>$(id).addEventListener('input',render));
+$('copy').onclick=async()=>{const csv='kode,no_layout,mesin,tipe,ton,area,status,posisi,link_qr\n'+rows().map(m=>[m.code,m.n,m.name,m.model,m.ton,m.area,m.stat,'"'+m.pos+'"',BASE+'#'+m.id].join(',')).join('\n');
+  try{await navigator.clipboard.writeText(csv);$('msg').textContent='CSV disalin, tinggal tempel ke Excel atau Google Sheets'}catch(e){$('msg').textContent='Browser menolak menyalin. Pilih tabel lalu Ctrl+C.'}};
+$('print').onclick=()=>{try{window.print()}catch(e){}$('msg').textContent='Kalau dialog cetak tidak muncul, buka file barcode-mesin.html lokal lalu Ctrl+P.'};
+if(!window.qrcode)$('msg').textContent='Library QR gagal dimuat.';
+render();show();if(location.protocol==='file:')document.getElementById('fileWarn').style.display='block';
+}
+</script>
+<footer style="padding:18px max(4vw,16px);font:14px Inter,system-ui,sans-serif;color:#7a8580;border-top:1px solid rgba(127,127,127,.25)">© PT Kitada Manufacturing Indonesia · Layout mesin injeksi dan simulasi gantry</footer>
+</body>
+</html>

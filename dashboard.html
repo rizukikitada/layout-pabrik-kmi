@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard produksi · PT Kitada Manufacturing Indonesia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#0f1714,#e6efeb);--mute:light-dark(#56635e,#9db0a8);--line:light-dark(#dbe3df,#26332e);--panel:light-dark(#f5f8f6,#16201c);--map:light-dark(#eef3f0,#121a17);--mc:light-dark(#c9d3ce,#2f3c37);--head:#00463c;--lime:#e6f5c8;--run:#18a957;--stop:#e5484d;--none:#8a958f;--hot:#ff7a1a;--amb:#e0a100}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(14px,2.6vw,30px) max(4vw,14px)}
+.in{max-width:1300px;margin:0 auto}
+header{background:var(--head);color:#fff}
+header .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(28px,4vw,44px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+header p{margin:0;color:var(--lime);max-width:62ch}
+.kpi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.18);border-radius:10px;overflow:hidden;min-width:min(100%,520px)}
+.kpi div{background:var(--head);padding:10px 14px}
+.kpi b{display:block;font:700 28px/1.1 "Inter Tight",sans-serif}
+.kpi span{font-size:13px;color:var(--lime)}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:0 0 10px}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--none)}
+.live.ok i{background:var(--run);box-shadow:0 0 0 4px color-mix(in srgb,var(--run) 25%,transparent)}
+.live.err i{background:var(--stop)}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.map{background:var(--map);border:1px solid var(--line);border-radius:14px;padding:8px;position:sticky;top:8px}
+.map svg{display:block;width:100%;height:auto;max-height:82vh}
+.cap{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);padding:6px 6px 2px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+svg .m{stroke:var(--line);stroke-width:.06;cursor:pointer;fill:var(--mc)}
+svg .m.run{fill:color-mix(in srgb,var(--run) 70%,var(--mc))}
+svg .m.stop{fill:color-mix(in srgb,var(--stop) 70%,var(--mc))}
+svg .m.dan{fill:var(--amb);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{fill:color-mix(in srgb,var(--amb) 45%,var(--mc))}}
+@media(prefers-reduced-motion:reduce){svg .m.dan{animation:none}}
+svg .m.on{stroke:var(--hot);stroke-width:.28}
+svg .t{font:700 .85px Inter,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+svg .run+.t,svg .stop+.t{fill:#fff}
+svg .dan+.t{fill:#1a1200}
+svg .m.wait{fill:#8b5cf6}
+svg .m.set{fill:#2f8cff;animation:blink2 1.6s ease-in-out infinite}
+@keyframes blink2{50%{fill:color-mix(in srgb,#2f8cff 45%,var(--mc))}}
+svg .wait+.t,svg .set+.t{fill:#fff}
+svg .z{fill:none;stroke:var(--mute);stroke-width:.06;stroke-dasharray:.3 .2}
+svg .zt{font:600 .7px Inter,sans-serif;fill:var(--mute);text-anchor:middle}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card .code{font:700 clamp(26px,4.5vw,36px)/1.1 "Inter Tight",sans-serif;margin:4px 0}
+.msg{font-size:14px;color:var(--mute)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font:600 13px Inter,sans-serif;color:#fff;background:var(--none)}
+.pill.run{background:var(--run)}.pill.stop{background:var(--stop)}.pill.dan{background:var(--amb);color:#1a1200}.pill.wait{background:#8b5cf6}.pill.set{background:#2f8cff}
+.btn.blue{background:#2f8cff;border-color:#2f8cff}.btn.purple{background:#8b5cf6;border-color:#8b5cf6}
+.steps.s5{grid-template-columns:repeat(4,1fr)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0}
+.steps span{padding:8px 4px;border-radius:8px;text-align:center;font:600 13px Inter,sans-serif;background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.steps span.on{background:var(--amb);color:#1a1200;border-color:var(--amb)}
+.steps span.ok{background:var(--run);color:#fff;border-color:var(--run)}
+.timer{font:700 34px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.btn.amb{background:var(--amb);border-color:var(--amb);color:#1a1200}
+.btn.small{min-height:38px;padding:6px 12px;font-size:14px}
+.now{margin:14px 0;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.now .pn{font:700 22px/1.2 ui-monospace,Consolas,monospace}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.kv div{font-size:13px;color:var(--mute)}
+.kv b{display:block;color:var(--ink);font-size:17px}
+.btn{font:600 16px Inter,sans-serif;padding:12px 18px;border-radius:10px;border:1px solid var(--head);background:var(--head);color:#fff;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.red{background:var(--stop);border-color:var(--stop)}
+.btn.big{width:100%;font-size:18px;min-height:56px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,svg .m:focus-visible{outline:3px solid #7fd1a8;outline-offset:2px}
+h2{font:700 22px/1.2 "Inter Tight",sans-serif;margin:26px 0 10px}
+h3{font:600 16px Inter,sans-serif;margin:16px 0 6px}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}
+.hist li{padding:7px 0;border-bottom:1px solid var(--line)}
+.hist b{font-family:ui-monospace,Consolas,monospace}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--panel)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.grp td{background:var(--panel);font-weight:700}
+tbody tr[data-id]{cursor:pointer}
+tbody tr.on td{background:color-mix(in srgb,var(--hot) 14%,transparent)}
+.dot{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:12px;color:#fff;font:700 12px Inter,sans-serif;background:#7a8580;margin-right:6px}
+.dot.N{background:var(--stop)}.dot.G{background:var(--run)}
+code{font:600 14px ui-monospace,Consolas,monospace}
+dialog{border:none;border-radius:16px;padding:0;width:min(560px,96vw);max-height:94vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:18px;display:grid;gap:12px}
+.dlg h2{margin:0}
+.reader{width:100%;border-radius:12px;overflow:hidden;background:#000;min-height:0}
+.reader:empty{display:none}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+.found{padding:12px;border-radius:12px;border:2px solid var(--run);background:color-mix(in srgb,var(--run) 10%,transparent)}
+.found.warn{border-color:var(--amb);background:color-mix(in srgb,var(--amb) 12%,transparent)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+.err{color:var(--stop);font-weight:600;font-size:14px;min-height:1.2em}
+.sr{position:absolute;left:-9999px}
+
+/* ---------- tampilan lampu (TV) ---------- */
+.views{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.views .btn{min-height:42px;padding:8px 14px;font-size:15px}
+.views .btn[aria-pressed="false"]{background:transparent;color:var(--ink);border-color:var(--line)}
+.tv{--tb:#070b0a;--tt:#111816;--tl:#22302b;--ti:#eef5f2;--tm:#8fa39b;--tr:#1fd068;--td:#ffb000;--ts:#ff3b3b;
+  container-type:size;height:max(520px,min(calc(100vh - 150px),58vw));background:var(--tb);color:var(--ti);border-radius:14px;padding:1.2cqh 1.2cqw;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1cqh;overflow:hidden}
+.tv:fullscreen{height:100vh;width:100vw;border-radius:0}
+.tv .top{display:flex;align-items:center;gap:1.4cqw}
+.tv .top img{height:6cqh;width:6cqh;border-radius:50%;background:#fff;padding:.3cqh;object-fit:contain}
+.tv .ttl{flex:1 0 auto}.tv .ttl b{display:block;font-size:2.9cqh;letter-spacing:.04em;white-space:nowrap}.tv .ttl span{font-size:1.8cqh;color:var(--tm);white-space:nowrap}
+.tv .sum{min-width:0}
+.tv .sum{display:flex;gap:.8cqw}
+.tv .sum div{display:flex;align-items:center;gap:.6cqw;background:var(--tt);border:1px solid var(--tl);border-radius:1cqh;padding:.8cqh 1cqw}
+.tv .sum b{font-size:4.2cqh;line-height:1;font-variant-numeric:tabular-nums}.tv .sum small{font-size:1.5cqh;color:var(--tm);line-height:1.2;max-width:7em}
+.tv .clock{text-align:right;font-variant-numeric:tabular-nums}.tv .clock b{display:block;font-size:4.2cqh;line-height:1}.tv .clock span{font-size:1.6cqh;color:var(--tm)}
+.tv .fs{background:transparent;border:1px solid var(--tl);color:var(--ti);border-radius:1cqh;padding:1cqh 1cqw;font:600 1.7cqh Inter,sans-serif;cursor:pointer}
+.lamp{flex:none;display:inline-block;width:var(--s,3cqh);height:var(--s,3cqh);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0,#fff0 32%),var(--c,#2c3532);box-shadow:inset 0 -.3cqh .6cqh #0006}
+.lamp.run{--c:#1fd068;box-shadow:0 0 2.2cqh .2cqh #1fd068bb,inset 0 -.3cqh .6cqh #0004}
+.lamp.dan{--c:#ffb000;box-shadow:0 0 2.6cqh .4cqh #ffb000dd,inset 0 -.3cqh .6cqh #0004;animation:lb 1s steps(2,jump-none) infinite}
+.lamp.wait{--c:#a47bff;box-shadow:0 0 2.2cqh .2cqh #a47bffbb,inset 0 -.3cqh .6cqh #0004}
+.lamp.set{--c:#2f8cff;box-shadow:0 0 2.6cqh .4cqh #2f8cffdd,inset 0 -.3cqh .6cqh #0004;animation:lb2 1s steps(2,jump-none) infinite}
+@keyframes lb2{50%{background:radial-gradient(circle at 35% 30%,#fff3 0,#fff0 32%),#0b2a55;box-shadow:none}}
+.lamp.stop{--c:#ff3b3b;box-shadow:0 0 2.2cqh .2cqh #ff3b3bbb,inset 0 -.3cqh .6cqh #0004}
+@keyframes lb{50%{background:radial-gradient(circle at 35% 30%,#fff3 0,#fff0 32%),#5a3e00;box-shadow:none}}
+.tv .groups{display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);gap:.6cqh;min-height:0}
+.tv .gl{display:flex;align-items:center;gap:.8cqw;font:800 1.9cqh/1 Inter,sans-serif;letter-spacing:.08em;color:var(--tm)}
+.tv .gl::after{content:"";flex:1;height:1px;background:var(--tl)}
+.tv .gl b{color:var(--ti)}.tv .gl.baru b{color:#ff8a8a}
+.tv .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.8cqh .6cqw;min-height:0}
+.tv .t.nw .no::after{content:"BARU";font-size:1.1cqh;letter-spacing:.06em;color:#ff8a8a;margin-left:.3cqw;vertical-align:top}
+.tv .t{background:var(--tt);border:2px solid var(--tl);border-radius:1.2cqh;padding:1cqh .8cqw;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:.4cqh;overflow:hidden;position:relative;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.tv .t:hover{filter:brightness(1.18)}.tv .t:focus-visible{outline:3px solid #7fd1a8;outline-offset:2px}
+.tv .t.run{border-color:#1a6b40}.tv .t.dan{border-color:var(--td);background:#2a2208}.tv .t.stop{border-color:var(--ts);background:#2b1214}
+.tv .hd{display:flex;align-items:center;gap:.6cqw}.tv .no{font-size:3.4cqh;font-weight:800;line-height:1}.tv .mc{font-size:1.45cqh;color:var(--tm);line-height:1.2}
+.tv .t .lamp{--s:5.2cqh;margin-left:auto}
+.tv .st{font-size:2cqh;font-weight:800;letter-spacing:.05em}
+.tv .t.run .st{color:var(--tr)}.tv .t.dan .st{color:var(--td)}.tv .t.stop .st{color:var(--ts)}.tv .t.wait .st,.tv .t.wait .tm{color:#b896ff}.tv .t.set .st,.tv .t.set .tm{color:#6fb0ff}
+.tv .t.wait{border-color:#8b5cf6;background:#1d1530}.tv .t.set{border-color:#2f8cff;background:#0e1d33}.tv .t.none .st{color:var(--tm)}
+.tv .pn{font:700 1.9cqh/1.2 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.tv .nm{font-size:1.4cqh;color:var(--tm);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tv .tm{font-size:3cqh;font-weight:800;font-variant-numeric:tabular-nums;color:var(--td);line-height:1}
+.tv .ft{font-size:1.4cqh;color:var(--tm);display:flex;justify-content:space-between;gap:.4cqw}.tv .ft b{color:var(--ti);font-variant-numeric:tabular-nums}
+.tv .bd{display:flex;flex-direction:column;gap:.3cqh;min-height:0}
+.tv .im{flex:1 1 0;min-height:0;display:block;background:#ffffff12;border-radius:.8cqh;overflow:hidden;margin-top:.2cqh}
+.tv .im img{width:100%;height:100%;object-fit:contain;display:block}
+.tv .t.dan .im{opacity:.45}
+.foto{display:flex;gap:8px;margin-top:10px}.foto img{flex:1 1 0;min-width:0;max-height:180px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
+.tv .area{position:absolute;right:.6cqw;bottom:.4cqh;font-size:1.1cqh;color:#5d6e67;letter-spacing:.08em}
+.tv .bot{display:flex;align-items:center;gap:1.4cqw;font-size:1.7cqh;color:var(--tm);white-space:nowrap;overflow:hidden}
+.tv .bot .lamp{--s:1.6cqh}.tv .bot>span{display:flex;align-items:center;gap:.5cqw}.tv .bot .lg{flex:1;overflow:hidden;display:block}.tv .bot .lg b{color:var(--ti)}
+.tv .hint{color:var(--tm)}
+@media(prefers-reduced-motion:reduce){.lamp.dan,.lamp.set,svg .m.set{animation:none}}
+#det{width:min(560px,96vw)}#det .dhead{display:flex;justify-content:flex-end;padding:10px 12px 0}#det .card{border:none;background:transparent;padding:4px 18px 18px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.map{position:static}.map svg{max-height:none}.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<link rel="icon" href="logo.png">
+</head>
+<body>
+<nav style="background:#0b2e28;font:600 15px Inter,system-ui,sans-serif;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px">
+<a href="index.html" style="display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none"><img src="logo.png" alt="Logo PT Kitada Manufacturing Indonesia" style="height:44px;width:44px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;flex:none"><span style="font:700 clamp(16px,2.2vw,20px)/1.2 'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:.01em">PT KITADA MANUFACTURING INDONESIA</span></a>
+<span style="display:flex;flex-wrap:wrap;gap:6px 18px">
+<a href="dashboard.html" style="color:#e6f5c8">Dashboard produksi</a>
+<a href="index.html" style="color:#e6f5c8">Layout &amp; QR mesin</a>
+<a href="simulasi-pabrik.html" style="color:#e6f5c8">Simulasi pabrik</a>
+<a href="simulasi-gantry.html" style="color:#e6f5c8">Simulasi MC 1 &amp; MC (3)</a></span></nav>
+<header class="band"><div class="in">
+  <div>
+    <h1>Dashboard produksi</h1>
+    <p>Part yang sedang jalan di setiap mesin, diperbarui oleh tim dandori lewat scan HP. Simulasi pabrik ikut memakai data ini.</p>
+    <p style="margin-top:10px"></p>
+  </div>
+  <div class="kpi">
+    <div><b id="kRun">–</b><span>Mesin jalan</span></div>
+    <div><b id="kDan">–</b><span>Sedang dandori</span></div>
+    <div><b id="kSet">–</b><span>Tunggu setter / setting</span></div>
+    <div><b id="kStop">–</b><span>Mesin stop</span></div>
+    <div><b id="kNone">–</b><span>Belum di-scan</span></div>
+    <div><b id="kPcs">–</b><span>Estimasi pcs/jam</span></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="in">
+  <p class="live" id="live"><i></i><span>Menghubungkan…</span></p>
+  <div class="views" role="group" aria-label="Tampilan">
+    <button type="button" class="btn" id="vbTv" aria-pressed="true">Lampu mesin (TV)</button>
+    <button type="button" class="btn" id="vbMap" aria-pressed="false">Peta &amp; detail</button>
+    <button type="button" class="btn alt" id="vbFs">⛶ Layar penuh</button>
+    <span class="msg">Klik mesin untuk melihat detail, riwayat, dan START/FINISH dandori.</span>
+  </div>
+  <section class="tv" id="vTv" aria-label="Lampu status mesin">
+    <div class="top">
+      <img src="logo.png" alt="" onerror="this.remove()">
+      <div class="ttl"><b>DANDORI &amp; PRODUKSI LIVE</b><span>PT KMI · 24 mesin injeksi</span></div>
+      <div class="sum">
+        <div><i class="lamp run"></i><b id="tRun">–</b><small>Running produksi</small></div>
+        <div><i class="lamp dan"></i><b id="tDan">–</b><small>Sedang dandori</small></div>
+        <div><i class="lamp set"></i><b id="tSet">–</b><small>Tunggu setter / setting</small></div>
+        <div><i class="lamp stop"></i><b id="tStop">–</b><small>Stop</small></div>
+        <div><i class="lamp"></i><b id="tNone">–</b><small>Belum di-scan</small></div>
+      </div>
+      <div class="clock"><b id="clk">--.--</b><span id="dt"></span></div>
+      <button class="fs" id="tvFs" type="button">⛶ Layar penuh</button>
+    </div>
+    <div class="groups" id="tvGrid">
+      <div class="gl"><b>MESIN LAMA (EXISTING)</b><span id="glE"></span></div><div class="grid" id="gE"></div>
+      <div class="gl baru"><b>MESIN BARU</b><span id="glN"></span></div><div class="grid" id="gN"></div>
+    </div>
+    <div class="bot">
+      <span><i class="lamp" id="tvLv"></i><span id="tvLvt">Menghubungkan…</span></span>
+      <span><i class="lamp run"></i>Running</span><span><i class="lamp dan"></i>Dandori</span><span><i class="lamp wait"></i>Tunggu setter</span><span><i class="lamp set"></i>Setting</span><span><i class="lamp stop"></i>Stop</span>
+      <span class="lg" id="tvLog"></span>
+      <span class="hint">Klik mesin = detail</span>
+    </div>
+  </section>
+  <div class="stage" id="vMap">
+    <div class="map"><svg id="map" role="img" aria-label="Peta layout mesin dengan status produksi"></svg>
+      <div class="cap"><span><i class="sw" style="background:var(--run)"></i>Jalan</span><span><i class="sw" style="background:var(--amb)"></i>Dandori progress</span><span><i class="sw" style="background:#8b5cf6"></i>Tunggu setter</span><span><i class="sw" style="background:#2f8cff"></i>Setting</span><span><i class="sw" style="background:var(--stop)"></i>Stop</span><span><i class="sw" style="background:var(--mc)"></i>Belum di-scan</span><span><i class="sw" style="border:2px solid var(--hot)"></i>Dipilih</span></div>
+    </div>
+    <div class="card" id="side"></div>
+  </div>
+
+  <h2>Semua mesin</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>No.</th><th>Kode mesin</th><th>Mesin</th><th>Status</th><th>Part jalan</th><th>Project</th><th class="n">CT (s)</th><th class="n">Cav</th><th class="n">pcs/jam</th><th>Sejak</th><th>Oleh</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <p class="msg" style="margin-top:10px">Cara dandori dengan 1 QR per mesin: <b>scan QR dandori</b> → <b>START DANDORI</b> (status jadi DANDORI PROGRESS, waktu mulai dicatat) → pasang mold → <b>scan QR yang sama lagi</b> → scan label mold baru → <b>FINISH DANDORI</b> (durasi tercatat, mesin kembali Jalan). Data CT dan cavity dari STUDY ENG (LOAD CAPACITY) 27 Okt 2026 dan daftar mold KMI.</p>
+
+  <h2>Waktu dandori</h2>
+  <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="lgDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="lgSum" class="msg" style="flex:3 1 300px"></span><button type="button" class="btn alt small" id="lgCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Part lama → baru</th><th>Dandori</th><th class="n">Dandori (mnt)</th><th class="n">Tunggu setter (mnt)</th><th>Setting</th><th class="n">Setting (mnt)</th><th class="n">Total downtime (mnt)</th><th>Tim dandori</th><th>Setter</th><th class="n">CT actual</th></tr></thead>
+    <tbody id="lgTb"><tr><td colspan="12" class="msg">Memuat…</td></tr></tbody>
+  </table></div>
+  <p style="margin-top:22px"><button type="button" class="btn alt small" id="bAdm">Kelola PIN tim dandori (admin)</button></p>
+</div></main>
+
+<dialog id="dlg"><form class="dlg" method="dialog" id="frm" autocomplete="off">
+  <h2 id="dTitle">Dandori</h2>
+  <div class="msg" id="dSub"></div>
+  <div class="steps s5" id="dSteps"><span>1. Start dandori</span><span>2. Finish dandori</span><span>3. Start setting</span><span>4. Finish setting</span></div>
+  <div id="dInfo"></div>
+  <div id="partBox" style="display:grid;gap:12px">
+  <div class="row"><button type="button" class="btn" id="bScan">Scan barcode part</button><button type="button" class="btn alt" id="bStopCam" hidden>Tutup kamera</button></div>
+  <label class="btn alt" id="bFoto" style="display:block;text-align:center;margin-top:8px;cursor:pointer">Foto label mold (kalau kamera live tidak jalan)<input type="file" id="fFoto" accept="image/*" capture="environment" hidden></label>
+  <div class="msg" id="scanMsg" style="margin-top:6px"></div>
+  <div class="reader" id="reader"></div>
+  <div id="reader2" hidden></div>
+  <label class="f">Atau pilih part dari data mesin ini
+    <select id="dSel"></select></label>
+  <label class="f">Atau ketik nomor part
+    <input id="dCode" placeholder="contoh: M015C051" inputmode="text" autocapitalize="characters"></label>
+  <div id="dFound"></div>
+  <div class="row">
+    <label class="f">CT (detik)<input id="dCt" type="number" min="5" max="600" step="1"></label>
+    <label class="f">Cavity<input id="dCav" type="number" min="1" max="64" step="1"></label>
+  </div>
+  </div>
+  <div id="setBox" class="row" hidden>
+    <label class="f">CT actual (detik)<input id="sCt" type="number" min="5" max="600" step="0.1"></label>
+    <label class="f">Cavity actual<input id="sCav" type="number" min="1" max="64" step="1"></label>
+  </div>
+  <div class="row">
+    <label class="f">PIN pribadi Anda<input id="dPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off"></label>
+  </div>
+  <div class="msg" id="pinMsg" aria-live="polite"></div>
+  <div class="err" id="dErr" role="alert"></div>
+  <button type="button" class="btn big amb" id="bMulai">START DANDORI</button>
+  <button type="button" class="btn big" id="bSave">FINISH DANDORI: part ini mulai jalan</button>
+  <button type="button" class="btn big blue" id="bSet" hidden>START SETTING</button>
+  <div class="row"><button type="button" class="btn red" id="bStop">Mesin STOP</button><button type="button" class="btn alt" id="bCancel">Batal</button></div>
+  <button type="button" class="btn alt small" id="bMode"></button>
+</form></dialog>
+
+<dialog id="det" aria-label="Detail mesin"><div class="dhead"><button type="button" class="btn alt small" id="detX">✕ Tutup</button></div><div id="detBody"></div></dialog>
+
+<dialog id="adm"><form class="dlg" method="dialog" autocomplete="off">
+  <h2>Kelola PIN tim dandori</h2>
+  <div class="msg">Hanya admin. Setiap orang punya PIN sendiri; nama di log dandori diambil dari PIN.</div>
+  <div id="admLogin" class="row" style="align-items:end"><label class="f">PIN admin<input id="admPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off"></label><button type="button" class="btn" id="admMasuk" style="flex:0 0 auto">Masuk</button></div>
+  <div id="admBox" hidden style="display:grid;gap:10px">
+    <div class="msg" id="admWho"></div>
+    <div class="scroll"><table><thead><tr><th>Nama</th><th>PIN</th><th>Peran</th><th></th></tr></thead><tbody id="admTb"></tbody></table></div>
+    <div class="row"><button type="button" class="btn alt" id="admAdd">+ Tambah orang</button><button type="button" class="btn" id="admSave">Simpan daftar PIN</button></div>
+    <div class="msg">PIN baru dibuat acak 6 angka; boleh diganti. Perubahan berlaku ±1 menit setelah disimpan. Untuk mencabut akses, hapus orangnya lalu Simpan.</div>
+  </div>
+  <div class="err" id="admErr" role="alert"></div>
+  <button type="button" class="btn alt" id="admTutup">Tutup</button>
+</form></dialog>
+
+<script src="api.js"></script>
+<script src="lib/html5-qrcode.min.js"></script>
+<script>
+{
+const D=[
+ ['13','N','MC (4)',250,'Baris atas',192.5,1044,6.0,1.53,1],['12','N','MC (4)',250,'Baris atas',269,1044,6.0,1.53,1],['11','N','MC (4)',250,'Baris atas',346,1044,6.0,1.53,1],
+ ['4','E','MC (4)',250,'Baris atas',428,1044,6.0,1.53,1],['3','E','MC (3)',200,'Baris atas',504.5,1052,5.4,1.5,1],['2','E','MC (2)',200,'Baris atas',580,1052,5.4,1.5,1],['1','E','MC 1',128,'Baris atas',656,1052,5.25,1.4,1],
+ ['6','N','NEW 288',288,'Kolom kiri',259,889,6.5,1.86,0],['7','N','NEW 288',288,'Kolom kiri',259,802,6.5,1.86,0],['5','G','250 TON',250,'Kolom kiri',259,715,6.5,1.86,0],
+ ['6','G','288 TON',288,'Kolom kiri',259,629,6.5,1.86,0],['7','G','288 TON',288,'Kolom kiri',259,542,6.5,1.86,0],['8','G','NEW 330',330,'Kolom kiri',268.5,459,7.2,1.86,0],
+ ['8','N','330 TON',330,'Kolom kiri',268.5,373,7.2,1.86,0],['9','N','330 TON',330,'Kolom kiri',268.5,286,7.2,1.86,0],['10','N','330 TON',330,'Kolom kiri',268.5,200,7.2,1.86,0],
+ ['1','N','MCnew 560',560,'Kolom kanan',551.5,878,9.0,2.3,0],['2','N','MCnew 560',560,'Kolom kanan',551.5,783,9.0,2.3,0],['3','N','MCnew 560',560,'Kolom kanan',551.5,688,9.0,2.3,0],
+ ['4','N','MCnew 560',560,'Kolom kanan',551.5,593,9.0,2.3,0],['9','E','MC 560',560,'Kolom kanan',551.5,498,9.0,2.3,0],['10','E','MC 500',500,'Kolom kanan',551.5,403,8.8,2.3,0],
+ ['11','E','MC 560',560,'Kolom kanan',551.5,309,9.0,2.3,0],['5','N','MC 1000',1000,'Kolom kanan',540,203,9.8,3.1,0]
+];
+const PARTS={
+ 2:[['M095C101','LEVER_RCL_2NDB','5P45',2,80,6000,'baru 250T'],['M095C08A','HINGE COVER SA INR AR RH','5P45',2,70,6000,'baru 250T'],['M091C101','RISER CVR OTR RH','5P45',1,75,6000,'baru 250T']],
+ 3:[['M015C051','LOCK CVR LWR 2NDC INR RH','4L45',1,58,12646,'MC 4'],['M015C031','LOCK CVR LWR 2NDC OTR RH','4L45',1,61,12646,'MC 4']],
+ 4:[['M081C710','PLATE RAIL','5J45',1,55,9816,'MC 3'],['M015C191','DAMPER CVR 2NDC RH','4L45',1,36,8772,'MC 3'],['M085C181','HARNES COVER 2NDC','5J45',1,45,4908,'MC 3'],['M085C191','DAMPER CVR 2NDC','5J45',1,50,4908,'MC 3'],['M095C091','DAMPER HARNESS CVR 2NDC','5P45',2,70,6000,'baru 200T']],
+ 5:[['M015C091','RECL LEVER 2ND','4L45',2,90,25291,'MC 2'],['M081C805','HINGE','5J45',2,45,9816,'MC 2'],['M081C804','BASE UPR','5J45',2,55,9816,'MC 2']],
+ 6:[['M081C815','PLATE','5J45',2,45,9816,'MC 1'],['M081C802','CUP HOLDER','5J45',1,50,9816,'MC 1'],['M087Z111','CLIP HARNES','5J45',2,45,9816,'MC 1'],['M035C111','BUSH PIVOT BLUE','5H45',4,30,14695,'MC 1'],['M035C121','BUSH PIVOT BLACK','5H45',4,30,14463,'MC 1'],['M035C101','BELT GUIDE CAP','5H45',1,35,5572,'MC 1'],['M081C803','BASE','5J45',2,40,9816,'MC 1'],['M081W093','HOLDER FLOAT NUT','5J45',4,52,3120,'MC 1'],['M095C201','AR COVER CAP','5P45V',4,55,6000,'baru 128T']],
+ 7:[['M095C021','LOCK CVR LWR 2NDC INR RH','5P45',1,70,6000,'baru 288T'],['M095C011','LOCK CVR LWR 2NDC OTR RH','5P45',1,80,6000,'baru 288T'],['M095C111','LEVER ESC 2NDB','5P45',2,80,6000,'baru 288T'],['M095C16A','CUP HOLDER_ASM_BENCH','5P45',1,70,6000,'baru 288T'],['M091C111','RISER CVR INR RH','5P45',1,70,6000,'baru 288T'],['M095C121','CASE RCL LEVER 2NDB RH','5P45',1,70,6000,'baru 288T']],
+ 8:[['M095C021','LOCK CVR LWR 2NDC INR RH','5P45',1,70,6000,'baru 288T'],['M095C011','LOCK CVR LWR 2NDC OTR RH','5P45',1,80,6000,'baru 288T'],['M095C111','LEVER ESC 2NDB','5P45',2,80,6000,'baru 288T'],['M095C16A','CUP HOLDER_ASM_BENCH','5P45',1,70,6000,'baru 288T'],['M091C111','RISER CVR INR RH','5P45',1,70,6000,'baru 288T'],['M095C121','CASE RCL LEVER 2NDB RH','5P45',1,70,6000,'baru 288T']],
+ 9:[['M015C101','AR CVR 2NDB OTR','4L45',2,61,2799,'MC 5'],['M015C071','HINGE CVR SA 2NDC INR RH','4L45',1,78,12646,'MC 5'],['M035C051','AR CVR RB OTR','5H45',1,38,14463,'MC 5']],
+ 10:[['M015C041','LOCK CVR UPR 2NDC INR','4L45',1,62,12646,'MC 6'],['M035C061','AR CVR RB INR','5H45',1,38,14463,'MC 6']],
+ 11:[['M035C02A','HINGE CVR SA RB INR RH','5H45',1,45,5572,'MC 7'],['M035C04A','HINGE CVR SA RB INR LH','5H45',1,45,5572,'MC 7'],['M015C081','HINGE CVR 2NDC INR RH','4L45',2,66,12435,'MC 7'],['M015C102','AR CVR 2NDB INR','4L45',2,45,2799,'MC 7'],['M087C001','FIN_INSIDE_3RDB_INR RH','5J45',1,60,9816,'MC 7']],
+ 12:[['M085C102','AR CVR 2NDB INR','5J45',2,45,0,'MC 8'],['M085C101','AR CVR 2NDB OTR','5J45',2,55,0,'MC 8'],['M081Y011','CVR FR SEAT LEG OTR','5J45',1,65,3120,'MC 8'],['M015C061','HINGE CVR 2NDC OTR','4L45',1,62,12646,'MC 8'],['M035C01A','HINGE CVR SA RB INR RH','5H45',1,45,5572,'MC 8'],['M051C081','COVER ANCHOR RR SS','5H45',1,60,1468,'MC 8'],['M051C081X','COVER ANCHOR RR SS','5H45',1,60,0,'MC 8'],['M035C700','BELT GUIDE ASM','5H45',1,55,5572,'MC 8']],
+ 13:[['M095C041','LOCK CVR UPR 2NDC INR RH','5P45',1,70,6000,'baru 330T'],['M095C031','LOCK CVR UPR 2NDC OTR RH','5P45',1,80,6000,'baru 330T'],['M095C211','AR CAPTAIN RH','5P45',1,70,6000,'baru 330T']],
+ 16:[['M091C110','SIDE FIN ASM INR RH','5P45',1,65,6000,'baru 500T'],['M092C010','SIDE FIN OTR RH','5P45V',1,90,6000,'baru 500T'],['M092C010','SIDE FIN OTR LH','5P45',1,90,6000,'baru 500T']],
+ 17:[['M096C071','HINGE CVR INR RH','5P45',1,80,6000,'baru 500T'],['M095C051','HINGE COVER OTR RH','5P45',1,80,6000,'baru 500T'],['M095C06A','HINGE CVR SA 2NDC INR RH','5P45',1,80,6000,'baru 500T'],['M095C151','LEG CVR RR OTR RH','5P45',1,70,6000,'baru 500T']],
+ 18:[['M092Y001','LEG COVER OTR RR LH','5P45',1,65,6000,'baru 500T'],['M091C210','INSIDE FIN ASM RH','5P45',1,70,6000,'baru 500T'],['M091Y061','LEG COVER OTR RR RH HEV PWR','5P45V',1,70,6000,'baru 500T'],['M095C141','LEG CVR FR OTR RH','5P45',1,80,6000,'baru 500T'],['M095C131','LEG CVR FR INR RH','5P45',1,80,6000,'baru 500T'],['M091Y051','LEG COVER OTR RR RH HEV MNL','5P45V',1,70,6000,'baru 500T']],
+ 19:[['M092Y001','LEG COVER OTR RR LH','5P45',1,65,6000,'baru 500T'],['M091C210','INSIDE FIN ASM RH','5P45',1,70,6000,'baru 500T'],['M091Y061','LEG COVER OTR RR RH HEV PWR','5P45V',1,70,6000,'baru 500T'],['M095C141','LEG CVR FR OTR RH','5P45',1,80,6000,'baru 500T'],['M095C131','LEG CVR FR INR RH','5P45',1,80,6000,'baru 500T'],['M091Y051','LEG COVER OTR RR RH HEV MNL','5P45V',1,70,6000,'baru 500T']],
+ 20:[['M085C011','LEG COVER 2ND BB RH','5J45',1,68,4902,'MC 9'],['M035C00A','HINGE CVR SA RB OTR','5H45',1,65,5572,'MC 9'],['M015C001','CVR ANCHOR FR SS','4L45',1,68,13229,'MC 9']],
+ 21:[['M071Y001','LEG COVER RH','5H45',1,48,192,'MC 10'],['M072Y001','LEG COVER LH','5H45',1,48,544,'MC 10'],['M015C011','CVR ANCHOR FR BB','4L45',1,68,9166,'MC 10'],['M015C161','CVR ANCHOR RR SS RH/LH','4L45',1,65,13199,'MC 10']],
+ 22:[['M015C021','LOCK CVR UPR 2NDC OTR','4L45',1,58,12646,'MC 11'],['M031Y001','COVER ANCOR RR SS','5H45',1,50,5280,'MC 11'],['M081C801','TABLE','5J45',1,65,9816,'MC 11']],
+ 23:[['M095C001','BACKBOARD RH','5P45',1,100,6000,'baru 1100T']],
+};
+const KMI=[{"code":"M015C001/M016C001","name":"COVER_ANCHOR_FR_SS_RH/LH","proj":"4L45","mc":"MC 9","ton":"560","ct":50,"cav":"1+1","img":["M015C001-M016C001-1.jpg","M015C001-M016C001-2.jpg"]},
+{"code":"M015C011/M016C011","name":"COVER_ANCHOR_FR_BB_RH/LH","proj":"4L45","mc":"MC 10","ton":"500","ct":65,"cav":"1+1","img":["M015C011-M016C011-1.jpg","M015C011-M016C011-2.jpg"]},
+{"code":"M015C021/M016C021","name":"LOCK_CVR_UPR_2NDC_OTR_RH/LH","proj":"4L45","mc":"MC 11","ton":"560","ct":60,"cav":"1+1","img":["M015C021-M016C021.jpg"]},
+{"code":"M015C031/M016C031","name":"LOCK_CVR_LWR_2NDC_OTR_RH/LH","proj":"4L45","mc":"MC 4","ton":"250","ct":60,"cav":"1+1","img":["M015C031-M016C031-1.jpg","M015C031-M016C031-2.jpg"]},
+{"code":"M015C041/M016C041","name":"LOCK_CVR_UPR_2NDC_INR_RH/LH","proj":"4L45","mc":"MC 6","ton":"250","ct":65,"cav":"1+1","img":["M015C041-M016C041.jpg"]},
+{"code":"M015C051/M016C051","name":"LOCK_CVR_LWR_2NDC_INR_RH/LH","proj":"4L45","mc":"MC 4","ton":"250","ct":60,"cav":"1+1","img":["M015C051-M016C051-1.jpg","M015C051-M016C051-2.jpg"]},
+{"code":"M015C061/M016C061","name":"HINGE_CVR_2NDC_OTR_RH/LH","proj":"4L45","mc":"MC 8","ton":"330","ct":60,"cav":"1+1","img":["M015C061-M016C061-1.jpg","M015C061-M016C061-2.jpg"]},
+{"code":"M015C071/M016C071","name":"HINGE_CVR_2NDC_INR_RH/LH","proj":"4L45","mc":"MC 5","ton":"288","ct":60,"cav":"1+1","img":["M015C071-M016C071-1.jpg","M015C071-M016C071-2.jpg"]},
+{"code":"M015C081","name":"HINGE_CVR_2NDC_INR_RH_UN","proj":"4L45","mc":"MC 7","ton":"288","ct":75,"cav":"2","img":["M015C081.jpg"]},
+{"code":"M015C091","name":"RECL_LEVER_SA_2NDC","proj":"4L45","mc":"MC 2","ton":"200","ct":68,"cav":"2","img":["M015C091.jpg"]},
+{"code":"M015C101","name":"AR_CVR_2NDB_OTR","proj":"4L45","mc":"MC 5","ton":"288","ct":65,"cav":"2","img":["M015C101.jpg"]},
+{"code":"M015C102","name":"AR_CVR_2NDB_INR","proj":"4L45","mc":"MC 7","ton":"288","ct":45,"cav":"2","img":["M015C102.jpg"]},
+{"code":"M015C161/M016C161","name":"COVER_ANCHOR_RR_SS_RH/LH","proj":"4L45","mc":"MC 10","ton":"500","ct":60,"cav":"1+1","img":["M015C161-M016C161-1.jpg","M015C161-M016C161-2.jpg"]},
+{"code":"M015C191/M016C191","name":"DAMPER_CVR_2NDC_RH/LH","proj":"4L45","mc":"MC 3","ton":"200","ct":50,"cav":"1+1","img":["M015C191-M016C191-1.jpg","M015C191-M016C191-2.jpg"]},
+{"code":"M031Y001/M032Y001","name":"COVER_ANCHOR_RR_SS_RH/LH","proj":"5H45","mc":"MC 11","ton":"560","ct":50,"cav":"1+1","img":["M031Y001-M032Y001.jpg"]},
+{"code":"M035C00A/M035C00B","name":"HINGE_CVR_SA_RB_OTR_RH/LH","proj":"5H45","mc":"MC 9","ton":"560","ct":65,"cav":"1+1","img":["M035C00A-M035C00B.jpg"]},
+{"code":"M035C01A","name":"HINGE_CVR_SA_RB_INR_RH_FR","proj":"5H45","mc":"MC 8","ton":"330","ct":45,"cav":"1","img":["M035C01A.jpg"]},
+{"code":"M035C02A","name":"HINGE_CVR_SA_RB_INR_RH_RR","proj":"5H45","mc":"MC 7","ton":"288","ct":45,"cav":"1","img":["M035C02A.jpg"]},
+{"code":"M035C03A","name":"HINGE_CVR_SA_RB_INR_LH_FR","proj":"5H45","mc":"","ton":"","ct":45,"cav":"1","img":["M035C03A.jpg"]},
+{"code":"M035C04A","name":"HINGE_CVR_SA_RB_INR_LH_RR","proj":"5H45","mc":"MC 7","ton":"288","ct":45,"cav":"1","img":["M035C04A.jpg"]},
+{"code":"M035C051","name":"AR_CVR_RB_OTR","proj":"5H45","mc":"MC 5","ton":"288","ct":38,"cav":"1","img":["M035C051.jpg"]},
+{"code":"M035C061","name":"AR_CVR_RB_INR","proj":"5H45","mc":"MC 6","ton":"250","ct":38,"cav":"1","img":["M035C061.jpg"]},
+{"code":"M035C101","name":"BELT_GUIDE_CAP","proj":"5H45","mc":"MC 1","ton":"128","ct":35,"cav":"1","img":["M035C101.jpg"]},
+{"code":"M035C111","name":"BUSH_PIVOT_AR_BLUE COLOR","proj":"5H45","mc":"MC 1","ton":"128","ct":30,"cav":"4","img":["M035C111.jpg"]},
+{"code":"M035C121","name":"BUSH_STOPPER_AR_BLACK COLOR","proj":"5H45","mc":"MC 1","ton":"128","ct":30,"cav":"4","img":["M035C121.jpg"]},
+{"code":"M035C700","name":"BELT_GUIDE_ASM","proj":"5H45","mc":"MC 8","ton":"330","ct":60,"cav":"1","img":["M035C700.jpg"]},
+{"code":"M035Y010","name":"CTR_FIX_ASM","proj":"5H45","mc":"","ton":"","ct":60,"cav":"1"},
+{"code":"M051C081","name":"COVER_ANCHOR_RR_SS_4L45V_NEW_COLOR_KD","proj":"5H45","mc":"MC 8","ton":"330","ct":60,"cav":"2","img":["M051C081.jpg"]},
+{"code":"M071Y001","name":"LEG COVER RR OTR RH","proj":"5H45","mc":"MC 10","ton":"500","ct":48,"cav":"1","img":["M071Y001.jpg"]},
+{"code":"M072Y001","name":"LEG COVER RR OTR LH","proj":"5H45","mc":"MC 10","ton":"500","ct":48,"cav":"1","img":["M072Y001.jpg"]},
+{"code":"M081C810","name":"BACK TABLE ASM","proj":"5J45","mc":"","ton":"","ct":null,"cav":""},
+{"code":"M081W710","name":"LEG_ASSY_FR_SEAT_RH","proj":"5J45","mc":"","ton":"","ct":null,"cav":""},
+{"code":"M082W710","name":"LEG_ASSY_FR_SEAT_LH","proj":"5J45","mc":"","ton":"","ct":null,"cav":""},
+{"code":"M081Y011/M082Y011","name":"COVER_FR_SEAT_LEG_OTR_RH/LH","proj":"5J45","mc":"MC 8","ton":"330","ct":65,"cav":"1+1","img":["M081Y011-M082Y011-1.jpg","M081Y011-M082Y011-2.jpg"]},
+{"code":"M085C011/M086C011","name":"LEG_COVER_2ND_BB_RH/LH","proj":"5J45","mc":"MC 9","ton":"560","ct":65,"cav":"1+1","img":["M085C011-M086C011-1.jpg","M085C011-M086C011-2.jpg"]},
+{"code":"M085C101","name":"AR_CVR_2NDB_OTR","proj":"5J45","mc":"MC 8","ton":"330","ct":45,"cav":"2","img":["M085C101.jpg"]},
+{"code":"M085C102","name":"AR_CVR_2NDB_INR","proj":"5J45","mc":"MC 8","ton":"330","ct":45,"cav":"2","img":["M085C102.jpg"]},
+{"code":"M085C181/M086C181","name":"HANESS_CVR_2NDC_RH/LH","proj":"5J45","mc":"MC 3","ton":"200","ct":45,"cav":"1+1","img":["M085C181-M086C181-1.jpg","M085C181-M086C181-2.jpg"]},
+{"code":"M085C191/M086C191","name":"DAMPER_CVR_2NDC_RH/LH","proj":"5J45","mc":"MC 3","ton":"200","ct":50,"cav":"1+1","img":["M085C191-M086C191.jpg"]},
+{"code":"M087C001/M088C001","name":"FIN_INSIDE_3RDB_INR RH/LH","proj":"5J45","mc":"MC 7","ton":"288","ct":60,"cav":"1+1","img":["M087C001-M088C001.jpg"]},
+{"code":"M087Z111","name":"CLIP HARNESS","proj":"5J45","mc":"MC 1","ton":"128","ct":45,"cav":"2","img":["M087Z111.jpg"]},
+{"code":"M081C801","name":"TABLE","proj":"5J45","mc":"MC 11","ton":"560","ct":60,"cav":"1","img":["M081C801.jpg"]},
+{"code":"M081C710","name":"PLATE RAIL ASM","proj":"5J45","mc":"MC 3","ton":"200","ct":55,"cav":"1","img":["M081C710.jpg"]},
+{"code":"M081C804","name":"BASE UPER","proj":"5J45","mc":"MC 2","ton":"200","ct":55,"cav":"2","img":["M081C804.jpg"]},
+{"code":"M081C815","name":"PLATE","proj":"5J45","mc":"MC 1","ton":"128","ct":45,"cav":"2","img":["M081C815.jpg"]},
+{"code":"M081C805","name":"HINGE","proj":"5J45","mc":"MC 2","ton":"200","ct":45,"cav":"2","img":["M081C805.jpg"]},
+{"code":"M081C802","name":"CUP HOLDER","proj":"5J45","mc":"MC 1","ton":"128","ct":50,"cav":"1","img":["M081C802.jpg"]},
+{"code":"M081C803","name":"BASE","proj":"5J45","mc":"MC 1","ton":"128","ct":40,"cav":"2","img":["M081C803.jpg"]},
+{"code":"M095C211/M096C211","name":"AR CAPTAIN RH/LH","proj":"5P45V","mc":"MC 8","ton":"330","ct":null,"cav":"1+1","img":["M095C211-M096C211.jpg"]},
+{"code":"M095C201","name":"AR COVER CAP","proj":"5P45V","mc":"MC 1","ton":"128","ct":null,"cav":"1","img":["M095C201.jpg"]},
+{"code":"M091C110/M092C110","name":"SIDE FIN ASM INR RH/LH","proj":"5P45","mc":"MC 11","ton":"500","ct":60,"cav":"1+1","img":["M091C110-M092C110-1.jpg","M091C110-M092C110-2.jpg"]},
+{"code":"M095C021/M096C021","name":"LOCK CVR LWR 2NDC INR RH/LH","proj":"5P45","mc":"MC 7","ton":"288","ct":80,"cav":"1+1","img":["M095C021-M096C021-1.jpg","M095C021-M096C021-2.jpg"]},
+{"code":"M095C041/M096C041","name":"LOCK CVR UPR 2NDC INR RH/LH","proj":"5P45","mc":"MC 8","ton":"330","ct":null,"cav":"1+1","img":["M095C041-M096C041-1.jpg","M095C041-M096C041-2.jpg"]},
+{"code":"M092Y001","name":"LEG COVER OTR RR LH","proj":"5P45","mc":"MC 9","ton":"500","ct":60,"cav":"1","img":["M092Y001.jpg"]},
+{"code":"M091C210/M092C210","name":"INSIDE FIN ASM RH/LH","proj":"5P45","mc":"MC 9","ton":"500","ct":60,"cav":"1+1","img":["M091C210-M092C210.jpg"]},
+{"code":"M091Y061/M092Y061","name":"LEG COVER OTR RR RH/LH HEV PWR","proj":"5P45V","mc":"MC 9","ton":"500","ct":null,"cav":"1+1","img":["M091Y061-M092Y061.jpg"]},
+{"code":"M095C011/M096C011","name":"LOCK CVR LWR 2NDC OTR RH/LH","proj":"5P45","mc":"MC 7","ton":"288","ct":70,"cav":"1+1","img":["M095C011-M096C011.jpg"]},
+{"code":"M095C031/M096C031","name":"LOCK CVR UPR 2NDC OTR RH/LH","proj":"5P45","mc":"MC 8","ton":"330","ct":80,"cav":"1+1","img":["M095C031-M096C031.jpg"]},
+{"code":"M096C071","name":"HINGE CVR INR RH","proj":"5P45","mc":"MC 10","ton":"500","ct":null,"cav":"1","img":["M096C071.jpg"]},
+{"code":"M095C051/M096C051","name":"HINGE COVER OTR RH/LH","proj":"5P45","mc":"MC 10","ton":"500","ct":null,"cav":"1+1","img":["M095C051-M096C051.jpg"]},
+{"code":"M095C06A/M096C06A","name":"HINGE CVR SA 2NDC INR RH/LH","proj":"5P45","mc":"MC 10","ton":"500","ct":null,"cav":"1+1","img":["M095C06A-M096C06A-1.jpg","M095C06A-M096C06A-2.jpg"]},
+{"code":"M095C141/M096C141","name":"LEG CVR FR OTR RH/LH","proj":"5P45","mc":"MC 9","ton":"500","ct":80,"cav":"1+1","img":["M095C141-M096C141.jpg"]},
+{"code":"M095C091","name":"DAMPER HARNESS CVR 2NDC","proj":"5P45","mc":"MC 3","ton":"200","ct":null,"cav":"1","img":["M095C091.jpg"]},
+{"code":"M095C131/M096C131","name":"LEG CVR FR INR RH/LH","proj":"5P45","mc":"MC 9","ton":"500","ct":80,"cav":"1+1","img":["M095C131-M096C131.jpg"]},
+{"code":"M095C001/M096C001","name":"BACKBOARD RH/LH","proj":"5P45","mc":"MC 12","ton":"1100","ct":null,"cav":"1+1","img":["M095C001-M096C001.jpg"]},
+{"code":"M091Y051/M092Y051","name":"LEG COVER OTR RR RH/LH HEV MNL","proj":"5P45V","mc":"MC 9","ton":"500","ct":null,"cav":"1+1","img":["M091Y051-M092Y051.jpg"]},
+{"code":"M095C111","name":"LEVER ESC 2NDB","proj":"5P45","mc":"MC 7","ton":"288","ct":80,"cav":"1"},
+{"code":"M095C101","name":"LEVER_RCL_2NDB","proj":"5P45","mc":"MC 6","ton":"250","ct":80,"cav":"1"},
+{"code":"M095C08A","name":"HINGE COVER SA INR AR RH","proj":"5P45","mc":"MC 6","ton":"250","ct":70,"cav":"1","img":["M095C08A.jpg"]},
+{"code":"M095C16A","name":"CUP HOLDER_ASM_BENCH","proj":"5P45","mc":"MC 7","ton":"288","ct":70,"cav":"1","img":["M095C16A.jpg"]},
+{"code":"M095C151/M096C151","name":"LEG CVR RR OTR RH/LH","proj":"5P45","mc":"MC 10","ton":"500","ct":65,"cav":"1+1","img":["M095C151-M096C151-1.jpg","M095C151-M096C151-2.jpg"]},
+{"code":"M091C101/M092C101","name":"RISER CVR  OTR RH/LH","proj":"5P45","mc":"MC 6","ton":"250","ct":60,"cav":"1+1","img":["M091C101-M092C101-1.jpg","M091C101-M092C101-2.jpg"]},
+{"code":"M092C010","name":"SIDE FIN OTR RH","proj":"5P45","mc":"MC 11","ton":"500","ct":90,"cav":"1","img":["M092C010.jpg"]},
+{"code":"M092C010","name":"SIDE FIN OTR LH","proj":"5P45","mc":"MC 11","ton":"500","ct":90,"cav":"1","img":["M092C010.jpg"]},
+{"code":"M091C111/M092C111","name":"RISER CVR INR RH/LH","proj":"5P45","mc":"MC 7","ton":"288","ct":60,"cav":"1+1","img":["M091C111-M092C111.jpg"]},
+{"code":"M095C121/M096C121","name":"CASE RCL LEVER 2NDB RH/LH","proj":"5P45","mc":"MC 5","ton":"288","ct":null,"cav":"1+1","img":["M095C121-M096C121-1.jpg","M095C121-M096C121-2.jpg"]}];
+const API='/.netlify/functions/status',POLL=window.API_GOOGLE?30000:15000;
+const K=0.0374,PH=1190.5,AC={'Baris atas':'BA','Kolom kiri':'KL','Kolom kanan':'KN'};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cnt={};
+const M=D.map(([n,s,name,ton,area,x,y,L,W,rot],i)=>{cnt[area]=(cnt[area]||0)+1;const code=`MC-${AC[area]}-${s==='N'?'N':'E'}${n.padStart(2,'0')}`;
+  const w=rot?W:L,h=rot?L:W;
+  return {i,n,s,name,ton,area,code,id:code.toLowerCase(),cx:x*K,cz:(PH-y)*K,w,h,parts:(PARTS[i]||[]).map(p=>({code:p[0],name:p[1],proj:p[2],cav:p[3],ct:p[4],fc:p[5],src:p[6]})),
+    pos:area==='Baris atas'?`Baris atas, ke-${cnt[area]} dari kiri`:`${area}, ke-${cnt[area]} dari atas`}});
+const byId=Object.fromEntries(M.map(m=>[m.id,m]));
+/* Nomor mesin existing (MC 1–12 di daftar mold KMI) -> mesin di layout */
+const MCNO={};M.forEach(m=>{if(m.s!=='N')MCNO['MC '+m.n]=m});MCNO['MC 12']=M.find(m=>m.ton===1000);
+/* Daftar mold KMI (Barcode Tool List Part KMI): kode bisa pasangan RH/LH "A/B".
+   CT: pakai data STUDY ENG (Excel) bila ada, selain itu CT dari daftar mold. */
+const cavN=c=>{c=String(c||'');return c.includes('+')?c.split('+').reduce((s,x)=>s+(+x||0),0):(+c||1)};
+const XL={};M.forEach(m=>m.parts.forEach(p=>{if(!XL[p.code])XL[p.code]=p}));
+const MOLD=KMI.map(k=>{const codes=k.code.toUpperCase().split('/').map(s=>s.trim());const x=codes.map(c=>XL[c]).find(Boolean);
+  return {code:k.code,codes,name:k.name,proj:k.proj,mc:k.mc,ton:k.ton,ct:x?x.ct:k.ct,ctSrc:x?'Excel load capacity':k.ct?'daftar mold KMI':'',cav:cavN(k.cav),cavTxt:k.cav||'1',home:MCNO[k.mc]||null}});
+/* part Excel yang tidak ada di daftar mold tetap bisa dipilih */
+M.forEach(m=>m.parts.forEach(p=>{if(!MOLD.some(o=>o.codes.includes(p.code)))MOLD.push({code:p.code,codes:[p.code],name:p.name,proj:p.proj,mc:'',ton:'',ct:p.ct,ctSrc:'Excel load capacity',cav:p.cav,cavTxt:String(p.cav),home:m})}));
+/* daftar pilihan per mesin: mold yang terdaftar di mesin itu + part dari Excel */
+M.forEach(m=>{m.molds=MOLD.filter(o=>o.home===m||m.parts.some(p=>o.codes.includes(p.code)))});
+const IDX=[];MOLD.forEach(o=>o.codes.forEach(c=>IDX.push([c.replace(/[^A-Z0-9]/g,''),o])));IDX.sort((a,b)=>b[0].length-a[0].length);
+/* foto produk dari kode part (daftar mold KMI) */
+function imgOf(code){if(!code)return[];const cs=String(code).toUpperCase().split('/').map(s=>s.trim());const o=KMI.find(k=>k.img&&(k.code.toUpperCase()===cs.join('/')||k.code.toUpperCase().split('/').some(c=>cs.includes(c))));return o?o.img.map(f=>'foto-part/'+encodeURIComponent(f)):[]}
+const fotoHtml=(code,n=2)=>{const l=imgOf(code).slice(0,n);return l.length?`<div class="foto">${l.map(u=>`<img src="${u}" alt="Foto ${esc(code)}" loading="lazy">`).join('')}</div>`:''};
+function matchPart(text){let t=String(text||'').toUpperCase();
+  const h=t.indexOf('#');if(h>=0)t=t.slice(h+1);           // QR mold: ...part-kmi/#M015C001-M016C001
+  t=t.replace(/[^A-Z0-9]/g,'');if(t.length<5)return null;
+  for(const[c,o]of IDX)if(t.includes(c))return o;
+  return null}
+
+let ST={machines:{}},sel=null,online=false;
+const ago=iso=>{if(!iso)return'';const s=(Date.now()-new Date(iso))/1000;if(s<60)return'baru saja';if(s<3600)return Math.floor(s/60)+' mnt lalu';if(s<86400)return Math.floor(s/3600)+' jam lalu';return new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const ph=e=>e?(e.phase||(e.dandori?'dandori':null)):null;
+const stat=m=>{const e=ST.machines[m.id],p=ph(e);return !e?'none':p==='dandori'?'dan':p==='wait'?'wait':p==='setting'?'set':e.stop?'stop':'run'};
+const SL={run:'Jalan',dan:'Dandori progress',wait:'Tunggu setter',set:'Setting',stop:'Stop',none:'Belum di-scan'};
+const sejak=(m,e)=>{const s=stat(m);return s==='dan'?e.dStart:s==='wait'?e.dEnd:s==='set'?e.sStart:null};
+const mins=iso=>Math.max(0,(Date.now()-Date.parse(iso))/60000);
+const dur=mn=>{mn=Math.round(mn);return mn<60?mn+' mnt':Math.floor(mn/60)+' j '+(mn%60)+' mnt'};
+const jam=iso=>new Date(iso).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+const tgl=iso=>new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+const pcs=e=>e&&!e.stop&&e.ct?Math.round(3600/e.ct*(e.cav||1)):0;
+
+/* ---------- peta ---------- */
+const P=(x,y)=>[x*K,(PH-y)*K],map=$('map');
+{const[x0,z0]=P(150,1135),[x1,z1]=P(700,0);map.setAttribute('viewBox',`${x0} ${z0} ${x1-x0} ${z1-z0}`)}
+function zone(xa,ya,xb,yb,l){const[a,b]=P(xa,ya),[c,d]=P(xb,yb);return `<rect class="z" x="${a}" y="${b}" width="${c-a}" height="${d-b}"/><text class="zt" x="${(a+c)/2}" y="${(b+d)/2}">${l}</text>`}
+map.innerHTML=zone(164,172,270,0,'Blow plastic')+zone(418,120,671,54,'Rack mold')+
+  M.map(m=>`<g><rect class="m" data-id="${m.id}" tabindex="0" role="button" aria-label="${esc(m.code+' '+m.name)}" x="${m.cx-m.w/2}" y="${m.cz-m.h/2}" width="${m.w}" height="${m.h}" rx=".15"/><text class="t" x="${m.cx}" y="${m.cz}">${esc(m.n)}</text></g>`).join('');
+map.addEventListener('click',e=>{const r=e.target.closest('rect.m');if(r)location.hash=r.dataset.id});
+map.addEventListener('keydown',e=>{const r=e.target.closest('rect.m');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=r.dataset.id}});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
+
+function render(){let run=0,stop=0,none=0,dan=0,set=0,tot=0;
+  M.forEach(m=>{const s=stat(m);if(s==='run')run++;else if(s==='dan')dan++;else if(s==='wait'||s==='set')set++;else if(s==='stop')stop++;else none++;tot+=pcs(ST.machines[m.id]);
+    const r=map.querySelector(`rect[data-id="${m.id}"]`);['run','stop','dan','wait','set'].forEach(c=>r.classList.toggle(c,s===c));r.classList.toggle('on',sel===m)});
+  $('kRun').textContent=run;$('kDan').textContent=dan;$('kSet').textContent=set;$('kStop').textContent=stop;$('kNone').textContent=none;$('kPcs').textContent=tot?tot.toLocaleString('id-ID'):'–';
+  let last='';
+  $('tb').innerHTML=M.map(m=>{const e=ST.machines[m.id],s=stat(m),g=m.area!==last?`<tr class="grp"><td colspan="11">${esc(m.area)}</td></tr>`:'';last=m.area;
+    return g+`<tr data-id="${m.id}" class="${sel===m?'on':''}"><td><span class="dot ${m.s}">${esc(m.n)}</span></td><td><code>${m.code}</code></td><td>${esc(m.name)} · ${m.ton}T</td>
+    <td><span class="pill ${s}">${sejak(m,e)?SL[s]+' '+dur(mins(sejak(m,e))):SL[s]}</span></td>
+    <td>${e&&(!e.stop||s==='wait'||s==='set')?`<b>${esc(e.code)}</b> ${esc(e.name)}`:s==='dan'&&e.from?`<span class="msg">lepas ${esc(e.from)}</span>`:'–'}</td><td>${e&&!e.stop?esc(e.proj):''}</td>
+    <td class="n">${e&&!e.stop&&e.ct?e.ct:''}</td><td class="n">${e&&!e.stop?e.cav:''}</td><td class="n">${pcs(e)||''}</td>
+    <td>${e?ago(e.at):''}</td><td>${e?esc(e.by):''}</td></tr>`}).join('');
+  side();renderTv()}
+
+function side(){const m=sel,box=$('side');
+  if(!m){const run=M.filter(x=>stat(x)==='run').length;
+    box.innerHTML=`<div class="msg">Ringkasan</div><div class="code">24 mesin</div><p>${run} mesin sedang jalan. Ketuk mesin di peta atau di tabel untuk melihat part yang jalan dan riwayat dandori.</p>`;return}
+  const e=ST.machines[m.id],s=stat(m);
+  box.innerHTML=`<div class="msg">${esc(m.area)} · ${esc(m.pos)}</div>
+   <div class="code">${m.code}</div><div><span class="dot ${m.s}">${esc(m.n)}</span>${esc(m.name)} · ${m.ton} ton <span class="pill ${s}" style="margin-left:6px">${SL[s]}</span></div>
+   <div class="now">${s==='wait'?`<div class="msg">TUNGGU SETTER · dandori selesai ${jam(e.dEnd)} (${dur(e.dMin)}, oleh ${esc(e.fBy||e.dBy)})</div><div class="timer" style="color:#8b5cf6">${dur(mins(e.dEnd))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>${fotoHtml(e.code)}<div class="msg" style="margin-top:6px">Tim setter: scan QR dandori mesin ini → START SETTING.</div>`
+     :s==='set'?`<div class="msg">SETTING oleh ${esc(e.sBy)} · start ${jam(e.sStart)}${e.wMin!=null?' · tunggu setter '+dur(e.wMin):''}</div><div class="timer" style="color:#2f8cff">${dur(mins(e.sStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>${fotoHtml(e.code)}<div class="msg" style="margin-top:6px">Setelah part OK: scan QR lagi → FINISH SETTING (isi CT actual).</div>`
+     :s==='dan'?`<div class="msg">DANDORI PROGRESS · start ${jam(e.dStart)} oleh ${esc(e.dBy)}</div><div class="timer">${dur(mins(e.dStart))}</div>${e.from?`<div class="msg">Part sebelumnya: <b>${esc(e.from)}</b></div>`:''}<div class="msg" style="margin-top:6px">Scan QR dandori mesin ini lagi untuk FINISH.</div>`
+     :e&&!e.stop?`<div class="msg">Part yang sedang jalan</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>${fotoHtml(e.code)}
+      <div class="kv"><div>Project<b>${esc(e.proj)||'–'}</b></div><div>CT<b>${e.ct?e.ct+' s':'–'}</b></div><div>Cavity<b>${e.cav}</b></div><div>Estimasi<b>${pcs(e)?pcs(e)+' pcs/jam':'–'}</b></div></div>
+      <div class="msg" style="margin-top:8px">Di-scan ${esc(e.by)} · ${ago(e.at)}${e.dMin!=null?` · dandori <b>${dur(e.dMin)}</b>`:''}${e.sMin!=null?` · setting <b>${dur(e.sMin)}</b> (${esc(e.sBy)})`:''}${e.tMin!=null?` · total downtime <b>${dur(e.tMin)}</b>`:''}</div>`
+     :e?`<div class="msg">Mesin dinyatakan STOP oleh ${esc(e.by)} · ${ago(e.at)}</div>`
+     :`<div class="msg">Belum ada scan dandori untuk mesin ini.${m.parts.length?` Part di data Excel: ${m.parts.length}.`:' Belum ada part di data Excel.'}</div>`}</div>
+   <button class="btn big ${s==='dan'?'':s==='wait'?'purple':s==='set'?'blue':'amb'}" id="bDandori">${s==='dan'?'FINISH DANDORI':s==='wait'?'START SETTING (setter)':s==='set'?'FINISH SETTING (setter)':'START DANDORI'}</button>
+   <h3>Riwayat dandori &amp; setting</h3><ul class="hist" id="hist"><li class="msg">Memuat…</li></ul>`;
+  $('bDandori').onclick=()=>openDlg(m);
+  loadHist(m)}
+
+async function loadHist(m){try{const r=await fetch(API+'?history='+m.id,{cache:'no-store'});const j=await r.json();if(sel!==m)return;
+  $('hist').innerHTML=(j.history||[]).slice(0,20).map(h=>{const p=ph(h);return `<li>${p==='dandori'?'<b>START DANDORI</b>'+(h.from?' · lepas '+esc(h.from):''):p==='wait'?`<b>FINISH DANDORI</b> · ${dur(h.dMin)}<br><b>${esc(h.code)}</b> ${esc(h.name)} · menunggu setter`:p==='setting'?`<b>START SETTING</b>${h.wMin!=null?' · tunggu setter '+dur(h.wMin):''}`:h.cycle?`<b>FINISH SETTING</b> · setting ${dur(h.sMin)} · total downtime <b>${dur(h.tMin)}</b><br><b>${esc(h.code)}</b> · CT actual ${h.ct||'–'} s · ${h.cav} cav`:h.stop?'<b>STOP</b>':`${h.dMin!=null?'<b>FINISH DANDORI</b> · '+dur(h.dMin)+'<br>':''}<b>${esc(h.code)}</b> ${esc(h.name)} · CT ${h.ct||'–'} s · ${h.cav} cav`}<br><span class="msg">${esc(h.by)} · ${new Date(h.at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></li>`}).join('')||'<li class="msg">Belum ada riwayat.</li>'}
+  catch{if(sel===m)$('hist').innerHTML='<li class="msg">Riwayat tidak bisa dimuat.</li>'}}
+
+/* hasil simpan terakhir dari HP ini: dipakai dulu sampai server ikut menampilkannya (server bisa telat ±1 menit) */
+const PEND={};
+async function load(){try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;ST=await r.json();ST.machines=ST.machines||{};online=true;
+    for(const[id,e]of Object.entries(PEND)){const s=ST.machines[id];if(Date.now()-Date.parse(e.at)>180000||(s&&s.at>=e.at)){delete PEND[id];continue}ST.machines[id]=e;if(!ST.updated||ST.updated<e.at)ST.updated=e.at}
+    $('live').className='live ok';$('live').lastElementChild.textContent='Terhubung · diperbarui otomatis tiap '+(POLL/1000)+' detik'+(ST.updated?' · scan terakhir '+ago(ST.updated):'')}
+  catch{online=false;$('live').className='live err';$('live').lastElementChild.textContent='Server status tidak terhubung. Cek koneksi internet.'}
+  render()}
+
+function route(){const h=decodeURIComponent(location.hash.slice(1)).toLowerCase(),[id,act]=h.split('/');sel=byId[id]||null;
+  if(VIEW==='tv'){if(sel){$('detBody').append($('side'));if(!$('det').open)$('det').showModal()}else if($('det').open)$('det').close()}
+  render();
+  if(sel&&act==='dandori')openDlg(sel);else if(sel&&VIEW!=='tv'&&innerWidth<860)$('side').scrollIntoView({block:'start'})}
+/* ---------- tampilan lampu (TV) ---------- */
+let VIEW=new URLSearchParams(location.search).get('view')||localStorage.getItem('dashView')||'tv';
+function setView(v){VIEW=v;localStorage.setItem('dashView',v);$('vTv').hidden=v!=='tv';$('vMap').hidden=v==='tv';$('vbTv').setAttribute('aria-pressed',v==='tv');$('vbMap').setAttribute('aria-pressed',v!=='tv');
+  if(v!=='tv'&&$('det').open){$('det').close()}}
+$('vbTv').onclick=()=>setView('tv');$('vbMap').onclick=()=>{setView('map');route()};
+$('det').addEventListener('close',()=>{$('vMap').append($('side'));if(sel&&VIEW==='tv'){sel=null;history.replaceState(null,'',location.pathname+location.search);render()}});
+$('detX').onclick=()=>$('det').close();
+/* urutan: mesin lama dulu (MC 1, 2, 3 …), lalu mesin baru (1, 2, 3 …) */
+const tile=m=>`<button type="button" class="t none${m.s==='N'?' nw':''}" id="t-${m.id}" data-id="${m.id}"><span class="hd"><span class="no">${esc(m.n)}</span><span class="mc">${esc(m.code)}<br>${esc(m.ton)} T</span><i class="lamp"></i></span><span class="st"></span><span class="bd"></span><span class="ft"></span><span class="area">${AC[m.area]}</span></button>`;
+const byNo=(a,b)=>(+a.n)-(+b.n)||a.ton-b.ton;
+const ME=M.filter(m=>m.s!=='N').sort(byNo),MN=M.filter(m=>m.s==='N').sort(byNo);
+$('gE').innerHTML=ME.map(tile).join('');$('gN').innerHTML=MN.map(tile).join('');
+$('glE').textContent=ME.length+' mesin';$('glN').textContent=MN.length+' mesin';
+$('tvGrid').addEventListener('click',e=>{const t=e.target.closest('.t');if(t)location.hash=t.dataset.id});
+const clk=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const TSL={run:'RUNNING',dan:'DANDORI',wait:'TUNGGU SETTER',set:'SETTING',stop:'STOP',none:'BELUM SCAN'};
+function renderTv(){const c={run:0,dan:0,wait:0,set:0,stop:0,none:0};
+  M.forEach(m=>{const e=ST.machines[m.id],s=stat(m);c[s]++;const t=$('t-'+m.id);
+    if(t.dataset.s!==s){t.className='t '+s;t.querySelector('.lamp').className='lamp '+s;t.dataset.s=s}
+    t.querySelector('.st').textContent=TSL[s];let bd='',ft='';
+    if(s==='dan'){const im=imgOf(e.from)[0];bd=`<span class="tm">${clk(Date.now()-Date.parse(e.dStart))}</span><span class="nm">${e.from?'lepas '+esc(e.from):'pasang mold baru'}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>oleh <b>${esc(e.dBy)}</b></span><span>start <b>${jam(e.dStart)}</b></span>`}
+    else if(s==='wait'||s==='set'){const im=imgOf(e.code)[0],t0=s==='wait'?e.dEnd:e.sStart;bd=`<span class="tm">${clk(Date.now()-Date.parse(t0))}</span><span class="pn">${esc(e.code).split('/').join('/<wbr>')}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=s==='wait'?`<span>dandori <b>${dur(e.dMin)}</b></span><span>${esc(e.fBy||e.dBy)}</span>`:`<span>setter <b>${esc(e.sBy)}</b></span><span>start <b>${jam(e.sStart)}</b></span>`}
+    else if(s==='run'){const im=imgOf(e.code)[0];bd=`<span class="pn">${esc(e.code).split('/').join('/<wbr>')}</span><span class="nm">${esc(e.name)}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>CT <b>${e.ct||'–'}s</b> · <b>${e.cav}</b>cav</span><span><b>${pcs(e)||'–'}</b> pcs/j</span>`}
+    else if(s==='stop'){bd=`<span class="nm">Mesin dinyatakan stop</span>`;ft=`<span>${esc(e.by)}</span><span>${ago(e.at)}</span>`}
+    else bd=`<span class="nm">Belum ada scan dandori</span>`;
+    t.querySelector('.bd').innerHTML=bd;t.querySelector('.ft').innerHTML=ft;t.setAttribute('aria-label',`${m.code}: ${TSL[s]}`)});
+  $('tRun').textContent=c.run;$('tDan').textContent=c.dan;$('tSet').textContent=c.wait+c.set;$('tStop').textContent=c.stop;$('tNone').textContent=c.none;
+  $('tvLv').className='lamp '+(online?'run':'stop');$('tvLvt').textContent=online?'Live · update '+(POLL/1000)+' detik':'Tidak terhubung';
+  const d=new Date();$('clk').textContent=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('dt').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+setInterval(renderTv,1000);
+/* layar penuh (TV: hanya lampu; peta: seluruh halaman) + kunci landscape di HP/tablet */
+async function full(){try{if(document.fullscreenElement)return await document.exitFullscreen();await (VIEW==='tv'?$('vTv'):document.documentElement).requestFullscreen({navigationUI:'hide'})}catch{}
+  try{if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch{}}
+$('vbFs').onclick=full;$('tvFs').onclick=full;
+document.addEventListener('fullscreenchange',()=>{const t=document.fullscreenElement?'✕ Keluar layar penuh':'⛶ Layar penuh';$('vbFs').textContent=t;$('tvFs').textContent=t;
+  /* dialog harus di dalam elemen layar penuh supaya tetap terlihat */
+  const host=document.fullscreenElement&&document.fullscreenElement!==document.documentElement?document.fullscreenElement:document.body;['det','dlg','adm'].forEach(id=>host.append($(id)))});
+let wl=null;async function wake(){try{if('wakeLock'in navigator&&document.visibilityState==='visible')wl=await navigator.wakeLock.request('screen')}catch{}}
+document.addEventListener('visibilitychange',wake);wake();
+setView(VIEW);
+addEventListener('hashchange',route);
+
+/* ---------- dandori ---------- */
+const dlg=$('dlg');let cur=null,pick=null,qr=null;
+function setPick(p,raw){pick=p;const f=$('dFound');
+  if(p){$('dCt').value=p.ct||'';$('dCav').value=p.cav;$('dCode').value=p.code;
+    const own=cur.molds.includes(p);
+    f.innerHTML=`<div class="found${own?'':' warn'}">${fotoHtml(p.code)}<b>${esc(p.code)}</b> ${esc(p.name)}<br><span class="msg">${esc(p.proj)} · CT ${p.ct?p.ct+' s ('+esc(p.ctSrc)+')':'belum ada, isi manual'} · cavity ${esc(p.cavTxt)}${p.mc?' · terdaftar di '+esc(p.mc)+(p.ton?' ('+esc(p.ton)+' T)':''):''}${own?'':`<br><b>Perhatian: mold ini tidak terdaftar untuk mesin ${esc(cur.code)}.</b> Tetap bisa disimpan kalau memang dipasang di sini.`}</span></div>`;
+    const k=cur.molds.indexOf(p);$('dSel').value=k>=0?String(k):''}
+  else if(raw){f.innerHTML=`<div class="found warn">Kode <b>${esc(raw)}</b> tidak ada di daftar mold KMI maupun data Excel. Isi CT dan cavity secara manual.</div>`;$('dSel').value=''}
+  else f.innerHTML=''}
+let mode='start';
+function setMode(md){mode=md;const e=ST.machines[cur.id];
+  const st=[...$('dSteps').children];st.forEach(x=>x.className='');
+  $('dTitle').textContent=({start:'START DANDORI ',finish:'FINISH DANDORI ',sstart:'START SETTING ',sfinish:'FINISH SETTING ',edit:'Ubah part '})[md]+cur.code;
+  const isSet=md==='sstart'||md==='sfinish';
+  if(md==='sstart'){st[0].className=st[1].className='ok';st[2].className='on';
+    $('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">Dandori selesai ${jam(e.dEnd)} · ${dur(e.dMin)} oleh ${esc(e.fBy||e.dBy)}. Menunggu setter:</div><div class="timer" style="color:#8b5cf6">${dur(mins(e.dEnd))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>${fotoHtml(e.code)}<div class="msg" style="margin-top:6px">Setter: tekan START SETTING saat mulai setting kondisi mesin.</div></div>`:''}
+  else if(md==='sfinish'){st[0].className=st[1].className=st[2].className='ok';st[3].className='on';
+    $('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">Setting oleh ${esc(e.sBy)} sejak ${jam(e.sStart)}</div><div class="timer" style="color:#2f8cff">${dur(mins(e.sStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Part sudah OK? Isi CT actual lalu FINISH SETTING. Mesin langsung tercatat RUNNING.</div></div>`:'';
+    $('sCt').value=e&&e.ct||'';$('sCav').value=e&&e.cav||1}
+  $('setBox').hidden=md!=='sfinish';$('bSet').hidden=!isSet;$('bSet').textContent=md==='sstart'?'START SETTING':'FINISH SETTING: part OK, mesin running';$('bSet').className='btn big '+(md==='sstart'?'purple':'blue');
+  if(isSet){$('dSteps').hidden=false;$('partBox').hidden=true;$('bMulai').hidden=true;$('bSave').hidden=true;$('bMode').hidden=true;cekPin();return}
+  if(md==='start'){st[0].className='on';
+    $('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Part sekarang</div>${e&&!e.stop?`<div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>`:`<div>${e?'Mesin STOP':'Belum ada data'}</div>`}<div class="msg" style="margin-top:6px">Tekan START saat mulai lepas mold. Setelah mold baru terpasang, scan QR ini lagi untuk FINISH.</div></div>`}
+  else if(md==='finish'){st[0].className='ok';st[1].className='on';
+    $('dInfo').innerHTML=e&&e.dandori?`<div class="now" style="margin:0"><div class="msg">Dandori progress sejak ${jam(e.dStart)} oleh ${esc(e.dBy)}${e.from?' · lepas '+esc(e.from):''}</div><div class="timer">${dur(mins(e.dStart))}</div><div class="msg">Scan label mold yang baru dipasang, lalu FINISH. Setelah itu mesin menunggu tim setter.</div></div>`:''}
+  else $('dInfo').innerHTML='<div class="msg">Koreksi part yang jalan tanpa mencatat dandori.</div>';
+  $('dSteps').hidden=md==='edit';$('partBox').hidden=md==='start';$('bMulai').hidden=md!=='start';$('bSave').hidden=md==='start';
+  $('bSave').textContent=md==='finish'?'FINISH DANDORI: mold terpasang, panggil setter':'Simpan: part ini sedang jalan';
+  $('bMode').hidden=md==='finish';$('bMode').textContent=md==='start'?'Hanya ubah/koreksi part (tanpa dandori)':'Kembali ke START DANDORI'}
+function openDlg(m,md){cur=m;pick=null;$('dErr').textContent='';scanMsg('');$('dSub').textContent=`${m.name} · ${m.ton} ton · ${m.pos}`;
+  $('dSel').innerHTML='<option value="">– pilih mold / part –</option>'+m.molds.map((p,k)=>`<option value="${k}">${esc(p.code)} · ${esc(p.name)} · ${p.ct?p.ct+'s':'CT ?'} · ${esc(p.cavTxt)} cav</option>`).join('');
+  $('dCode').value='';$('dCt').value='';$('dCav').value='1';setPick(null);
+  $('dPin').value=localStorage.getItem('dandoriPin')||'';cekPin();
+  const e=ST.machines[m.id],p=ph(e);setMode(md||(p==='dandori'?'finish':p==='wait'?'sstart':p==='setting'?'sfinish':'start'));
+  if(!dlg.open)dlg.showModal()}
+$('bMode').onclick=()=>{stopCam();setMode(mode==='start'?'edit':'start')};
+async function stopCam(){const q=qr;qr=null;if(q){try{await q.stop()}catch{}try{q.clear()}catch{}}$('reader').innerHTML='';$('bStopCam').hidden=true;$('bScan').hidden=false}
+const scanMsg=(t,bad)=>{$('scanMsg').textContent=t||'';$('scanMsg').style.color=bad?'#ff8a8a':''};
+/* hasil scan: true = selesai (part ketemu), false = abaikan & terus scan */
+let lastBad='';
+function hasilScan(txt){
+  if(/#mc-(ba|kl|kn)-[ne]\d{2}/i.test(txt)||/^MC-(BA|KL|KN)-[NE]\d{2}$/i.test(txt.trim())){if(lastBad!==txt){lastBad=txt;scanMsg('Itu QR MESIN. Arahkan kamera ke barcode / QR di label MOLD.',true)}return false}
+  const p=matchPart(txt);
+  if(!p){if(lastBad!==txt){lastBad=txt;scanMsg('Terbaca "'+txt.slice(0,40)+'" tapi tidak ada di daftar mold KMI. Coba barcode lain di label, atau ketik nomornya.',true)}return false}
+  setPick(p,null);scanMsg('✓ Terbaca: '+p.code);if(navigator.vibrate)navigator.vibrate(80);return true}
+const FMT=()=>window.Html5QrcodeSupportedFormats?[0,5,3,4,6,9]:undefined; // QR, Code128, Code39, Code93, DataMatrix, EAN13
+const inApp=/FBAN|FBAV|Instagram|Line\/|; wv\)|MiuiBrowser|GSA\//.test(navigator.userAgent);
+$('bScan').onclick=async()=>{$('dErr').textContent='';lastBad='';
+  if(!window.Html5Qrcode){$('dErr').textContent='Pemindai tidak termuat. Ketik nomor part atau pilih dari daftar.';return}
+  if(!window.isSecureContext){$('dErr').textContent='Kamera hanya bisa dipakai lewat alamat https (web online). Pakai tombol Foto label, ketik nomor part, atau pilih dari daftar.';return}
+  $('bScan').hidden=true;$('bStopCam').hidden=false;scanMsg('Membuka kamera… arahkan ke barcode / QR di label mold, jarak ±15–25 cm.');
+  const q=new Html5Qrcode('reader',{formatsToSupport:FMT(),experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false});qr=q;
+  try{await q.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>{const m=Math.min(w,h);return{width:Math.floor(Math.min(w*0.9,420)),height:Math.floor(Math.min(m*0.7,260))}},aspectRatio:1.333},
+    txt=>{if(qr!==q)return;if(hasilScan(txt))stopCam()},()=>{});
+    scanMsg('Kamera aktif. Arahkan ke barcode / QR di label mold.')}
+  catch(e){stopCam();scanMsg('');
+    $('dErr').textContent=inApp?'Kamera diblokir oleh browser bawaan aplikasi scanner. Tekan menu ⋮ lalu "Buka di Chrome", atau pakai tombol Foto label.'
+      :'Kamera tidak bisa dibuka ('+String(e&&e.name||e).slice(0,40)+'). Izinkan akses kamera untuk situs ini, atau pakai tombol Foto label.'}};
+$('fFoto').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;$('dErr').textContent='';
+  if(!window.Html5Qrcode){$('dErr').textContent='Pemindai tidak termuat.';return}
+  await stopCam();scanMsg('Membaca foto…');
+  try{const q=new Html5Qrcode('reader2',{formatsToSupport:FMT(),verbose:false});const txt=await q.scanFile(file,false);try{q.clear()}catch{}
+    if(!hasilScan(txt))return}
+  catch{scanMsg('Barcode tidak terbaca di foto. Foto lebih dekat dan jelas (tidak miring / silau), atau ketik nomor part.',true)}};
+$('bStopCam').onclick=stopCam;
+$('dSel').onchange=e=>{const k=e.target.value;if(k!=='')setPick(cur.molds[+k])};
+$('dCode').addEventListener('change',e=>{const v=e.target.value.trim();if(!v){setPick(null);return}const p=matchPart(v);setPick(p,p?null:v);if(!p)$('dCode').value=v.toUpperCase()});
+$('dCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.dispatchEvent(new Event('change'))}});
+$('bCancel').onclick=()=>{stopCam();dlg.close()};
+dlg.addEventListener('close',()=>{stopCam();if(location.hash.includes('/dandori'))history.replaceState(null,'','#'+cur.id)});
+async function kirim(stop,mulai,setting){$('dErr').textContent='';
+  const pin=$('dPin').value.trim(),by='';
+  if(!pin){$('dErr').textContent='Isi PIN pribadi Anda.';return}
+  let part=null;
+  if(setting==='finish'){const ct=+$('sCt').value,cav=+$('sCav').value||1;if(!(ct>0)){$('dErr').textContent='Isi CT actual (detik).';return}part={ct,cav}}
+  else if(!stop&&!mulai&&!setting){const code=(pick?pick.code:$('dCode').value.trim().toUpperCase());const ct=+$('dCt').value,cav=+$('dCav').value||1;
+    if(!code){$('dErr').textContent='Scan, pilih, atau ketik nomor part dulu.';return}
+    if(!(ct>0)){$('dErr').textContent='Isi CT (detik).';return}
+    part={code,name:pick?pick.name:'(di luar data Excel)',proj:pick?pick.proj:'',ct,cav}}
+  const e0=ST.machines[cur.id],ctx=ph(e0)?{...e0,phase:ph(e0)}:null; // status yang dilihat HP ini (server bisa telat ±1 menit)
+  $('bSave').disabled=$('bStop').disabled=$('bMulai').disabled=$('bSet').disabled=true;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({machine:cur.id,part,stop,mulai:!!mulai,setting:setting||undefined,pin,ctx})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){$('dErr').textContent=j.error||('Gagal menyimpan ('+r.status+')');if(r.status===401)localStorage.removeItem('dandoriPin');return}
+    localStorage.setItem('dandoriPin',pin);
+    if(j.entry)PEND[cur.id]=j.entry;
+    stopCam();dlg.close();await load();loadLog();}
+  catch{$('dErr').textContent='Tidak ada koneksi ke server. Coba lagi.'}
+  finally{$('bSave').disabled=$('bStop').disabled=$('bMulai').disabled=$('bSet').disabled=false}}
+$('bMulai').onclick=()=>kirim(false,true);
+$('bSet').onclick=()=>kirim(false,false,mode==='sstart'?'start':'finish');
+/* cek PIN: tampilkan nama pemilik PIN (PIN pribadi) atau minta nama (PIN admin) */
+let pinT=0,pinSeq=0;
+async function cekPin(){const pin=$('dPin').value.trim(),q=++pinSeq;$('pinMsg').textContent='';
+  if(pin.length<4)return;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cekPin:true,pin})});const j=await r.json().catch(()=>({}));if(q!==pinSeq)return;
+    if(r.status===401){$('pinMsg').innerHTML='<span style="color:var(--stop)">PIN tidak dikenal.</span>';return}
+    if(!r.ok)return;
+    const PR={dandori:'tim dandori',setter:'tim setter',both:'dandori + setter',admin:'admin'};const salah=(j.peran==='dandori'&&/^s/.test(mode))||(j.peran==='setter'&&(mode==='start'||mode==='finish'));
+    $('pinMsg').innerHTML='✓ Tercatat atas nama <b>'+esc(j.nama)+'</b> ('+(PR[j.peran]||'')+') · bukan Anda? hapus lalu ketik PIN Anda'+(salah?'<br><span style="color:var(--stop)">Langkah ini bukan untuk '+(PR[j.peran]||'')+'.</span>':'')}catch{}}
+$('dPin').addEventListener('input',()=>{clearTimeout(pinT);pinT=setTimeout(cekPin,400)});
+
+$('bSave').onclick=()=>kirim(false);
+$('bStop').onclick=()=>{if(confirm('Nyatakan mesin '+cur.code+' STOP (tidak ada part jalan)?'))kirim(true)};
+
+/* ---------- log waktu dandori ---------- */
+let LOG=[];
+const mcCode=id=>(byId[id]||{}).code||id.toUpperCase();
+async function loadLog(){try{const r=await fetch(API+'?log='+$('lgDays').value,{cache:'no-store'});if(!r.ok)throw 0;LOG=(await r.json()).log||[];
+    LOG.forEach(x=>{x.tot=x.tMin!=null?x.tMin:x.dMin});
+    const n=LOG.length,avg=n?LOG.reduce((s,x)=>s+x.dMin,0)/n:0,mx=LOG.reduce((a,x)=>!a||x.tot>a.tot?x:a,null);
+    const sl=LOG.filter(x=>x.sMin!=null),avgS=sl.length?sl.reduce((s,x)=>s+x.sMin,0)/sl.length:0,avgW=sl.length?sl.reduce((s,x)=>s+(x.wMin||0),0)/sl.length:0,avgT=n?LOG.reduce((s,x)=>s+x.tot,0)/n:0;
+    $('tvLog').innerHTML=n?`Dandori: <b>${n}×</b> · rata-rata <b>${dur(avg)}</b> · terakhir `+LOG.slice(0,5).map(x=>`<b>MC ${esc((byId[x.machine]||{}).n||'?')}</b> ${dur(x.dMin)}`).join(' · '):'Belum ada dandori selesai di periode ini.';
+    $('lgSum').innerHTML=n?`<b>${n}</b> siklus · rata-rata dandori <b>${dur(avg)}</b>${sl.length?` · tunggu setter <b>${dur(avgW)}</b> · setting <b>${dur(avgS)}</b>`:''} · total downtime <b>${dur(avgT)}</b> · terlama <b>${dur(mx.tot)}</b> (${esc(mcCode(mx.machine))})`:'Belum ada dandori selesai di periode ini.';
+    const f1=v=>v==null?'–':v.toLocaleString('id-ID');
+    $('lgTb').innerHTML=LOG.map(x=>`<tr data-id="${esc(x.machine)}"><td>${tgl(x.dStart||x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.from)||'–'} → <b>${x.stop?'STOP':esc(x.code)}</b></td><td>${jam(x.dStart)}–${jam(x.dEnd||x.at)}</td><td class="n">${f1(x.dMin)}</td><td class="n">${f1(x.wMin)}</td><td>${x.sStart?jam(x.sStart)+'–'+jam(x.sEnd):'–'}</td><td class="n">${f1(x.sMin)}</td><td class="n"><b>${f1(x.tot)}</b></td><td>${esc(x.dBy)}${x.fBy&&x.fBy!==x.dBy?' / '+esc(x.fBy):''}</td><td>${esc(x.sBy||'')}${x.sFin&&x.sFin!==x.sBy?' / '+esc(x.sFin):''}</td><td class="n">${x.cycle&&x.ct?x.ct+' s':''}</td></tr>`).join('')||'<tr><td colspan="12" class="msg">Belum ada data.</td></tr>'}
+  catch{$('lgTb').innerHTML='<tr><td colspan="12" class="msg">Log dandori tidak bisa dimuat (cek koneksi).</td></tr>'}}
+$('lgDays').onchange=loadLog;
+$('lgTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
+$('lgCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const t=v=>v?new Date(v).toLocaleString('id-ID'):'',d=v=>v==null?'':String(v).replace('.',',');
+  const csv='\ufeffTanggal;Mesin;Part lama;Part baru;Start dandori;Finish dandori;Dandori (menit);Tunggu setter (menit);Start setting;Finish setting;Setting (menit);Total downtime (menit);Tim dandori (start);Tim dandori (finish);Setter (start);Setter (finish);CT actual (s);Cavity\n'+LOG.map(x=>[new Date(x.dStart||x.at).toLocaleDateString('id-ID'),mcCode(x.machine),x.from,x.stop?'STOP':x.code,t(x.dStart),t(x.dEnd||x.at),d(x.dMin),d(x.wMin),t(x.sStart),t(x.sEnd),d(x.sMin),d(x.tot),x.dBy,x.fBy||x.by,x.sBy||'',x.sFin||'',x.cycle?x.ct:'',x.cycle?x.cav:''].map(q).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='downtime-dandori-setting-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
+/* ---------- kelola PIN tim (admin) ---------- */
+let ADM=[],admPin='';
+const rndPin=()=>{let p;do p=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);while(ADM.some(t=>t.p===p)||p===admPin);return p};
+const inp='font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%';
+function admRender(){$('admTb').innerHTML=ADM.map((t,i)=>`<tr><td><input data-i="${i}" data-k="n" value="${esc(t.n)}" maxlength="40" placeholder="nama" style="${inp};min-width:150px"></td><td><input data-i="${i}" data-k="p" value="${esc(t.p)}" inputmode="numeric" maxlength="12" style="${inp};width:110px;font-family:ui-monospace,Consolas,monospace"></td><td><select data-i="${i}" data-k="r" style="${inp};width:auto">${[['dandori','Dandori'],['setter','Setter'],['both','Dandori + setter']].map(([v,l])=>`<option value="${v}"${(t.r||'both')===v?' selected':''}>${l}</option>`).join('')}</select></td><td><button type="button" class="btn red small" data-del="${i}" aria-label="Hapus ${esc(t.n)}">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4" class="msg">Belum ada orang. Tekan + Tambah orang.</td></tr>'}
+async function admCall(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:admPin,...body})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Gagal ('+r.status+')'));return j}
+$('bAdm').onclick=()=>{$('admErr').textContent='';$('admBox').hidden=!admPin;$('admLogin').hidden=!!admPin;$('adm').showModal()};
+$('admTutup').onclick=()=>$('adm').close();
+$('admMasuk').onclick=async()=>{$('admErr').textContent='';admPin=$('admPin').value.trim();
+  try{const j=await admCall({admin:'list'});ADM=j.tim||[];$('admWho').innerHTML='Masuk sebagai <b>'+esc(j.admin)+'</b> (admin) · '+ADM.length+' orang';$('admLogin').hidden=true;$('admBox').hidden=false;admRender()}
+  catch(e){admPin='';$('admErr').textContent=e.message==='PIN salah'||/Hanya admin/.test(e.message)?'Bukan PIN admin.':e.message}};
+$('admPin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('admMasuk').click()}});
+$('admTb').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null)ADM[+t.dataset.i][t.dataset.k]=t.value.trim()});
+$('admTb').addEventListener('click',e=>{const i=e.target.dataset.del;if(i!=null&&confirm('Hapus '+(ADM[+i].n||'orang ini')+'? PIN-nya tidak bisa dipakai lagi setelah disimpan.')){ADM.splice(+i,1);admRender()}});
+$('admAdd').onclick=()=>{ADM.push({n:'',p:rndPin(),r:'dandori'});admRender();$('admTb').querySelector(`input[data-i="${ADM.length-1}"]`).focus()};
+$('admSave').onclick=async()=>{$('admErr').textContent='';
+  try{const j=await admCall({admin:'save',tim:ADM});ADM=j.tim;admRender();$('admErr').innerHTML='<span style="color:var(--run)">✓ Tersimpan · '+ADM.length+' orang</span>'}
+  catch(e){$('admErr').textContent=e.message}};
+load().then(route);loadLog();
+setInterval(()=>{if(!dlg.open)load()},POLL);setInterval(loadLog,60000);
+}
+</script>
+<footer style="padding:18px max(4vw,16px);font:14px Inter,system-ui,sans-serif;color:#7a8580;border-top:1px solid rgba(127,127,127,.25)">© PT Kitada Manufacturing Indonesia · Layout mesin injeksi dan simulasi gantry</footer>
+</body>
+</html>
