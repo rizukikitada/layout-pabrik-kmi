@@ -251,10 +251,10 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
   <h2>Isi material</h2>
   <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="mlDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="mlSum" class="msg" style="flex:3 1 300px"></span><button type="button" class="btn alt small" id="mlCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
-    <thead><tr><th>Tanggal</th><th>Jam</th><th>Mesin</th><th>Part jalan</th><th class="n">Berat (kg)</th><th>Jenis / lot</th><th>Diisi oleh</th></tr></thead>
-    <tbody id="mlTb"><tr><td colspan="7" class="msg">Memuat…</td></tr></tbody>
+    <thead><tr><th>Tanggal</th><th>Jam</th><th>Mesin</th><th>Part jalan</th><th class="n">Berat (kg)</th><th>Jenis material</th><th>Lot / keterangan</th><th>Diisi oleh</th></tr></thead>
+    <tbody id="mlTb"><tr><td colspan="8" class="msg">Memuat…</td></tr></tbody>
   </table></div>
-  <p style="margin-top:22px"><button type="button" class="btn alt small" id="bAdm">Kelola PIN tim dandori (admin)</button></p>
+  <p style="margin-top:22px"><button type="button" class="btn alt small" id="bAdm">Kelola PIN tim &amp; daftar material (admin)</button></p>
 </div></main>
 
 <dialog id="dlg"><form class="dlg" method="dialog" id="frm" autocomplete="off">
@@ -280,9 +280,11 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
   </div>
   <label class="f" id="xBox" hidden>Alasan stop
     <select id="xWhy"><option>Trouble mesin</option><option>Trouble mold</option><option>Kualitas / part NG</option><option>Trouble robot / gantry</option><option>Tunggu material</option><option>Lain-lain</option></select></label>
-  <div id="matBox" class="row" hidden>
-    <label class="f">Berat material diisi (kg)<input id="mKg" type="number" min="0.1" max="5000" step="0.1" inputmode="decimal"></label>
-    <label class="f">Jenis / lot material (opsional)<input id="mJenis" maxlength="40" placeholder="contoh: PP J-150, lot 1203"></label>
+  <div id="matBox" hidden style="display:grid;gap:12px">
+    <div class="row"><label class="f">Berat material diisi (kg)<input id="mKg" type="number" min="0.1" max="5000" step="0.1" inputmode="decimal"></label>
+    <label class="f">Jenis material<select id="mJenis"></select></label></div>
+    <label class="f" id="mJenisLW" hidden>Ketik jenis material<input id="mJenisL" maxlength="40" placeholder="contoh: PP J-150"></label>
+    <label class="f">Lot / keterangan (opsional)<input id="mLot" maxlength="40" placeholder="contoh: lot 1203"></label>
   </div>
   <div id="oBox" hidden>
   <label class="f">Alasan STOP TOTAL
@@ -308,13 +310,17 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 <dialog id="det" aria-label="Detail mesin"><div class="dhead"><button type="button" class="btn alt small" id="detX">✕ Tutup</button></div><div id="detBody"></div></dialog>
 
 <dialog id="adm"><form class="dlg" method="dialog" autocomplete="off">
-  <h2>Kelola PIN tim dandori</h2>
+  <h2>Kelola PIN tim &amp; daftar material</h2>
   <div class="msg">Hanya admin. Setiap orang punya PIN sendiri; nama di log dandori diambil dari PIN.</div>
   <div id="admLogin" class="row" style="align-items:end"><label class="f">PIN admin<input id="admPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off"></label><button type="button" class="btn" id="admMasuk" style="flex:0 0 auto">Masuk</button></div>
   <div id="admBox" hidden style="display:grid;gap:10px">
     <div class="msg" id="admWho"></div>
     <div class="scroll"><table><thead><tr><th>Nama</th><th>PIN</th><th>Peran</th><th></th></tr></thead><tbody id="admTb"></tbody></table></div>
     <div class="row"><button type="button" class="btn alt" id="admAdd">+ Tambah orang</button><button type="button" class="btn" id="admSave">Simpan daftar PIN</button></div>
+    <h3 style="margin:10px 0 0">Daftar jenis material</h3>
+    <div class="msg">Satu jenis per baris (boleh tempel dari Excel). Muncul sebagai pilihan dropdown saat tim material mengisi.</div>
+    <textarea id="admMat" rows="7" style="width:100%;font:15px/1.4 ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#fff);color:inherit" placeholder="PP J-150&#10;ABS 700-314&#10;PC LEXAN 141R"></textarea>
+    <div class="row"><button type="button" class="btn" id="admMatSave">Simpan daftar material</button></div>
     <div class="msg">PIN baru dibuat acak 6 angka; boleh diganti. Perubahan berlaku ±1 menit setelah disimpan. Untuk mencabut akses, hapus orangnya lalu Simpan.</div>
   </div>
   <div class="err" id="admErr" role="alert"></div>
@@ -519,7 +525,7 @@ function side(){const m=sel,box=$('side');
      :e?`<div class="msg">Mesin dinyatakan STOP oleh ${esc(e.by)} · ${ago(e.at)}</div>`
      :`<div class="msg">Belum ada scan dandori untuk mesin ini.${m.parts.length?` Part di data Excel: ${m.parts.length}.`:' Belum ada part di data Excel.'}</div>`}</div>
    <button class="btn big ${s==='dan'?'':s==='wait'?'purple':s==='set'?'blue':s==='trb'||(s==='off'&&e.code)?'green':'amb'}" id="bDandori">${s==='dan'?'FINISH DANDORI':s==='wait'?'START SETTING (setter)':s==='set'?'FINISH SETTING (setter)':s==='trb'||(s==='off'&&e.code)?'JALAN LAGI (setter)':'START DANDORI'}</button>${s==='run'?'<button class="btn red" id="bTrb" style="width:100%;margin-top:8px">STOP mesin (trouble, setter)</button>':''}${s==='off'&&e.code?'<button class="btn amb" id="bOffD" style="width:100%;margin-top:8px">START DANDORI (ganti mold)</button>':''}${['run','trb','stop','none'].includes(s)?'<button class="btn gray" id="bOff" style="width:100%;margin-top:8px">STOP TOTAL mesin (setter)</button>':''}
-   ${(()=>{const mi=(ST.mat||{})[m.id],l=mi&&mi.last;return `<div class="matb"><div class="msg">MATERIAL</div>${l?`Terakhir isi <b>${fkg(l.kg)} kg</b>${l.jenis?' ('+esc(l.jenis)+')':''} oleh ${esc(l.by)} · ${ago(l.at)}<br>24 jam: <b>${fkg(mi.kg24)} kg</b> (${mi.n24}× isi)`:'Belum ada catatan isi material.'}</div>`})()}<button class="btn teal" id="bMat" style="width:100%;margin-top:8px">ISI MATERIAL (tim material)</button>
+   ${(()=>{const mi=(ST.mat||{})[m.id],l=mi&&mi.last;return `<div class="matb"><div class="msg">MATERIAL</div>${l?`Terakhir isi <b>${fkg(l.kg)} kg</b>${l.jenis?' · <b>'+esc(l.jenis)+'</b>':''}${l.lot?' ('+esc(l.lot)+')':''} oleh ${esc(l.by)} · ${ago(l.at)}<br>24 jam: <b>${fkg(mi.kg24)} kg</b> (${mi.n24}× isi)`:'Belum ada catatan isi material.'}</div>`})()}<button class="btn teal" id="bMat" style="width:100%;margin-top:8px">ISI MATERIAL (tim material)</button>
    <h3>Riwayat dandori &amp; setting</h3><ul class="hist" id="hist"><li class="msg">Memuat…</li></ul>`;
   $('bDandori').onclick=()=>openDlg(m);if($('bTrb'))$('bTrb').onclick=()=>openDlg(m,'xstop');if($('bOff'))$('bOff').onclick=()=>openDlg(m,'ostop');$('bMat').onclick=()=>openDlg(m,'mat');if($('bOffD'))$('bOffD').onclick=()=>openDlg(m,'start');
   loadHist(m)}
@@ -602,7 +608,7 @@ function setMode(md){mode=md;const e=ST.machines[cur.id];
   $('dTitle').textContent=({start:'START DANDORI ',finish:'FINISH DANDORI ',sstart:'START SETTING ',sfinish:'FINISH SETTING ',xstop:'STOP MESIN ',xgo:'JALAN LAGI ',ostop:'STOP TOTAL ',ogo:'JALAN LAGI ',mat:'ISI MATERIAL ',edit:'Ubah part '})[md]+cur.code;
   const isSet=md==='sstart'||md==='sfinish'||md==='xstop'||md==='xgo'||md==='ostop'||md==='ogo'||md==='mat',xo=/^([xo]|mat)/.test(md);
   $('matBox').hidden=md!=='mat';
-  if(md==='mat'){const mi=(ST.mat||{})[cur.id],l=mi&&mi.last;$('mKg').value='';$('mJenis').value=l&&l.jenis||'';$('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div><div class="msg" style="margin-top:6px">${l?`Terakhir isi ${fkg(l.kg)} kg oleh ${esc(l.by)} · ${ago(l.at)}`:'Belum ada catatan isi material.'}</div><div class="msg" style="margin-top:6px">Tim material: isi berat material yang dimasukkan (kg), lalu SIMPAN. Status mesin tidak berubah.</div></div>`}
+  if(md==='mat'){const mi=(ST.mat||{})[cur.id],l=mi&&mi.last;$('mKg').value='';$('mLot').value='';matOpts(l&&l.jenis);$('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div><div class="msg" style="margin-top:6px">${l?`Terakhir isi ${fkg(l.kg)} kg oleh ${esc(l.by)} · ${ago(l.at)}`:'Belum ada catatan isi material.'}</div><div class="msg" style="margin-top:6px">Tim material: isi berat material yang dimasukkan (kg), lalu SIMPAN. Status mesin tidak berubah.</div></div>`}
   $('xBox').hidden=md!=='xstop';$('oBox').hidden=md!=='ostop';
   if(md==='ostop'){$('oKet').value='';$('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status sekarang: ${SL[stat(cur)]}</div>${e&&e.code?`<div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>`:''}<div class="msg" style="margin-top:6px">Mesin dimatikan (tidak produksi). Lama STOP TOTAL dihitung sampai JALAN LAGI atau START DANDORI.</div></div>`}
   if(md==='ogo'){$('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">STOP TOTAL sejak ${tgl(e.oStart)} ${jam(e.oStart)} oleh ${esc(e.oBy)} · ${esc(e.oWhy)}</div><div class="timer" style="color:#c3cad3">${dur(mins(e.oStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Jalan lagi dengan part yang sama? Cek CT, lalu JALAN LAGI. Kalau ganti mold, pakai START DANDORI.</div></div>`:'';$('sCt').value=e&&e.ct||'';$('sCav').value=e&&e.cav||1}
@@ -669,7 +675,9 @@ async function kirim(stop,mulai,setting){$('dErr').textContent='';
   const pin=$('dPin').value.trim(),by='';
   if(!pin){$('dErr').textContent='Isi PIN pribadi Anda.';return}
   let part=null;
-  let mat=null;if(setting==='mat'){const kg=+$('mKg').value;if(!(kg>0)){$('dErr').textContent='Isi berat material (kg).';return}mat={kg,jenis:$('mJenis').value.trim()}}
+  let mat=null;if(setting==='mat'){const kg=+$('mKg').value;if(!(kg>0)){$('dErr').textContent='Isi berat material (kg).';return}
+    const sj=$('mJenis').value,jenis=(sj==='__lain'?$('mJenisL').value:sj).trim();if(!jenis){$('dErr').textContent='Pilih jenis material.';return}
+    mat={kg,jenis,lot:$('mLot').value.trim()}}
   if(setting==='finish'||setting==='xgo'||setting==='ogo'){const ct=+$('sCt').value,cav=+$('sCav').value||1;if(!(ct>0)){$('dErr').textContent='Isi CT actual (detik).';return}part={ct,cav}}
   else if(!stop&&!mulai&&!setting){const code=(pick?pick.code:$('dCode').value.trim().toUpperCase());const ct=+$('dCt').value,cav=+$('dCav').value||1;
     if(!code){$('dErr').textContent='Scan, pilih, atau ketik nomor part dulu.';return}
@@ -719,18 +727,23 @@ async function loadLog(){try{const r=await fetch(API+'?log='+$('lgDays').value,{
     $('lgTb').innerHTML=LOG.map(x=>x.total?`<tr data-id="${esc(x.machine)}" style="background:color-mix(in srgb,#8b95a3 14%,transparent)"><td>${tgl(x.oStart)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td><b>STOP TOTAL</b> · ${esc(x.oWhy)}${x.oKet?' ('+esc(x.oKet)+')':''}${x.code?' · <b>'+esc(x.code)+'</b>':''}</td><td>${tgl(x.oStart)} ${jam(x.oStart)}–${tgl(x.oEnd)} ${jam(x.oEnd)}</td><td class="n">–</td><td class="n">–</td><td>–</td><td class="n">–</td><td class="n"><b>${f1(x.oMin)}</b></td><td>–</td><td>${esc(x.oBy)}${x.oFin&&x.oFin!==x.oBy?' / '+esc(x.oFin):''}</td><td class="n">${!x.stop&&x.ct?x.ct+' s':''}</td></tr>`:x.trouble?`<tr data-id="${esc(x.machine)}" style="background:color-mix(in srgb,var(--stop) 10%,transparent)"><td>${tgl(x.xStart)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td><b style="color:var(--stop)">STOP TROUBLE</b> · ${esc(x.xWhy)} · <b>${esc(x.code)}</b></td><td>${jam(x.xStart)}–${jam(x.xEnd)}</td><td class="n">–</td><td class="n">–</td><td>–</td><td class="n">–</td><td class="n"><b>${f1(x.xMin)}</b></td><td>–</td><td>${esc(x.xBy)}${x.xFin&&x.xFin!==x.xBy?' / '+esc(x.xFin):''}</td><td class="n">${x.ct?x.ct+' s':''}</td></tr>`:`<tr data-id="${esc(x.machine)}"><td>${tgl(x.dStart||x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.from)||'–'} → <b>${x.stop?'STOP':esc(x.code)}</b></td><td>${jam(x.dStart)}–${jam(x.dEnd||x.at)}</td><td class="n">${f1(x.dMin)}</td><td class="n">${f1(x.wMin)}</td><td>${x.sStart?jam(x.sStart)+'–'+jam(x.sEnd):'–'}</td><td class="n">${f1(x.sMin)}</td><td class="n"><b>${f1(x.tot)}</b></td><td>${esc(x.dBy)}${x.fBy&&x.fBy!==x.dBy?' / '+esc(x.fBy):''}</td><td>${esc(x.sBy||'')}${x.sFin&&x.sFin!==x.sBy?' / '+esc(x.sFin):''}</td><td class="n">${x.cycle&&x.ct?x.ct+' s':''}</td></tr>`).join('')||'<tr><td colspan="12" class="msg">Belum ada data.</td></tr>'}
   catch{$('lgTb').innerHTML='<tr><td colspan="12" class="msg">Log dandori tidak bisa dimuat (cek koneksi).</td></tr>'}}
 $('lgDays').onchange=loadLog;
+/* ---------- dropdown jenis material ---------- */
+function matOpts(last){const L=ST.matlist||[],sel=$('mJenis');
+  sel.innerHTML=(L.length?'<option value="">– pilih jenis material –</option>':'')+L.map(x=>`<option>${esc(x)}</option>`).join('')+'<option value="__lain">Lain-lain (ketik sendiri)</option>';
+  sel.value=last&&L.includes(last)?last:L.length?'':'__lain';$('mJenisL').value=last&&!L.includes(last)?last:'';$('mJenisLW').hidden=sel.value!=='__lain'}
+$('mJenis').onchange=()=>{$('mJenisLW').hidden=$('mJenis').value!=='__lain';if(!$('mJenisLW').hidden)$('mJenisL').focus()};
 /* ---------- log isi material ---------- */
 let MLOG=[];
 async function loadMat(){try{const r=await fetch(API+'?matlog='+$('mlDays').value,{cache:'no-store'});if(!r.ok)throw 0;MLOG=(await r.json()).log||[];
     const tot=MLOG.reduce((a,x)=>a+(+x.kg||0),0),per={};MLOG.forEach(x=>per[x.machine]=(per[x.machine]||0)+(+x.kg||0));
-    const top=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,5);
-    $('mlSum').innerHTML=MLOG.length?`<b>${MLOG.length}×</b> isi · total <b>${fkg(tot)} kg</b> · terbanyak: `+top.map(([id,k])=>`<b>${esc(mcCode(id))}</b> ${fkg(k)} kg`).join(' · '):'Belum ada isi material di periode ini.';
-    $('mlTb').innerHTML=MLOG.map(x=>`<tr data-id="${esc(x.machine)}"><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.code)||'–'}</td><td class="n"><b>${fkg(x.kg)}</b></td><td>${esc(x.jenis)||'–'}</td><td>${esc(x.by)}</td></tr>`).join('')||'<tr><td colspan="7" class="msg">Belum ada data.</td></tr>'}
-  catch{$('mlTb').innerHTML='<tr><td colspan="7" class="msg">Log material tidak bisa dimuat (cek koneksi).</td></tr>'}}
+    const top=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,5),pj={};MLOG.forEach(x=>{const k=x.jenis||'(tanpa jenis)';pj[k]=(pj[k]||0)+(+x.kg||0)});
+    $('mlSum').innerHTML=MLOG.length?`<b>${MLOG.length}×</b> isi · total <b>${fkg(tot)} kg</b> · terbanyak: `+top.map(([id,k])=>`<b>${esc(mcCode(id))}</b> ${fkg(k)} kg`).join(' · ')+'<br>Per jenis: '+Object.entries(pj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<b>${esc(k)}</b> ${fkg(v)} kg`).join(' · '):'Belum ada isi material di periode ini.';
+    $('mlTb').innerHTML=MLOG.map(x=>`<tr data-id="${esc(x.machine)}"><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.code)||'–'}</td><td class="n"><b>${fkg(x.kg)}</b></td><td>${esc(x.jenis)||'–'}</td><td>${esc(x.lot)||'–'}</td><td>${esc(x.by)}</td></tr>`).join('')||'<tr><td colspan="8" class="msg">Belum ada data.</td></tr>'}
+  catch{$('mlTb').innerHTML='<tr><td colspan="8" class="msg">Log material tidak bisa dimuat (cek koneksi).</td></tr>'}}
 $('mlDays').onchange=loadMat;
 $('mlTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 $('mlCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='\ufeffTanggal;Jam;Mesin;Part jalan;Berat (kg);Jenis / lot material;Diisi oleh\n'+MLOG.map(x=>[new Date(x.at).toLocaleDateString('id-ID'),jam(x.at),mcCode(x.machine),x.code,String(x.kg).replace('.',','),x.jenis,x.by].map(q).join(';')).join('\n');
+  const csv='\ufeffTanggal;Jam;Mesin;Part jalan;Berat (kg);Jenis material;Lot / keterangan;Diisi oleh\n'+MLOG.map(x=>[new Date(x.at).toLocaleDateString('id-ID'),jam(x.at),mcCode(x.machine),x.code,String(x.kg).replace('.',','),x.jenis,x.lot,x.by].map(q).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='isi-material-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
 loadMat();setInterval(loadMat,5*60000);
 /* ---------- slide layar TV: semua / mesin lama / mesin baru / bergantian ---------- */
@@ -756,7 +769,7 @@ async function admCall(body){const r=await fetch(API,{method:'POST',headers:{'Co
 $('bAdm').onclick=()=>{$('admErr').textContent='';$('admBox').hidden=!admPin;$('admLogin').hidden=!!admPin;$('adm').showModal()};
 $('admTutup').onclick=()=>$('adm').close();
 $('admMasuk').onclick=async()=>{$('admErr').textContent='';admPin=$('admPin').value.trim();
-  try{const j=await admCall({admin:'list'});ADM=j.tim||[];$('admWho').innerHTML='Masuk sebagai <b>'+esc(j.admin)+'</b> (admin) · '+ADM.length+' orang';$('admLogin').hidden=true;$('admBox').hidden=false;admRender()}
+  try{const j=await admCall({admin:'list'});ADM=j.tim||[];$('admMat').value=(j.matlist||[]).join('\n');$('admWho').innerHTML='Masuk sebagai <b>'+esc(j.admin)+'</b> (admin) · '+ADM.length+' orang';$('admLogin').hidden=true;$('admBox').hidden=false;admRender()}
   catch(e){admPin='';$('admErr').textContent=e.message==='PIN salah'||/Hanya admin/.test(e.message)?'Bukan PIN admin.':e.message}};
 $('admPin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('admMasuk').click()}});
 $('admTb').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null)ADM[+t.dataset.i][t.dataset.k]=t.value.trim()});
@@ -764,6 +777,9 @@ $('admTb').addEventListener('click',e=>{const i=e.target.dataset.del;if(i!=null&
 $('admAdd').onclick=()=>{ADM.push({n:'',p:rndPin(),r:'dandori'});admRender();$('admTb').querySelector(`input[data-i="${ADM.length-1}"]`).focus()};
 $('admSave').onclick=async()=>{$('admErr').textContent='';
   try{const j=await admCall({admin:'save',tim:ADM});ADM=j.tim;admRender();$('admErr').innerHTML='<span style="color:var(--run)">✓ Tersimpan · '+ADM.length+' orang</span>'}
+  catch(e){$('admErr').textContent=e.message}};
+$('admMatSave').onclick=async()=>{$('admErr').textContent='';
+  try{const j=await admCall({admin:'matlist',list:$('admMat').value.split(/[\r\n\t;]+/)});$('admMat').value=j.matlist.join('\n');ST.matlist=j.matlist;$('admErr').innerHTML='<span style="color:var(--run)">✓ Daftar material tersimpan · '+j.matlist.length+' jenis</span>'}
   catch(e){$('admErr').textContent=e.message}};
 load().then(route);loadLog();
 setInterval(()=>{if(!dlg.open)load()},POLL);setInterval(loadLog,60000);
