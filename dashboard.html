@@ -111,7 +111,7 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .top{display:flex;align-items:center;gap:1.4cqw}
 .tv .top img{height:6cqh;width:6cqh;border-radius:50%;background:#fff;padding:.3cqh;object-fit:contain}
 .tv .ttl{flex:1 0 auto}.tv .ttl b{display:block;font-size:2.9cqh;letter-spacing:.04em;white-space:nowrap}.tv .ttl span{font-size:1.8cqh;color:var(--tm);white-space:nowrap}
-.tv .sum{min-width:0}
+.tv .sum{min-width:0;flex:none}.tv .sum div{flex:none}
 .tv .sum{display:flex;gap:.8cqw}
 .tv .sum div{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:.6cqw;align-items:center;background:var(--tt);border:1px solid var(--tl);border-radius:1cqh;padding:.6cqh .9cqw}.tv .sum .lamp{grid-row:1/3}
 .tv .sum b{font-size:4.2cqh;line-height:1;font-variant-numeric:tabular-nums}.tv .sum small{font-size:1.3cqh;color:var(--tm);line-height:1.1;white-space:nowrap}
@@ -139,7 +139,7 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .st{font-size:2cqh;font-weight:800;letter-spacing:.05em}
 .tv .t.run .st{color:var(--tr)}.tv .t.dan .st{color:var(--td)}.tv .t.stop .st{color:var(--ts)}.tv .t.wait .st,.tv .t.wait .tm{color:#b896ff}.tv .t.set .st,.tv .t.set .tm{color:#6fb0ff}
 .tv .t.wait{border-color:#8b5cf6;background:#1d1530}.tv .t.set{border-color:#2f8cff;background:#0e1d33}.tv .t.none .st{color:var(--tm)}
-.tv .pn{font:700 min(1.9cqh,.74cqw)/1.2 ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.tv .pn{font:700 min(1.9cqh,1.02cqw)/1.2 ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .tv .nm{font-size:1.4cqh;color:var(--tm);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .tv .tm{font-size:3cqh;font-weight:800;font-variant-numeric:tabular-nums;color:var(--td);line-height:1}
 .tv .ft{font-size:1.4cqh;color:var(--tm);display:flex;justify-content:space-between;gap:.4cqw;white-space:nowrap;overflow:hidden}.tv .ft b{color:var(--ti);font-variant-numeric:tabular-nums}
@@ -148,7 +148,7 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .im img{width:100%;height:100%;object-fit:contain;display:block}
 .tv .t.dan .im{opacity:.45}
 .foto{display:flex;gap:8px;margin-top:10px}.foto img{flex:1 1 0;min-width:0;max-height:180px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
-.tv .area{position:absolute;right:.6cqw;bottom:.4cqh;font-size:1.1cqh;color:#5d6e67;letter-spacing:.08em}
+.tv .area{position:absolute;right:.6cqw;top:.3cqh;font-size:1.1cqh;color:#5d6e67;letter-spacing:.08em}
 .tv .bot{display:flex;align-items:center;gap:1.4cqw;font-size:1.7cqh;color:var(--tm);white-space:nowrap;overflow:hidden}
 .tv .bot .lamp{--s:1.6cqh}.tv .bot>span{display:flex;align-items:center;gap:.5cqw}.tv .bot .lg{flex:1;overflow:hidden;display:block}.tv .bot .lg b{color:var(--ti)}
 .tv .hint{color:var(--tm)}
@@ -527,7 +527,7 @@ function renderTv(){const c={run:0,dan:0,wait:0,set:0,stop:0,none:0};
     t.querySelector('.st').textContent=TSL[s];let bd='',ft='';
     if(s==='dan'){const im=imgOf(e.from)[0];bd=`<span class="tm">${clk(Date.now()-Date.parse(e.dStart))}</span><span class="nm">${e.from?'lepas '+esc(e.from):'pasang mold baru'}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>oleh <b>${esc(e.dBy)}</b></span><span>start <b>${jam(e.dStart)}</b></span>`}
     else if(s==='wait'||s==='set'){const im=imgOf(e.code)[0],t0=s==='wait'?e.dEnd:e.sStart;bd=`<span class="tm">${clk(Date.now()-Date.parse(t0))}</span><span class="pn">${esc(e.code).split('/').join('/')}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=s==='wait'?`<span>dandori <b>${dur(e.dMin)}</b></span><span>${esc(e.fBy||e.dBy)}</span>`:`<span>setter <b>${esc(e.sBy)}</b></span><span>start <b>${jam(e.sStart)}</b></span>`}
-    else if(s==='run'){const im=imgOf(e.code)[0];bd=`<span class="pn">${esc(e.code).split('/').join('/')}</span><span class="nm">${esc(e.name)}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>CT <b>${e.ct||'–'}s</b> · <b>${e.cav}</b>cav</span><span><b>${pcs(e)||'–'}</b> pcs/j</span>`}
+    else if(s==='run'){const im=imgOf(e.code)[0];bd=`<span class="pn">${esc(e.code).split('/').join('/')}</span><span class="nm">${esc(e.name)}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>CT <b>${e.ct||'–'}s</b> · <b>${e.cav}</b> cav</span><span><b>${pcs(e)||'–'}</b>/jam</span>`}
     else if(s==='stop'){bd=`<span class="nm">Mesin dinyatakan stop</span>`;ft=`<span>${esc(e.by)}</span><span>${ago(e.at)}</span>`}
     else bd=`<span class="nm">Belum ada scan dandori</span>`;
     t.querySelector('.bd').innerHTML=bd;t.querySelector('.ft').innerHTML=ft;t.setAttribute('aria-label',`${m.code}: ${TSL[s]}`)});
