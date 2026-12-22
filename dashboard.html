@@ -189,6 +189,12 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .groups:is(.s-lama,.s-baru) .qn:not(.rl):has(.fin){grid-template-rows:minmax(0,1.6fr) repeat(3,minmax(0,1fr))}
 .tv .fj{display:none}.tv .groups:not(.s-lama):not(.s-baru) .fin{display:none}.tv .groups:not(.s-lama):not(.s-baru) .ft:has(.fj) :is(.pj,.cv){display:none}.tv .groups:not(.s-lama):not(.s-baru) .fj{display:inline}
 .tv .sisa{font-size:min(1.7cqh,.95cqw);color:var(--tm);white-space:nowrap}.tv .sisa b{color:#fff}.qfin b{color:var(--ink)}
+/* tab sheet tabel */
+.shs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:34px 0 0;scroll-margin-top:12px}
+.shs button{font:700 16px/1.2 Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:14px 10px;min-height:50px;cursor:pointer}
+.shs button[aria-selected=true]{background:var(--run);border-color:var(--run);color:#fff}.shs button:focus-visible{outline:3px solid #7fdcb4;outline-offset:2px}
+.shp>h2{margin-top:22px}
+@media(max-width:700px){.shs{grid-template-columns:1fr 1fr}}
 /* papan NEXT DANDORI (planning PPIC) */
 .tv .nxb{grid-column:5/7;grid-row:2;border:2px solid #2b6f86;border-radius:1.2cqh;background:#0b1a20;padding:1cqh .8cqw;display:flex;flex-direction:column;gap:.7cqh;overflow:hidden;min-height:0}
 .tv .nxb>b{font-size:min(1.9cqh,1.1cqw);letter-spacing:.08em;color:#7fdcf5;display:flex;justify-content:space-between;align-items:baseline}.tv .nxb>b small{font-weight:600;font-size:min(1.4cqh,.8cqw);letter-spacing:0;color:var(--tm)}
@@ -359,6 +365,8 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
     <div class="card" id="side"></div>
   </div>
 
+  <div class="shs" id="shs" role="tablist" aria-label="Pilih tabel"><button type="button" role="tab" id="sh-mesin" data-s="mesin" aria-controls="shp-mesin">Semua mesin</button><button type="button" role="tab" id="sh-dandori" data-s="dandori" aria-controls="shp-dandori">Waktu dandori</button><button type="button" role="tab" id="sh-material" data-s="material" aria-controls="shp-material">Isi material</button><button type="button" role="tab" id="sh-qc" data-s="qc" aria-controls="shp-qc">Hasil QC</button></div>
+  <div class="shp" id="shp-mesin" role="tabpanel" aria-labelledby="sh-mesin">
   <h2>Semua mesin</h2>
   <div class="scroll"><table>
     <thead><tr><th>No.</th><th>Kode mesin</th><th>Mesin</th><th>Status</th><th>Part jalan</th><th>Project</th><th class="n">CT (s)</th><th class="n">Cav</th><th class="n">pcs/jam</th><th>Sejak</th><th>Oleh</th></tr></thead>
@@ -366,24 +374,31 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   </table></div>
   <p class="msg" style="margin-top:10px">Cara dandori dengan 1 QR per mesin: <b>scan QR dandori</b> → <b>START DANDORI</b> (status jadi DANDORI PROGRESS, waktu mulai dicatat) → pasang mold → <b>scan QR yang sama lagi</b> → scan label mold baru → <b>FINISH DANDORI</b> (durasi tercatat, mesin kembali Jalan). Data CT dan cavity dari STUDY ENG (LOAD CAPACITY) 27 Okt 2026 dan daftar mold KMI.</p>
 
+  </div>
+  <div class="shp" id="shp-dandori" role="tabpanel" aria-labelledby="sh-dandori" hidden>
   <h2>Waktu dandori</h2>
   <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="lgDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="lgSum" class="msg" style="flex:3 1 300px"></span><button type="button" class="btn alt small" id="lgCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
     <thead><tr><th>Tanggal</th><th>Mesin</th><th>Part lama → baru</th><th>Dandori</th><th class="n">Dandori (mnt)</th><th class="n">Tunggu setter (mnt)</th><th>Setting</th><th class="n">Setting (mnt)</th><th class="n">Total downtime (mnt)</th><th>Tim dandori</th><th>Setter</th><th class="n">CT actual</th></tr></thead>
     <tbody id="lgTb"><tr><td colspan="12" class="msg">Memuat…</td></tr></tbody>
   </table></div>
+  </div>
+  <div class="shp" id="shp-material" role="tabpanel" aria-labelledby="sh-material" hidden>
   <h2>Isi material</h2>
   <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="mlDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="mlSum" class="msg" style="flex:3 1 300px"></span><button type="button" class="btn alt small" id="mlCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
     <thead><tr><th>Tanggal</th><th>Jam</th><th>Mesin</th><th>Part jalan</th><th class="n">Berat (kg)</th><th>Jenis material</th><th>Lot / keterangan</th><th>Diisi oleh</th></tr></thead>
     <tbody id="mlTb"><tr><td colspan="8" class="msg">Memuat…</td></tr></tbody>
   </table></div>
+  </div>
+  <div class="shp" id="shp-qc" role="tabpanel" aria-labelledby="sh-qc" hidden>
   <h2>Hasil QC (plan / actual / OK / NG)</h2>
   <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="qlDays"><option value="1" selected>Hari ini (24 jam)</option><option value="7">7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="qlSum" class="msg" style="flex:3 1 300px"></span><button type="button" class="btn alt small" id="qlCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
     <thead><tr><th>Tanggal</th><th>Jam</th><th>Periode</th><th>Mesin</th><th>Part jalan</th><th class="n">OK</th><th class="n">NG</th><th class="n">Actual</th><th class="n">Plan</th><th>Diisi oleh</th></tr></thead>
     <tbody id="qlTb"><tr><td colspan="10" class="msg">Memuat…</td></tr></tbody>
   </table></div>
+  </div>
   <p style="margin-top:22px"><button type="button" class="btn alt small" id="bAdm">Kelola PIN tim &amp; daftar material (admin)</button></p>
 </div></main>
 
@@ -952,6 +967,13 @@ $('dPin').addEventListener('input',()=>{clearTimeout(pinT);pinT=setTimeout(cekPi
 $('bSave').onclick=()=>kirim(false);
 $('bTri').onclick=()=>{const t=stat(cur)==='tri';stopCam();setMode(t?'tend':'tgo')};
 $('bStop').onclick=()=>{const e=ST.machines[cur.id];if(e&&!e.stop&&e.code&&!ph(e)){stopCam();setMode('xstop');return}if(mode==='finish'){if(confirm('FINISH DANDORI tanpa part, mesin '+cur.code+' STOP?'))kirim(true);return}stopCam();setMode('ostop')};
+
+/* ---------- tab sheet: hanya tabel yang dipilih yang terbuka; link langsung ?sheet=qc ---------- */
+const SHEETS=['mesin','dandori','material','qc'];
+function setSheet(v){if(!SHEETS.includes(v))v='mesin';localStorage.setItem('dashSheet',v);SHEETS.forEach(k=>{const on=k===v;$('shp-'+k).hidden=!on;$('sh-'+k).setAttribute('aria-selected',on);$('sh-'+k).tabIndex=on?0:-1})}
+$('shs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSheet(b.dataset.s)});
+$('shs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=SHEETS.indexOf(document.activeElement.dataset.s),k=SHEETS[(i+d+4)%4];setSheet(k);$('sh-'+k).focus()});
+{const q=new URLSearchParams(location.search).get('sheet');setSheet(q||localStorage.getItem('dashSheet'));if(q)setTimeout(()=>$('shs').scrollIntoView({block:'start'}),1200)}
 
 /* ---------- log waktu dandori ---------- */
 let LOG=[];
