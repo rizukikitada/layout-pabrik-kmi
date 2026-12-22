@@ -176,7 +176,7 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .qr b{text-align:center;font:700 min(3cqh,1.25cqw)/1 "Consolas","Lucida Console",ui-monospace,monospace;color:#fff;letter-spacing:.06em;background:#0008;border-radius:.4cqh;padding:.25cqh .3cqw;text-shadow:0 0 .8cqh currentColor}
 .tv .qr b s{text-decoration:none;opacity:.25;text-shadow:none}.tv .qr.est{border-style:dashed}
 .tv .qr.qp{--q:#4da3ff}.tv .qr.qa{--q:#ffb000}.tv .qr.qa.hi{--q:#3ddc84}.tv .qr.qa.lo b{color:#ffcf5c}.tv .qr.qa.hi b{color:#7dffb3}.tv .qr.qo{--q:#2ec4b6}.tv .qr.qg{--q:#ff5c5c}.tv .qr.qg b{color:#ff9a9a}
-.tv .qr.qa.due{--q:#ff3b3b;animation:qd 1s steps(2,jump-none) infinite}.tv .qr.qa.due b{color:#fff}
+.tv .qr.qa.due{--q:#ff3b3b;animation:qd 1s steps(2,jump-none) infinite}.tv .qr.qa.due b,.tv .qr.qa.due i{color:#fff}
 @keyframes qd{0%{background:#ff3b3b;box-shadow:0 0 1.6cqh #ff3b3b}100%{background:color-mix(in srgb,#ff3b3b 12%,transparent);box-shadow:none}}
 .qcg .due,.hpc .qk .due{animation:qd2 1s steps(2,jump-none) infinite;border-radius:6px}.qdue{margin-top:4px}.qdue.due{color:var(--stop)}
 @keyframes qd2{0%{background:#ff3b3b;color:#fff}100%{background:transparent}}
@@ -853,7 +853,7 @@ let QLOG=[];
 async function loadQc(){try{const r=await fetch(API+'?qclog='+$('qlDays').value,{cache:'no-store'});if(!r.ok)throw 0;QLOG=(await r.json()).log||[];
     const ok=QLOG.reduce((a,x)=>a+(+x.ok||0),0),ng=QLOG.reduce((a,x)=>a+(+x.ng||0),0),per={};QLOG.forEach(x=>per[x.machine]=(per[x.machine]||0)+(+x.ng||0));
     const top=Object.entries(per).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
-    $('qlSum').innerHTML=QLOG.length?`<b>${QLOG.length}×</b> cek · actual <b>${fn(ok+ng)}</b> pcs · OK <b>${fn(ok)}</b> · NG <b style="color:var(--stop)">${fn(ng)}</b> (${ok+ng?(ng/(ok+ng)*100).toLocaleString('id-ID',{maximumFractionDigits:2}):0}%)`+(top.length?'<br>NG terbanyak: '+top.map(([id,k])=>`<b>${esc(mcCode(id))}</b> ${fn(k)}`).join(' · '):''):'Belum ada cek QC di periode ini.';
+    $('qlSum').innerHTML=QLOG.length?`<b>${QLOG.filter(x=>x.ok||x.ng).length}×</b> cek · actual <b>${fn(ok+ng)}</b> pcs · OK <b>${fn(ok)}</b> · NG <b style="color:var(--stop)">${fn(ng)}</b> (${ok+ng?(ng/(ok+ng)*100).toLocaleString('id-ID',{maximumFractionDigits:2}):0}%)`+(top.length?'<br>NG terbanyak: '+top.map(([id,k])=>`<b>${esc(mcCode(id))}</b> ${fn(k)}`).join(' · '):''):'Belum ada cek QC di periode ini.';
     $('qlTb').innerHTML=QLOG.map(x=>`<tr data-id="${esc(x.machine)}"><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td>${slotQc(x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.code)||'–'}</td><td class="n">${fn(x.ok)}</td><td class="n"${x.ng?' style="color:var(--stop);font-weight:700"':''}>${fn(x.ng)}</td><td class="n"><b>${fn(x.ok+x.ng)}</b></td><td class="n">${x.plan==null?'–':fn(x.plan)}</td><td>${esc(x.by)}</td></tr>`).join('')||'<tr><td colspan="10" class="msg">Belum ada data.</td></tr>'}
   catch{$('qlTb').innerHTML='<tr><td colspan="10" class="msg">Log QC tidak bisa dimuat (cek koneksi).</td></tr>'}}
 $('qlDays').onchange=loadQc;
