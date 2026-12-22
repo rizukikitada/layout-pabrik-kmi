@@ -183,7 +183,7 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 @keyframes qd2{0%{background:#ff3b3b;color:#fff}100%{background:transparent}}
 @media(prefers-reduced-motion:reduce){.tv .qr.qa.due,.qcg .due,.hpc .qk .due{animation:none;background:#ff3b3b;color:#fff}}
 /* target finish plan di kotak PLAN */
-.tv .fin{text-decoration:none;display:flex;justify-content:space-between;align-items:center;gap:.2cqw;line-height:1}.tv .qr .fin i{font-size:min(.95cqh,.5cqw);line-height:1.1;color:#9cc9ff;letter-spacing:.02em}.tv .qr .fin b{font-size:min(2.1cqh,1.1cqw);letter-spacing:0;background:none;padding:0;text-shadow:none}
+.tv .fin{text-decoration:none;display:flex;justify-content:space-between;align-items:center;gap:.2cqw;line-height:1}.tv .qr .fin i{font-size:min(.95cqh,.5cqw);line-height:1.1;color:#9cc9ff;letter-spacing:.02em}.tv .rl .fin.ok i{font-size:min(.8cqh,.4cqw)}.tv .qr .fin b{font-size:min(2.1cqh,1.1cqw);letter-spacing:0;background:none;padding:0;text-shadow:none}
 .tv .qr .fin.dkt b,.tv .fj.dkt b{color:#ffcf5c}.tv .qr .fin.ok b,.tv .fj.ok b{color:#7dffb3}
 .tv .groups:is(.s-lama,.s-baru) .qn:not(.rl):has(.fin){grid-template-rows:minmax(0,1.6fr) repeat(3,minmax(0,1fr))}
 .tv .fj{display:none}.tv .groups:not(.s-lama):not(.s-baru) .fin{display:none}.tv .groups:not(.s-lama):not(.s-baru) .ft:has(.fj) :is(.pj,.cv){display:none}.tv .groups:not(.s-lama):not(.s-baru) .fj{display:inline}
@@ -545,13 +545,13 @@ function qcOf(m){const e=ST.machines[m.id],q=(ST.qc||{})[m.id],day=ST.day||new D
   const campur=sisi?ok+ng-sisi[0].act-sisi[1].act:0; /* isian yang tidak dipisah RH/LH */
   return{ok,ng,act:ok+ng,sisi,campur,planCode:cur?cur.planCode:undefined,planAt:cur?cur.planAt:null,plan,est,n:cur?cur.n:0,last,lastAge:last?Date.now()-Date.parse(last.at):1e13,due,over:due!=null&&Date.now()>=due}}
 /* TARGET FINISH PLAN: sisa pcs / kecepatan CT, hanya jam jalan yang dihitung (stop = berhenti menghitung, lalu lanjut sisanya) */
-function finOf(m,q,planBaru){const e=ST.machines[m.id],s=stat(m),r0=(ST.run||{})[m.id];if(!e||!e.code||!e.ct||!['run','trb','off'].includes(s))return null;
+function finOf(m,q,planBaru){const e=ST.machines[m.id],s=stat(m),r0=(ST.run||{})[m.id];if(!e||!e.code||!e.ct||!ST.run||!['run','trb','off'].includes(s))return null;
   let r=r0||{at:e.at,code:e.code,ms:0,pcs:0,since:null,beda:null};
   if(!r0||e.at>r.at){/* status baru di HP ini, server belum ikut */const t=Date.parse(e.at),tutup=r.since?t-Date.parse(r.since):0;
     r=r.code===e.code?{...r,ms:r.ms+tutup,pcs:r.pcs+tutup/1000/e.ct*(e.cav||1)}:{ms:0,pcs:0,beda:e.at};r.since=s==='run'?e.at:null}
   let plan=planBaru;if(plan==null){if(q.plan==null||q.est)return{kosong:'plan'};
     if(q.planCode!==undefined&&q.planCode!==e.code&&r.beda&&!(q.planAt>=r.beda))return{kosong:'lama'};plan=q.plan}
-  const now=Date.now(),perPcs=1000*e.ct/(e.cav||1),t0=r.since?Date.parse(r.since):null,sisaT0=(plan-r.pcs)*perPcs,ran=r.ms+(t0?now-t0:0);
+  const now=Date.now(),perPcs=1000*e.ct/(e.cav||1),t0=r.since?Date.parse(r.since):null,sisaT0=plan*perPcs-r.ms/* pakai CT terbaru untuk semua jam jalan, supaya koreksi CT langsung berlaku */,ran=r.ms+(t0?now-t0:0);
   const sisa=t0?t0+sisaT0-now:sisaT0;return{t:t0?t0+sisaT0:null,sisa,ran,selesai:sisa<=0,jeda:!t0,plan}}
 const hariH=t=>{const d=new Date(t).toDateString(),n=Date.now();return d===new Date(n).toDateString()?'':d===new Date(n+864e5).toDateString()?'besok':new Date(t).toLocaleDateString('id-ID',{weekday:'long'})},jamH=t=>{const h=hariH(t);return(h&&h+' ')+jam(new Date(t).toISOString())};
 const finTxt=f=>!f||f.kosong==='plan'?'':f.kosong?'Part sudah ganti: isi PLAN baru untuk melihat target finish.':f.jeda?(f.selesai?'Plan sudah tercapai menurut CT.':`Hitungan berhenti (mesin stop). Sisa jam jalan <b>${dur(f.sisa/6e4)}</b>, lanjut setelah JALAN LAGI.`):f.selesai?`Plan selesai menurut CT sejak <b>${jamH(f.t)}</b>.`:`Target finish plan <b>${jamH(f.t)}</b> (${dur(f.sisa/6e4)} lagi).`;
