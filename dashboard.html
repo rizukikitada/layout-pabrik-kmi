@@ -188,6 +188,8 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .groups:is(.s-lama,.s-baru) .qn:not(.rl):has(.fin){grid-template-rows:minmax(0,1.6fr) repeat(3,minmax(0,1fr))}
 .tv .fj{display:none}.tv .groups:not(.s-lama):not(.s-baru) .fin{display:none}.tv .groups:not(.s-lama):not(.s-baru) .ft:has(.fj) :is(.pj,.cv){display:none}.tv .groups:not(.s-lama):not(.s-baru) .fj{display:inline}
 .tv .sisa{font-size:min(1.7cqh,.95cqw);color:var(--tm);white-space:nowrap}.tv .sisa b{color:#fff}.qfin b{color:var(--ink)}
+/* sisi yang tidak jalan (hanya 1 cavity) */
+.tv .qn .off{opacity:.34;filter:grayscale(1)}
 /* part RH/LH: PLAN penuh di atas, lalu dua kolom */
 .tv .groups:is(.s-lama,.s-baru) .pq:has(.rl){grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1.8fr) auto repeat(3,minmax(0,1fr));gap:.35cqh .35cqw}
 .tv .groups:is(.s-lama,.s-baru) .rl{display:contents}
@@ -381,8 +383,9 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <div id="dFound"></div>
   <div class="row">
     <label class="f">CT (detik)<input id="dCt" type="number" min="5" max="600" step="1"></label>
-    <label class="f">Cavity<input id="dCav" type="number" min="1" max="64" step="1"></label>
+    <label class="f">Cavity yang jalan<select id="dCav"></select></label>
   </div>
+  <div class="msg" id="dJph"></div>
   </div>
   <label class="f" id="xBox" hidden>Alasan stop
     <select id="xWhy"><option>Trouble mesin</option><option>Trouble mold</option><option>Kualitas / part NG</option><option>Trouble robot / gantry</option><option>Tunggu material</option><option>Lain-lain</option></select></label>
@@ -406,8 +409,9 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   </div>
   <div id="setBox" class="row" hidden>
     <label class="f">CT actual (detik)<input id="sCt" type="number" min="5" max="600" step="0.1"></label>
-    <label class="f">Cavity actual<input id="sCav" type="number" min="1" max="64" step="1"></label>
+    <label class="f">Cavity yang jalan<select id="sCav"></select></label>
   </div>
+  <div class="msg" id="sJph" hidden></div>
   <div class="row">
     <label class="f">PIN pribadi Anda<input id="dPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off"></label>
   </div>
@@ -529,6 +533,16 @@ const agoS=ms=>ms<6e4?'baru':ms<36e5?Math.floor(ms/6e4)+'m':ms<864e5?Math.floor(
 const jam=iso=>new Date(iso).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 const tgl=iso=>new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short'});
 const pcs=e=>e&&!e.stop&&e.ct?Math.round(3600/e.ct*(e.cav||1)):0;
+/* cavity: part RH/LH = 1+1; e.sisi 'rh'/'lh' kalau hanya satu sisi yang jalan. pcs/jam selalu memakai cavity yang jalan */
+const duaSisi=c=>String(c||'').split('/').length===2;
+const cavT=e=>!e?'':e.sisi?'1 '+e.sisi.toUpperCase():duaSisi(e.code)&&e.cav===2?'1+1':String(e.cav||1);
+function cavOpts(id,code,now){const s=$(id);let o;
+  if(duaSisi(code))o=[['2','1+1 (RH + LH)'],['rh','1 · RH saja'],['lh','1 · LH saja']];
+  else{const p=MOLD.find(x=>x.codes.includes(code)),n=new Set(p?Array.from({length:p.cav},(_,i)=>p.cav-i):[1,2,3,4,6,8,16]);if(now&&now.cav)n.add(now.cav);o=[...n].map(c=>[String(c),p&&c<p.cav?c+' (dari '+p.cav+')':String(c)])}
+  s.innerHTML=o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');const v=now?now.sisi||String(now.cav||1):'';s.value=o.some(x=>x[0]===v)?v:p0(o)}
+const p0=o=>o[0][0];
+const cavVal=id=>{const v=$(id).value;return v==='rh'||v==='lh'?{cav:1,sisi:v}:{cav:+v||1,sisi:null}};
+const jphTxt=k=>{const ct=+$(k+'Ct').value,c=cavVal(k+'Cav');$(k+'Jph').innerHTML=ct>0?`Kapasitas: 3600 ÷ ${ct} × ${c.cav} cavity = <b>${fn(Math.round(3600/ct*c.cav))} pcs/jam</b>${$(k+'Cav').value==='2'&&$(k+'Cav').options[1]?.value==='rh'?' (RH '+fn(Math.round(3600/ct))+' + LH '+fn(Math.round(3600/ct))+')':c.sisi?' ('+c.sisi.toUpperCase()+' saja)':''}`:''};
 const fn=v=>(+v||0).toLocaleString('id-ID');
 /* periode cek QC 2 jam (WIB, hari produksi mulai 07.00): 07-09, 09-11, ... */
 const slotQc=iso=>{const h=(new Date(iso).getUTCHours()+7)%24,a=(7+2*Math.floor(((h-7+24)%24)/2))%24,p=x=>String(x).padStart(2,'0')+'.00';return p(a)+'–'+p((a+2)%24)};
@@ -541,17 +555,19 @@ function qcOf(m){const e=ST.machines[m.id],q=(ST.qc||{})[m.id],day=ST.day||new D
   const last=q&&q.last,run=!!e&&stat(m)==='run';
   /* jadwal cek QC: 2 jam setelah mesin jalan (setting selesai / jalan lagi), reset tiap QC isi OK/NG */
   let due=null;if(run){const t=[e.sEnd,e.xEnd,e.oEnd,last&&last.at].map(x=>x?Date.parse(x):0);const ref=Math.max(...t)||Date.parse(e.at);due=ref+QC_INT}
-  const pr=pasang(e),sisi=pr&&['rh','lh'].map((k,i)=>{const s=(cur&&cur[k])||{ok:0,ng:0};return{k,nm:k.toUpperCase(),code:pr[i],ok:s.ok,ng:s.ng,act:s.ok+s.ng,plan:plan==null?null:plan/2}});
+  const pr=pasang(e),sisi=pr&&['rh','lh'].map((k,i)=>{const s=(cur&&cur[k])||{ok:0,ng:0};return{k,nm:k.toUpperCase(),code:pr[i],ok:s.ok,ng:s.ng,act:s.ok+s.ng,plan:plan==null?null:plan/2,off:!!e.sisi&&e.sisi!==k}});
+  if(sisi&&e.sisi&&plan!=null){/* hanya satu sisi jalan: sisa plan jadi beban sisi itu */const on=sisi.find(s=>!s.off),of=sisi.find(s=>s.off);on.plan=est?plan:Math.max(0,plan-of.act);of.plan=null}
   const campur=sisi?ok+ng-sisi[0].act-sisi[1].act:0; /* isian yang tidak dipisah RH/LH */
   return{ok,ng,act:ok+ng,sisi,campur,planCode:cur?cur.planCode:undefined,planAt:cur?cur.planAt:null,plan,est,n:cur?cur.n:0,last,lastAge:last?Date.now()-Date.parse(last.at):1e13,due,over:due!=null&&Date.now()>=due}}
 /* TARGET FINISH PLAN: sisa pcs / kecepatan CT, hanya jam jalan yang dihitung (stop = berhenti menghitung, lalu lanjut sisanya) */
 function finOf(m,q,planBaru){const e=ST.machines[m.id],s=stat(m),r0=(ST.run||{})[m.id];if(!e||!e.code||!e.ct||!ST.run||!['run','trb','off'].includes(s))return null;
-  let r=r0||{at:e.at,code:e.code,ms:0,pcs:0,since:null,beda:null};
+  let r=r0||{at:e.at,code:e.code,ms:0,cd:0,pcs:0,since:null,beda:null};
+  const cd0=r.cd==null?r.ms*(e.cav||1):r.cd;r={...r,cd:cd0};
   if(!r0||e.at>r.at){/* status baru di HP ini, server belum ikut */const t=Date.parse(e.at),tutup=r.since?t-Date.parse(r.since):0;
-    r=r.code===e.code?{...r,ms:r.ms+tutup,pcs:r.pcs+tutup/1000/e.ct*(e.cav||1)}:{ms:0,pcs:0,beda:e.at};r.since=s==='run'?e.at:null}
+    r=r.code===e.code?{...r,ms:r.ms+tutup,cd:r.cd+tutup*(r.cav||e.cav||1),pcs:r.pcs+tutup/1000/e.ct*(e.cav||1)}:{ms:0,cd:0,pcs:0,beda:e.at};r.since=s==='run'?e.at:null}
   let plan=planBaru;if(plan==null){if(q.plan==null||q.est)return{kosong:'plan'};
     if(q.planCode!==undefined&&q.planCode!==e.code&&r.beda&&!(q.planAt>=r.beda))return{kosong:'lama'};plan=q.plan}
-  const now=Date.now(),perPcs=1000*e.ct/(e.cav||1),t0=r.since?Date.parse(r.since):null,sisaT0=plan*perPcs-r.ms/* pakai CT terbaru untuk semua jam jalan, supaya koreksi CT langsung berlaku */,ran=r.ms+(t0?now-t0:0);
+  const now=Date.now(),cv=e.cav||1,t0=r.since?Date.parse(r.since):null,sisaT0=(plan*1000*e.ct-r.cd)/cv/* CT terbaru untuk semua jam jalan (koreksi CT langsung berlaku); cavity sesuai yang jalan waktu itu */,ran=r.ms+(t0?now-t0:0);
   const sisa=t0?t0+sisaT0-now:sisaT0;return{t:t0?t0+sisaT0:null,sisa,ran,selesai:sisa<=0,jeda:!t0,plan}}
 const hariH=t=>{const d=new Date(t).toDateString(),n=Date.now();return d===new Date(n).toDateString()?'':d===new Date(n+864e5).toDateString()?'besok':new Date(t).toLocaleDateString('id-ID',{weekday:'long'})},jamH=t=>{const h=hariH(t);return(h&&h+' ')+jam(new Date(t).toISOString())};
 const finTxt=f=>!f||f.kosong==='plan'?'':f.kosong?'Part sudah ganti: isi PLAN baru untuk melihat target finish.':f.jeda?(f.selesai?'Plan sudah tercapai menurut CT.':`Hitungan berhenti (mesin stop). Sisa jam jalan <b>${dur(f.sisa/6e4)}</b>, lanjut setelah JALAN LAGI.`):f.selesai?`Plan selesai menurut CT sejak <b>${jamH(f.t)}</b>.`:`Target finish plan <b>${jamH(f.t)}</b> (${dur(f.sisa/6e4)} lagi).`;
@@ -560,11 +576,11 @@ const QC_INT=2*36e5;const qcDue=q=>q.due==null?'':q.over?`CEK QC TERLAMBAT ${dur
 const dg=v=>{if(v==null)return '<s>-----</s>';const t=String(Math.min(99999,Math.round(v))).padStart(5,'0'),k=t.match(/^0*/)[0].length,z=Math.min(k,4);return `<s>${t.slice(0,z)}</s>${t.slice(z)}`};
 /* kotak ringkas Plan/Actual/OK/NG; part RH/LH dapat baris sendiri per sisi */
 const qcGrid=(q,full)=>{const du=full&&q.over?' class="due"':'',c=(l,v,x='')=>`<div${x}><span>${l}</span><b>${v}</b></div>`;
-  return `<div class="qcg">${c('Plan'+(q.est?(full?' (perkiraan)':' (perk.)'):full?' (setter)':''),q.plan==null?'–':fn(q.plan))}${c(q.sisi?'Actual total':'Actual',fn(q.act),q.sisi?'':du)}${c('OK',fn(q.ok))}${c('NG',fn(q.ng),' class="ng"')}${q.sisi?q.sisi.map(s=>`<div class="sd"><b>${s.nm}</b><span>${esc(s.code)}</span></div>${c('Actual '+s.nm,fn(s.act),du)}${c('OK '+s.nm,fn(s.ok))}${c('NG '+s.nm,fn(s.ng),' class="ng"')}`).join(''):''}</div>${q.campur>0?`<div class="msg">${fn(q.campur)} pcs belum dipisah RH / LH (hanya masuk total).</div>`:''}`};
+  return `<div class="qcg">${c('Plan'+(q.est?(full?' (perkiraan)':' (perk.)'):full?' (setter)':''),q.plan==null?'–':fn(q.plan))}${c(q.sisi?'Actual total':'Actual',fn(q.act),q.sisi?'':du)}${c('OK',fn(q.ok))}${c('NG',fn(q.ng),' class="ng"')}${q.sisi?q.sisi.map(s=>`<div class="sd"><b>${s.nm}</b><span>${esc(s.code)}${s.off?'<br>tidak jalan':''}</span></div>${c('Actual '+s.nm,fn(s.act),s.off?'':du)}${c('OK '+s.nm,fn(s.ok))}${c('NG '+s.nm,fn(s.ng),' class="ng"')}`).join(''):''}</div>${q.campur>0?`<div class="msg">${fn(q.campur)} pcs belum dipisah RH / LH (hanya masuk total).</div>`:''}`};
 const qcHtml=(q,run,f)=>{const fin=f?`<u class="fin ${f.kosong?'':finCls(f)}"><i>${!f.kosong&&f.selesai?'SELESAI':'FINISH'}${!f.kosong&&!f.selesai&&hariH(f.t)?'<br>'+hariH(f.t).toUpperCase():''}</i><b>${f.kosong==='lama'?'ISI!':f.kosong?'--.--':jam(new Date(f.t).toISOString())}</b></u>`:'';const r=q.plan?q.act/q.plan:null,cls=r==null?'':r>=.95?'hi':'lo';
   const bx=(k,l,d,v,x='')=>`<span class="qr ${k}"><i data-s="${d}">${l}</i><b>${dg(v)}</b>${x}</span>`,tip=(q.last?'Cek QC terakhir '+jam(q.last.at)+' oleh '+esc(q.last.by):'Belum ada cek QC hari ini')+(q.due?' · '+qcDue(q):'');
   if(q.sisi){const D=run&&q.over?' due':'',c2=s=>s.plan?s.act/s.plan>=.95?'hi':'lo':'';
-    return `<span class="qn rl" title="${tip}">${bx('qp'+(q.est?' est':''),'PLAN'+(q.est?' ~CT':''),'PLN'+(q.est?'~':''),q.plan,fin)}${bx('qg gt','NG','NG',q.ng)}${q.sisi.map(s=>`<em>${s.nm}</em>`).join('')}${q.sisi.map(s=>bx('qa '+c2(s)+D,'ACTUAL',s.nm,s.act)).join('')}${q.sisi.map(s=>bx('qo','OK','OK',s.ok)).join('')}${q.sisi.map(s=>bx('qg','NG','NG',s.ng)).join('')}</span>`}
+    return `<span class="qn rl" title="${tip}">${bx('qp'+(q.est?' est':''),'PLAN'+(q.est?' ~CT':''),'PLN'+(q.est?'~':''),q.plan,fin)}${bx('qg gt','NG','NG',q.ng)}${q.sisi.map(s=>`<em${s.off?' class="off"':''}>${s.nm}${s.off?' OFF':''}</em>`).join('')}${q.sisi.map(s=>bx('qa '+(s.off?'off':c2(s)+D),'ACTUAL',s.nm+(s.off?' OFF':''),s.act)).join('')}${q.sisi.map(s=>bx('qo'+(s.off?' off':''),'OK','OK',s.ok)).join('')}${q.sisi.map(s=>bx('qg'+(s.off?' off':''),'NG','NG',s.ng)).join('')}</span>`}
   return `<span class="qn" title="${(q.last?'Cek QC terakhir '+jam(q.last.at)+' oleh '+esc(q.last.by):'Belum ada cek QC hari ini')+(q.due?' · '+qcDue(q):'')}"><span class="qr qp${q.est?' est':''}"><i data-s="PLN${q.est?'~':''}">PLAN${q.est?' ~CT':''}</i><b>${dg(q.plan)}</b>${fin}</span><span class="qr qa ${cls}${run&&q.over?' due':''}"><i data-s="ACT">ACTUAL</i><b>${dg(q.act)}</b></span><span class="qr qo"><i data-s="OK">OK</i><b>${dg(q.ok)}</b></span><span class="qr qg"><i data-s="NG">NG</i><b>${dg(q.ng)}</b></span></span>`};
 
 /* ---------- peta ---------- */
@@ -586,7 +602,7 @@ function render(){let run=0,stop=0,none=0,dan=0,set=0,tot=0;
     return g+`<tr data-id="${m.id}" class="${sel===m?'on':''}"><td><span class="dot ${m.s}">${esc(m.n)}</span></td><td><code>${m.code}</code></td><td>${esc(m.name)} · ${m.ton}T</td>
     <td><span class="pill ${s}">${sejak(m,e)?SL[s]+' '+dur(mins(sejak(m,e))):SL[s]}</span></td>
     <td>${e&&(!e.stop||s==='wait'||s==='set'||s==='trb'||(s==='off'&&e.code))?`<b>${esc(e.code)}</b> ${esc(e.name)}`:s==='dan'&&e.from?`<span class="msg">lepas ${esc(e.from)}</span>`:'–'}</td><td>${e&&!e.stop?esc(e.proj):''}</td>
-    <td class="n">${e&&!e.stop&&e.ct?e.ct:''}</td><td class="n">${e&&!e.stop?e.cav:''}</td><td class="n">${pcs(e)||''}</td>
+    <td class="n">${e&&!e.stop&&e.ct?e.ct:''}</td><td class="n">${e&&!e.stop?cavT(e):''}</td><td class="n">${pcs(e)||''}</td>
     <td>${e?ago(e.at):''}</td><td>${e?esc(e.by):''}</td></tr>`}).join('');
   side();renderTv();renderHp()}
 
@@ -602,7 +618,7 @@ function side(){const m=sel,box=$('side');
      :s==='set'?`<div class="msg">SETTING oleh ${esc(e.sBy)} · start ${jam(e.sStart)}${e.wMin!=null?' · tunggu setter '+dur(e.wMin):''}</div><div class="timer" style="color:#2f8cff">${dur(mins(e.sStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>${fotoHtml(e.code)}<div class="msg" style="margin-top:6px">Setelah part OK: scan QR lagi → FINISH SETTING (isi CT actual).</div>`
      :s==='dan'?`<div class="msg">DANDORI PROGRESS · start ${jam(e.dStart)} oleh ${esc(e.dBy)}</div><div class="timer">${dur(mins(e.dStart))}</div>${e.from?`<div class="msg">Part sebelumnya: <b>${esc(e.from)}</b></div>`:''}<div class="msg" style="margin-top:6px">Scan QR dandori mesin ini lagi untuk FINISH.</div>`
      :e&&!e.stop?`<div class="msg">Part yang sedang jalan</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>${fotoHtml(e.code)}
-      <div class="kv"><div>Project<b>${esc(e.proj)||'–'}</b></div><div>CT<b>${e.ct?e.ct+' s':'–'}</b></div><div>Cavity<b>${e.cav}</b></div><div>Estimasi<b>${pcs(e)?pcs(e)+' pcs/jam':'–'}</b></div></div>
+      <div class="kv"><div>Project<b>${esc(e.proj)||'–'}</b></div><div>CT<b>${e.ct?e.ct+' s':'–'}</b></div><div>Cavity<b>${cavT(e)}</b></div><div>Estimasi<b>${pcs(e)?pcs(e)+' pcs/jam':'–'}</b></div></div>
       <div class="msg" style="margin-top:8px">Di-scan ${esc(e.by)} · ${ago(e.at)}${e.dMin!=null?` · dandori <b>${dur(e.dMin)}</b>`:''}${e.sMin!=null?` · setting <b>${dur(e.sMin)}</b> (${esc(e.sBy)})`:''}${e.tMin!=null?` · total downtime <b>${dur(e.tMin)}</b>`:''}${e.xMin!=null?` · stop trouble terakhir <b>${dur(e.xMin)}</b> (${esc(e.xWhy)})`:''}</div>`
      :e?`<div class="msg">Mesin dinyatakan STOP oleh ${esc(e.by)} · ${ago(e.at)}</div>`
      :`<div class="msg">Belum ada scan dandori untuk mesin ini.${m.parts.length?` Part di data Excel: ${m.parts.length}.`:' Belum ada part di data Excel.'}</div>`}</div>
@@ -660,7 +676,7 @@ function hpCard(m){const e=ST.machines[m.id],s=stat(m),t0=sejak(m,e),mi=(ST.mat|
   const part=e&&e.code&&s!=='dan'?`<b>${esc(e.code)}</b> ${esc(e.name)}`:s==='dan'?(e.from?'lepas '+esc(e.from):'pasang mold baru'):s==='none'?'Belum ada scan dandori':'Tidak ada part';
   const info=s==='trb'?' · '+esc(e.xWhy):s==='off'?' · '+esc(e.oWhy):s==='run'&&e.ct?` · CT ${e.ct}s · ${pcs(e)}/jam`:'';
   return `<button type="button" class="hpc ${s}" data-id="${m.id}"><i class="dt"></i><span class="no">MC ${esc(m.n)}${m.s==='N'?' baru':''}<small>${esc(m.code)} · ${m.ton}T</small></span><span class="tm">${t0?(mins(t0)<1440?clk(Date.now()-Date.parse(t0)):dur(mins(t0))):''}</span>
-   <span class="sx">${TSL[s]}${info}</span><span class="pt">${part}</span>${(()=>{const q=qcOf(m);return q.n||q.over||q.plan!=null&&s==='run'?`<span class="qk">Plan <b>${q.plan==null?'–':(q.est?'~':'')+fn(q.plan)}</b>${q.sisi?q.sisi.map(s=>`<br><span class="${q.over?'due':''}">${s.nm} <b>${fn(s.act)}</b></span> · OK <b>${fn(s.ok)}</b> · NG <b class="${s.ng?'ng':''}">${fn(s.ng)}</b>`).join(''):` · <span class="${q.over?'due':''}">Actual <b>${fn(q.act)}</b></span> · OK <b>${fn(q.ok)}</b> · NG <b class="${q.ng?'ng':''}">${fn(q.ng)}</b>`}</span>`:''})()}${(f=>f&&!f.kosong?`<span class="qk">${f.jeda?`Sisa plan <b>${dur(Math.max(0,f.sisa)/6e4)}</b> (mesin stop)`:f.selesai?`Plan selesai <b>${jamH(f.t)}</b>`:`Finish plan <b>${jamH(f.t)}</b> (${dur(f.sisa/6e4)} lagi)`}</span>`:'')(finOf(m,qcOf(m)))}${l&&age<8*36e5?`<span class="mk">Material ${fkg(l.kg)} kg · ${agoS(age)} lalu</span>`:''}</button>`}
+   <span class="sx">${TSL[s]}${info}</span><span class="pt">${part}</span>${(()=>{const q=qcOf(m);return q.n||q.over||q.plan!=null&&s==='run'?`<span class="qk">Plan <b>${q.plan==null?'–':(q.est?'~':'')+fn(q.plan)}</b>${q.sisi?q.sisi.map(s=>`<br><span class="${q.over&&!s.off?'due':''}">${s.nm}${s.off?' (tidak jalan)':''} <b>${fn(s.act)}</b></span> · OK <b>${fn(s.ok)}</b> · NG <b class="${s.ng?'ng':''}">${fn(s.ng)}</b>`).join(''):` · <span class="${q.over?'due':''}">Actual <b>${fn(q.act)}</b></span> · OK <b>${fn(q.ok)}</b> · NG <b class="${q.ng?'ng':''}">${fn(q.ng)}</b>`}</span>`:''})()}${(f=>f&&!f.kosong?`<span class="qk">${f.jeda?`Sisa plan <b>${dur(Math.max(0,f.sisa)/6e4)}</b> (mesin stop)`:f.selesai?`Plan selesai <b>${jamH(f.t)}</b>`:`Finish plan <b>${jamH(f.t)}</b> (${dur(f.sisa/6e4)} lagi)`}</span>`:'')(finOf(m,qcOf(m)))}${l&&age<8*36e5?`<span class="mk">Material ${fkg(l.kg)} kg · ${agoS(age)} lalu</span>`:''}</button>`}
 function renderHp(){if(VIEW!=='hp')return;const q=$('hpQ').value.trim().toLowerCase().replace(/\s+/g,'');
   const cnt={all:M.length,run:0,ds:0,stop:0,none:0};M.forEach(m=>cnt[hpGrp(stat(m))]++);
   $('hpF').innerHTML=HPF.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${hpF===k}">${l} (${cnt[k]})</button>`).join('');
@@ -693,7 +709,7 @@ function renderTv(){const c={run:0,dan:0,wait:0,set:0,trb:0,off:0,stop:0,none:0}
     t.querySelector('.st').textContent=TSL[s];let bd='',ft='';
     if(s==='dan'){const im=imgOf(e.from)[0];bd=`<span class="tm">${clk(Date.now()-Date.parse(e.dStart))}</span><span class="nm">${e.from?'lepas '+esc(e.from):'pasang mold baru'}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>oleh <b>${esc(e.dBy)}</b></span><span>start <b>${jam(e.dStart)}</b></span>`}
     else if(s==='wait'||s==='set'){const im=imgOf(e.code)[0],t0=s==='wait'?e.dEnd:e.sStart;bd=`<span class="tm">${clk(Date.now()-Date.parse(t0))}</span><span class="pn">${esc(e.code).split('/').join('/')}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=s==='wait'?`<span>dandori <b>${dur(e.dMin)}</b></span><span>${esc(e.fBy||e.dBy)}</span>`:`<span>setter <b>${esc(e.sBy)}</b></span><span>start <b>${jam(e.sStart)}</b></span>`}
-    else if(s==='run'){const im=imgOf(e.code)[0],q=qcOf(m),f=finOf(m,q);bd=`<span class="pn">${esc(e.code).split('/').join('/')}</span><span class="nm">${esc(e.name)}</span><span class="pq">${im?`<span class="im"><img src="${im}" alt=""></span>`:'<span></span>'}${qcHtml(q,true,f)}</span>`;ft=`<span>CT <b>${e.ct||'–'}s</b><span class="cv"> · <b>${e.cav}</b> cav</span></span><span class="pj"><b>${pcs(e)||'–'}</b>/jam</span>${f&&!f.kosong?`<span class="fj ${finCls(f)}">${f.selesai?'Selesai':'Finish'} <b>${jamH(f.t)}</b></span>`:''}`}
+    else if(s==='run'){const im=imgOf(e.code)[0],q=qcOf(m),f=finOf(m,q);bd=`<span class="pn">${esc(e.code).split('/').join('/')}</span><span class="nm">${esc(e.name)}</span><span class="pq">${im?`<span class="im"><img src="${im}" alt=""></span>`:'<span></span>'}${qcHtml(q,true,f)}</span>`;ft=`<span>CT <b>${e.ct||'–'}s</b><span class="cv"> · <b>${cavT(e)}</b> cav</span></span><span class="pj"><b>${pcs(e)||'–'}</b>/jam</span>${f&&!f.kosong?`<span class="fj ${finCls(f)}">${f.selesai?'Selesai':'Finish'} <b>${jamH(f.t)}</b></span>`:''}`}
     else if(s==='trb'){bd=`<span class="tm">${clk(Date.now()-Date.parse(e.xStart))}</span><span class="pn">${esc(e.code)}</span><span class="nm">${esc(e.xWhy)}</span>${sisaHtml(m)}`;ft=`<span>setter <b>${esc(e.xBy)}</b></span><span>sejak <b>${jam(e.xStart)}</b></span>`}
     else if(s==='off'){const tm=Date.now()-Date.parse(e.oStart);bd=`<span class="tm">${tm<864e5?clk(tm):dur(tm/6e4)}</span>${e.code?`<span class="pn">${esc(e.code)}</span>`:''}<span class="nm">${esc(e.oWhy)}</span>${sisaHtml(m)}`;ft=`<span>oleh <b>${esc(e.oBy)}</b></span><span>sejak <b>${tm<864e5?jam(e.oStart):tgl(e.oStart)}</b></span>`}
     else if(s==='stop'){bd=`<span class="nm">Mesin dinyatakan stop</span>`;ft=`<span>${esc(e.by)}</span><span>${ago(e.at)}</span>`}
@@ -721,48 +737,50 @@ addEventListener('hashchange',route);
 
 /* ---------- dandori ---------- */
 const dlg=$('dlg');let cur=null,pick=null,qr=null;
-function setPick(p,raw){pick=p;const f=$('dFound');
-  if(p){$('dCt').value=p.ct||'';$('dCav').value=p.cav;$('dCode').value=p.code;
+function setPick(p,raw){pick=p;cavOpts('dCav',p?p.code:raw||'',null);const f=$('dFound');
+  if(p){$('dCt').value=p.ct||'';$('dCode').value=p.code;
     const own=cur.molds.includes(p);
     f.innerHTML=`<div class="found${own?'':' warn'}">${fotoHtml(p.code)}<b>${esc(p.code)}</b> ${esc(p.name)}<br><span class="msg">${esc(p.proj)} · CT ${p.ct?p.ct+' s ('+esc(p.ctSrc)+')':'belum ada, isi manual'} · cavity ${esc(p.cavTxt)}${p.mc?' · terdaftar di '+esc(p.mc)+(p.ton?' ('+esc(p.ton)+' T)':''):''}${own?'':`<br><b>Perhatian: mold ini tidak terdaftar untuk mesin ${esc(cur.code)}.</b> Tetap bisa disimpan kalau memang dipasang di sini.`}</span></div>`;
     const k=cur.molds.indexOf(p);$('dSel').value=k>=0?String(k):''}
   else if(raw){f.innerHTML=`<div class="found warn">Kode <b>${esc(raw)}</b> tidak ada di daftar mold KMI maupun data Excel. Isi CT dan cavity secara manual.</div>`;$('dSel').value=''}
-  else f.innerHTML=''}
+  else f.innerHTML='';jphTxt('d')}
+['d','s'].forEach(k=>['Ct','Cav'].forEach(x=>$(k+x).addEventListener('input',()=>jphTxt(k))));
 let mode='start';
 function setMode(md){mode=md;const e=ST.machines[cur.id];
   const st=[...$('dSteps').children];st.forEach(x=>x.className='');
   $('dTitle').textContent=({start:'START DANDORI ',finish:'FINISH DANDORI ',sstart:'START SETTING ',sfinish:'FINISH SETTING ',xstop:'STOP MESIN ',xgo:'JALAN LAGI ',ostop:'STOP TOTAL ',ogo:'JALAN LAGI ',mat:'ISI MATERIAL ',qc:'HASIL QC ',plan:'PLAN PRODUKSI ',edit:'Ubah part '})[md]+cur.code;
   const isSet=md==='sstart'||md==='sfinish'||md==='xstop'||md==='xgo'||md==='ostop'||md==='ogo'||md==='mat'||md==='qc'||md==='plan',xo=/^([xo]|mat|qc|plan)/.test(md);
-  $('matBox').hidden=md!=='mat';$('qcBox').hidden=md!=='qc'&&md!=='plan';{const pr=pasang(e);$('qOkNg').hidden=md!=='qc'||!!pr;$('qSisi').hidden=md!=='qc'||!pr;['qOkR','qNgR','qOkL','qNgL'].forEach(k=>$(k).value='');if(pr){$('qLR').textContent='RH · '+pr[0];$('qLL').textContent='LH · '+pr[1]}$('qPlanL').textContent=pr?'PLAN hari ini, total RH + LH (pcs)':'PLAN hari ini (pcs)'}$('qPlanW').hidden=md!=='plan';
+  $('matBox').hidden=md!=='mat';$('qcBox').hidden=md!=='qc'&&md!=='plan';{const pr=pasang(e);$('qOkNg').hidden=md!=='qc'||!!pr;$('qSisi').hidden=md!=='qc'||!pr;['qOkR','qNgR','qOkL','qNgL'].forEach(k=>$(k).value='');if(pr){$('qLR').textContent='RH · '+pr[0]+(e.sisi==='lh'?' (tidak jalan)':'');$('qLL').textContent='LH · '+pr[1]+(e.sisi==='rh'?' (tidak jalan)':'')}$('qPlanL').textContent=pr?(e.sisi?'PLAN hari ini, total (sekarang hanya '+e.sisi.toUpperCase()+' jalan) (pcs)':'PLAN hari ini, total RH + LH (pcs)'):'PLAN hari ini (pcs)'}$('qPlanW').hidden=md!=='plan';
   if(md==='plan'){const q=qcOf(cur);$('qPlan').value=q.plan!=null&&!q.est?q.plan:'';$('qSum').textContent='';
-    $('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div>${qcGrid(q)}<div class="msg">Tim setter: isi target PLAN produksi mesin ini untuk hari ini (mulai 07.00). Selama belum diisi, dashboard memakai perkiraan dari CT (tanda ~).${q.sisi?' Part RH / LH: isi total keduanya, tiap sisi dihitung separuhnya.':''}${e&&pcs(e)?' Kapasitas: '+fn(pcs(e))+' pcs/jam.':''}</div></div>`}
+    $('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div>${qcGrid(q)}<div class="msg">Tim setter: isi target PLAN produksi mesin ini untuk hari ini (mulai 07.00). Selama belum diisi, dashboard memakai perkiraan dari CT (tanda ~).${!q.sisi?'':e.sisi?' Hanya '+e.sisi.toUpperCase()+' yang jalan: sisa plan dihitung untuk sisi itu.':' Part RH / LH: isi total keduanya, tiap sisi dihitung separuhnya.'}${e&&pcs(e)?' Kapasitas: '+fn(pcs(e))+' pcs/jam.':''}</div></div>`}
   if(md==='qc'){const q=qcOf(cur);$('qOk').value='';$('qNg').value='';$('qPlan').value=q.plan!=null&&!q.est?q.plan:'';$('qSum').textContent='';
     $('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div>${qcGrid(q)}<div class="msg">${q.last&&q.n?`Cek terakhir ${jam(q.last.at)} oleh ${esc(q.last.by)}.`:'Belum ada cek QC hari ini.'} Periode cek ini: <b>${slotQc(new Date().toISOString())}</b>. Tim QC: isi jumlah <b>OK</b> dan <b>NG</b>${q.sisi?' <b>RH dan LH terpisah</b>':''} selama 2 jam ini. Actual = OK + NG, dijumlah otomatis.</div></div>`}
   if(md==='mat'){const mi=(ST.mat||{})[cur.id],l=mi&&mi.last;$('mKg').value='';$('mLot').value='';matOpts(l&&l.jenis);$('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div><div class="msg" style="margin-top:6px">${l?`Terakhir isi ${fkg(l.kg)} kg oleh ${esc(l.by)} · ${ago(l.at)}`:'Belum ada catatan isi material.'}</div><div class="msg" style="margin-top:6px">Tim material: isi berat material yang dimasukkan (kg), lalu SIMPAN. Status mesin tidak berubah.</div></div>`}
   $('xBox').hidden=md!=='xstop';$('oBox').hidden=md!=='ostop';
   if(md==='ostop'){$('oKet').value='';$('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status sekarang: ${SL[stat(cur)]}</div>${e&&e.code?`<div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>`:''}<div class="msg" style="margin-top:6px">Mesin dimatikan (tidak produksi). Lama STOP TOTAL dihitung sampai JALAN LAGI atau START DANDORI.</div></div>`}
-  if(md==='ogo'){$('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">STOP TOTAL sejak ${tgl(e.oStart)} ${jam(e.oStart)} oleh ${esc(e.oBy)} · ${esc(e.oWhy)}</div><div class="timer" style="color:#c3cad3">${dur(mins(e.oStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Jalan lagi dengan part yang sama? Cek CT, lalu JALAN LAGI. Kalau ganti mold, pakai START DANDORI.</div></div>`:'';$('sCt').value=e&&e.ct||'';$('sCav').value=e&&e.cav||1}
+  if(md==='ogo'){$('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">STOP TOTAL sejak ${tgl(e.oStart)} ${jam(e.oStart)} oleh ${esc(e.oBy)} · ${esc(e.oWhy)}</div><div class="timer" style="color:#c3cad3">${dur(mins(e.oStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Jalan lagi dengan part yang sama? Cek CT dan cavity, lalu JALAN LAGI. Kalau ganti mold, pakai START DANDORI.</div></div>`:'';$('sCt').value=e&&e.ct||'';cavOpts('sCav',e&&e.code,e);jphTxt('s')}
   if(md==='xstop')$('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">Sedang running</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Setter: pilih alasan, lalu STOP. Waktu stop dihitung sampai JALAN LAGI.</div></div>`:'';
-  if(md==='xgo'){$('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">STOP TROUBLE sejak ${jam(e.xStart)} oleh ${esc(e.xBy)} · ${esc(e.xWhy)}</div><div class="timer" style="color:var(--stop)">${dur(mins(e.xStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Mesin sudah OK? Cek CT, lalu JALAN LAGI.</div></div>`:'';$('sCt').value=e&&e.ct||'';$('sCav').value=e&&e.cav||1}
+  if(md==='xgo'){$('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">STOP TROUBLE sejak ${jam(e.xStart)} oleh ${esc(e.xBy)} · ${esc(e.xWhy)}</div><div class="timer" style="color:var(--stop)">${dur(mins(e.xStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Mesin sudah OK? Cek CT dan cavity, lalu JALAN LAGI.</div></div>`:'';$('sCt').value=e&&e.ct||'';cavOpts('sCav',e&&e.code,e);jphTxt('s')}
   if(md==='sstart'){st[0].className=st[1].className='ok';st[2].className='on';
     $('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">Dandori selesai ${jam(e.dEnd)} · ${dur(e.dMin)} oleh ${esc(e.fBy||e.dBy)}. Menunggu setter:</div><div class="timer" style="color:#8b5cf6">${dur(mins(e.dEnd))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>${fotoHtml(e.code)}<div class="msg" style="margin-top:6px">Setter: tekan START SETTING saat mulai setting kondisi mesin.</div></div>`:''}
   else if(md==='sfinish'){st[0].className=st[1].className=st[2].className='ok';st[3].className='on';
-    $('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">Setting oleh ${esc(e.sBy)} sejak ${jam(e.sStart)}</div><div class="timer" style="color:#2f8cff">${dur(mins(e.sStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Part sudah OK? Isi CT actual lalu FINISH SETTING. Mesin langsung tercatat RUNNING.</div></div>`:'';
-    $('sCt').value=e&&e.ct||'';$('sCav').value=e&&e.cav||1}
-  $('setBox').hidden=md!=='sfinish'&&md!=='xgo'&&md!=='ogo';$('bSet').hidden=!isSet;$('bSet').textContent=({sstart:'START SETTING',sfinish:'FINISH SETTING: part OK, mesin running',xstop:'STOP MESIN (trouble)',xgo:'JALAN LAGI: mesin running',ostop:'STOP TOTAL mesin',ogo:'JALAN LAGI: mesin running',mat:'SIMPAN ISI MATERIAL',qc:'SIMPAN HASIL QC',plan:'SIMPAN PLAN'})[md]||'';$('bSet').className='btn big '+({sstart:'purple',sfinish:'blue',xstop:'red',xgo:'green',ostop:'gray',ogo:'green',mat:'teal',qc:'qcb',plan:'blue'})[md];
+    $('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">Setting oleh ${esc(e.sBy)} sejak ${jam(e.sStart)}</div><div class="timer" style="color:#2f8cff">${dur(mins(e.sStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Part sudah OK? Isi CT actual dan cavity yang jalan, lalu FINISH SETTING. Mesin langsung tercatat RUNNING.</div></div>`:'';
+    $('sCt').value=e&&e.ct||'';cavOpts('sCav',e&&e.code,e);jphTxt('s')}
+  $('sJph').hidden=$('setBox').hidden=md!=='sfinish'&&md!=='xgo'&&md!=='ogo';$('bSet').hidden=!isSet;$('bSet').textContent=({sstart:'START SETTING',sfinish:'FINISH SETTING: part OK, mesin running',xstop:'STOP MESIN (trouble)',xgo:'JALAN LAGI: mesin running',ostop:'STOP TOTAL mesin',ogo:'JALAN LAGI: mesin running',mat:'SIMPAN ISI MATERIAL',qc:'SIMPAN HASIL QC',plan:'SIMPAN PLAN'})[md]||'';$('bSet').className='btn big '+({sstart:'purple',sfinish:'blue',xstop:'red',xgo:'green',ostop:'gray',ogo:'green',mat:'teal',qc:'qcb',plan:'blue'})[md];
   $('bStop').hidden=xo;
   if(isSet){$('dSteps').hidden=xo;$('partBox').hidden=true;$('bMulai').hidden=true;$('bSave').hidden=true;$('bMode').hidden=true;cekPin();return}
   if(md==='start'){st[0].className='on';
     $('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Part sekarang</div>${e&&!e.stop?`<div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>`:`<div>${e?'Mesin STOP':'Belum ada data'}</div>`}<div class="msg" style="margin-top:6px">Tekan START saat mulai lepas mold. Setelah mold baru terpasang, scan QR ini lagi untuk FINISH.</div></div>`}
   else if(md==='finish'){st[0].className='ok';st[1].className='on';
     $('dInfo').innerHTML=e&&e.dandori?`<div class="now" style="margin:0"><div class="msg">Dandori progress sejak ${jam(e.dStart)} oleh ${esc(e.dBy)}${e.from?' · lepas '+esc(e.from):''}</div><div class="timer">${dur(mins(e.dStart))}</div><div class="msg">Scan label mold yang baru dipasang, lalu FINISH. Setelah itu mesin menunggu tim setter.</div></div>`:''}
-  else $('dInfo').innerHTML='<div class="msg">Koreksi part yang jalan tanpa mencatat dandori.</div>';
+  else{$('dInfo').innerHTML='<div class="msg">Koreksi part, CT, atau cavity yang jalan tanpa mencatat dandori.</div>';
+    if(e&&e.code&&!e.stop){const p=matchPart(e.code);setPick(p,p?null:e.code);$('dCode').value=e.code;$('dCt').value=e.ct||'';cavOpts('dCav',e.code,e);jphTxt('d')}}
   $('dSteps').hidden=md==='edit';$('partBox').hidden=md==='start';$('bMulai').hidden=md!=='start';$('bSave').hidden=md==='start';
   $('bSave').textContent=md==='finish'?'FINISH DANDORI: mold terpasang, panggil setter':'Simpan: part ini sedang jalan';
   $('bMode').hidden=md==='finish';$('bMode').textContent=md==='start'?'Hanya ubah/koreksi part (tanpa dandori)':'Kembali ke START DANDORI'}
 function openDlg(m,md){cur=m;pick=null;$('dErr').textContent='';scanMsg('');$('dSub').textContent=`${m.name} · ${m.ton} ton · ${m.pos}`;
   $('dSel').innerHTML='<option value="">– pilih mold / part –</option>'+m.molds.map((p,k)=>`<option value="${k}">${esc(p.code)} · ${esc(p.name)} · ${p.ct?p.ct+'s':'CT ?'} · ${esc(p.cavTxt)} cav</option>`).join('');
-  $('dCode').value='';$('dCt').value='';$('dCav').value='1';setPick(null);
+  $('dCode').value='';$('dCt').value='';setPick(null);
   $('dPin').value=localStorage.getItem('dandoriPin')||'';cekPin();
   const e=ST.machines[m.id],p=ph(e);setMode(md||(p==='dandori'?'finish':p==='wait'?'sstart':p==='setting'?'sfinish':p==='trouble'?'xgo':p==='off'?(e.code?'ogo':'start'):'start'));
   if(!dlg.open)dlg.showModal()}
@@ -815,13 +833,13 @@ async function kirim(stop,mulai,setting){$('dErr').textContent='';
     if(!(Number.isInteger(ok)&&ok>=0&&Number.isInteger(ng)&&ng>=0)){$('dErr').textContent='OK dan NG harus angka bulat (boleh 0).';return}
     if(pl!==''&&!(Number.isInteger(+pl)&&+pl>=0)){$('dErr').textContent='Plan harus angka bulat.';return}
     const q0=qcOf(cur),plan=pl===''?null:+pl;if(!ok&&!ng&&(plan==null||plan===q0.plan)){$('dErr').textContent='Isi jumlah OK / NG.';return}
-    if(pr&&(!(S.rh.ok||S.rh.ng)||!(S.lh.ok||S.lh.ng))&&!confirm('Sisi '+(S.rh.ok||S.rh.ng?'LH':'RH')+' kosong (0 pcs). Tetap simpan?'))return;
+    const eS=pr&&ST.machines[cur.id].sisi,kos=pr?['rh','lh'].filter(k=>!(S[k].ok||S[k].ng)&&!(eS&&eS!==k)):[];if(kos.length&&!confirm('Sisi '+kos[0].toUpperCase()+' kosong (0 pcs). Tetap simpan?'))return;
     qc={ok,ng,plan,...S}}
-  if(setting==='finish'||setting==='xgo'||setting==='ogo'){const ct=+$('sCt').value,cav=+$('sCav').value||1;if(!(ct>0)){$('dErr').textContent='Isi CT actual (detik).';return}part={ct,cav}}
-  else if(!stop&&!mulai&&!setting){const code=(pick?pick.code:$('dCode').value.trim().toUpperCase());const ct=+$('dCt').value,cav=+$('dCav').value||1;
+  if(setting==='finish'||setting==='xgo'||setting==='ogo'){const ct=+$('sCt').value;if(!(ct>0)){$('dErr').textContent='Isi CT actual (detik).';return}part={ct,...cavVal('sCav')}}
+  else if(!stop&&!mulai&&!setting){const code=(pick?pick.code:$('dCode').value.trim().toUpperCase());const ct=+$('dCt').value;
     if(!code){$('dErr').textContent='Scan, pilih, atau ketik nomor part dulu.';return}
     if(!(ct>0)){$('dErr').textContent='Isi CT (detik).';return}
-    part={code,name:pick?pick.name:'(di luar data Excel)',proj:pick?pick.proj:'',ct,cav}}
+    part={code,name:pick?pick.name:'(di luar data Excel)',proj:pick?pick.proj:'',ct,...cavVal('dCav')}}
   const e0=ST.machines[cur.id],ctx=ph(e0)?{...e0,phase:ph(e0)}:null; // status yang dilihat HP ini (server bisa telat ±1 menit)
   $('bSave').disabled=$('bStop').disabled=$('bMulai').disabled=$('bSet').disabled=true;
   try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(qc?{machine:cur.id,qc,pin}:mat?{machine:cur.id,material:mat,pin}:setting==='xstop'?{machine:cur.id,stop:true,why:$('xWhy').value,pin,ctx}:setting==='xgo'||setting==='ogo'?{machine:cur.id,lanjut:true,part,pin,ctx}:setting==='ostop'?{machine:cur.id,stop:true,total:true,why:$('oWhy').value,ket:$('oKet').value.trim(),pin,ctx}:{machine:cur.id,part,stop,mulai:!!mulai,setting:setting||undefined,pin,ctx})});
@@ -918,7 +936,7 @@ setSlide(SLIDE);
 $('lgTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 $('lgCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const t=v=>v?new Date(v).toLocaleString('id-ID'):'',d=v=>v==null?'':String(v).replace('.',',');
-  const csv='\ufeffJenis;Tanggal;Mesin;Part lama / alasan stop;Part baru;Start dandori;Finish dandori;Dandori (menit);Tunggu setter (menit);Start setting;Finish setting;Setting (menit);Total downtime (menit);Tim dandori (start);Tim dandori (finish);Setter (start);Setter (finish);CT actual (s);Cavity\n'+LOG.map(x=>x.total?['Stop total',new Date(x.oStart).toLocaleDateString('id-ID'),mcCode(x.machine),x.oWhy+(x.oKet?' - '+x.oKet:''),x.code,t(x.oStart),t(x.oEnd),'','','','','',d(x.oMin),'','',x.oBy,x.oFin,x.stop?'':x.ct,x.stop?'':x.cav].map(q).join(';'):x.trouble?['Stop trouble',new Date(x.xStart).toLocaleDateString('id-ID'),mcCode(x.machine),x.xWhy,x.code,t(x.xStart),t(x.xEnd),'','','','','',d(x.xMin),'','',x.xBy,x.xFin,x.ct,x.cav].map(q).join(';'):['Dandori + setting',new Date(x.dStart||x.at).toLocaleDateString('id-ID'),mcCode(x.machine),x.from,x.stop?'STOP':x.code,t(x.dStart),t(x.dEnd||x.at),d(x.dMin),d(x.wMin),t(x.sStart),t(x.sEnd),d(x.sMin),d(x.tot),x.dBy,x.fBy||x.by,x.sBy||'',x.sFin||'',x.cycle?x.ct:'',x.cycle?x.cav:''].map(q).join(';')).join('\n');
+  const csv='\ufeffJenis;Tanggal;Mesin;Part lama / alasan stop;Part baru;Start dandori;Finish dandori;Dandori (menit);Tunggu setter (menit);Start setting;Finish setting;Setting (menit);Total downtime (menit);Tim dandori (start);Tim dandori (finish);Setter (start);Setter (finish);CT actual (s);Cavity\n'+LOG.map(x=>x.total?['Stop total',new Date(x.oStart).toLocaleDateString('id-ID'),mcCode(x.machine),x.oWhy+(x.oKet?' - '+x.oKet:''),x.code,t(x.oStart),t(x.oEnd),'','','','','',d(x.oMin),'','',x.oBy,x.oFin,x.stop?'':x.ct,x.stop?'':cavT(x)].map(q).join(';'):x.trouble?['Stop trouble',new Date(x.xStart).toLocaleDateString('id-ID'),mcCode(x.machine),x.xWhy,x.code,t(x.xStart),t(x.xEnd),'','','','','',d(x.xMin),'','',x.xBy,x.xFin,x.ct,cavT(x)].map(q).join(';'):['Dandori + setting',new Date(x.dStart||x.at).toLocaleDateString('id-ID'),mcCode(x.machine),x.from,x.stop?'STOP':x.code,t(x.dStart),t(x.dEnd||x.at),d(x.dMin),d(x.wMin),t(x.sStart),t(x.sEnd),d(x.sMin),d(x.tot),x.dBy,x.fBy||x.by,x.sBy||'',x.sFin||'',x.cycle?x.ct:'',x.cycle?cavT(x):''].map(q).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='downtime-dandori-setting-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
 /* ---------- kelola PIN tim (admin) ---------- */
 let ADM=[],admPin='';

@@ -491,7 +491,8 @@ function reset(){simT=0;
 const STAT=m=>m.c==='r'?'Baru':'Existing';
 const PHN={CLOSE:'Clamp menutup',INJ:'Injeksi + cooling',OPEN:'Mold membuka',EJ:'Ejector maju',WAIT:'Menunggu unload',TAKE:'Gantry mengambil'};
 const opOpts=sel=>'<option value="0">–</option>'+Array.from({length:24},(_,k)=>`<option value="${k+1}"${sel===k+1?' selected':''}>O${k+1}</option>`).join('');
-const partOpts=m=>m.parts.map((p,k)=>`<option value="${k}">${p[1]} · ${p[4]} s · ${p[3]} cav</option>`).join('')+`<option value="-1">${m.parts.length?'CT manual':'Belum ada data (estimasi)'}</option>`;
+const cavT=(code,c,sisi)=>sisi?'1 '+sisi.toUpperCase():c===2&&/\//.test(code)?'1+1':c;
+const partOpts=m=>m.parts.map((p,k)=>`<option value="${k}">${p[1]} · ${p[4]} s · ${cavT(p[0],p[3])} cav</option>`).join('')+`<option value="-1">${m.parts.length?'CT manual':'Belum ada data (estimasi)'}</option>`;
 const tb=$('tb');
 tb.innerHTML=M.map(m=>(m.i===0||M[m.i-1].area!==m.area?`<tr class="grp"><td colspan="14">${m.area}</td></tr>`:'')+`<tr data-i="${m.i}"><td><span class="chip ${m.c}">${m.n}</span></td><td>${m.name}</td><td>${m.model}</td><td>${m.area}</td><td>${STAT(m)}</td><td class="n">${m.ton}</td>
 <td><select id="pt${m.i}" aria-label="Part ${m.name}" style="max-width:230px">${partOpts(m)}</select></td>
@@ -633,7 +634,7 @@ async function liveSync(){if(!$('liveOn').checked)return;
       let k=m.parts.findIndex(p=>codes.includes(p[0]));
       if(k<0){m.parts=m.parts.filter(p=>p[6]!=='scan dandori');m.parts.push([e.code,e.name,e.proj,e.cav||1,e.ct||m.baseCt,0,'scan dandori']);k=m.parts.length-1;$('pt'+m.i).innerHTML=partOpts(m)}
       m.pi=k;m.cav=e.cav||m.parts[k][3];setCt(m,e.ct||m.parts[k][4],true);
-      const o=$('pt'+m.i).options[k];o.text=`${m.parts[k][1]} · ${m.ct} s · ${m.cav} cav (scan dandori)`});
+      const o=$('pt'+m.i).options[k];o.text=`${m.parts[k][1]} · ${m.ct} s · ${cavT(e.code,m.cav,e.sisi)} cav (scan dandori)`});
     if(chg)syncTable();
     $('liveTxt').textContent='Terhubung · '+n+' mesin sudah di-scan dandori'+(st.updated?' · terakhir '+new Date(st.updated).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')}
   catch{$('liveTxt').textContent='Tidak terhubung ke server dandori (hanya aktif di web online / server pabrik). Simulasi memakai data Excel.'}}
