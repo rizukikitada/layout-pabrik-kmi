@@ -48,7 +48,7 @@ input,select{font:16px Inter,system-ui,sans-serif;padding:10px 12px;min-height:4
 <div class="alat">
   <h1>Cetak checksheet</h1>
   <div class="row">
-    <label class="lb">Form<select id="form"><option value="material">Supply Material (KMI-ENG-FR-010)</option><option value="dandori">Dandori Mold (KMI-ENG-FR-011)</option></select></label>
+    <label class="lb">Form<select id="form"><option value="material">Supply Material (KMI-ENG-FR-010)</option><option value="dandori">Dandori Mold (KMI-ENG-FR-011)</option><option value="badnews">List Bad News (setter)</option></select></label>
     <label>Dari tanggal<input type="date" id="dari"></label>
     <label>Sampai tanggal<input type="date" id="sampai"></label>
     <label>Mesin<select id="mesin"><option value="">Semua mesin</option></select></label>
@@ -77,6 +77,9 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 /* posisi garis kolom tiap form (pt, sesuai viewBox gambar form di folder form/) */
 const FORMS={material:{judul:'Checksheet Supply Material',svg:'form/kmi-eng-fr-010.svg',vb:'0 0 841.92 595.2',log:'matlog',susun,kosong:'isi material',f:6,fj:7.68,mesin:[91.7,72.3],ton:[313.8,72.3],hal:[760,57.4,7.4],Y0:112.1,TB:19.21,ttd:[591.4,668.2,822.2,499.4,510.9,554.1,565],X:{tgl:[35.3,79.7],model:[79.7,121],part:[121,193.2],nama:[193.2,259],grade:[259,352.2],lot:[352.2,449.2],start:[449.2,511.1],finish:[511.1,573.1],kg:[573.1,636.4],pic:[636.4,703.4],ket:[703.4,827.3]}},
 dandori:{judul:'Checksheet Dandori Mold',svg:'form/kmi-eng-fr-011.svg',vb:'-21.81 -15.11 825.41 583.53',log:'log',susun:susunDandori,kosong:'dandori',f:6.6,fj:6.96,mesin:[53.9,49.4],ton:[305.1,49.4],hal:[683.3,34.9,8.16],Y0:79.4,TB:20.42,ttd:[569.5,637.7,774.2,488.4,499.7,542.1,552.6],X:{tgl:[29.9,123.2],part:[123.2,236],model:[236,337.9],start:[337.9,429.6],finish:[429.6,521.3],pic:[521.3,590.1],ket:[590.1,774.1]}}};
+/* LIST BAD NEWS: form digambar langsung (tidak pakai gambar Excel). No Dokumen / tanda tangan: BADNEWS di checksheet-susun.js */
+{const W=[5,11,12.5,20,8,11.5,30,32,7.5,7.5,8.5,17,9,26],K=['no','tgl','mesin','part','model','jenis','masalah','penyebab','start','finish','lama','pic','status','tindakan'],k=802/W.reduce((a,b)=>a+b),xe=[20];W.forEach(w=>xe.push(+(xe.at(-1)+w*k).toFixed(2)));
+ FORMS.badnews={judul:'List Bad News',log:'log',st:1,susun:susunBadNews,kosong:'bad news',f:6.4,Y0:122,TB:19,xe,X:Object.fromEntries(K.map((c,i)=>[c,[xe[i],xe[i+1]]]))}}
 let F=FORMS.material;
 const ton=id=>{const r=D.find(m=>+m[0]===+/\d+$/.exec(id)[0]&&(m[1]==='N')===/-n\d+$/.test(id));return r&&r[3]};
 const uk=document.createElement('canvas').getContext('2d');uk.font='60px Arial,Helvetica,sans-serif';const lebar=t=>uk.measureText(t).width/10;
@@ -86,28 +89,39 @@ function sel(t,[a,b],y){t=String(t??'').trim();if(!t)return'';const w=b-a-3;let 
   const f=Math.min(F.f,...L.map(l=>F.f*w/lebar(l)/(F.f/6)));
   return L.map((l,i)=>`<text x="${(a+b)/2}" y="${(y+F.TB/2+f*.35+(i-(L.length-1)/2)*7).toFixed(2)}" font-size="${f.toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}
 /* tanda tangan: tutup kotak lama di gambar form, lalu gambar 3 kotak (TTD di checksheet-susun.js) */
-function ttd([x0,xa,x1,a,b,c,d]){const w=(x1-x0)/TTD.length;return `<rect x="${xa-1}" y="${a-1}" width="${x1-xa+2}" height="${d-a+2}" fill="#fff"/>`+TTD.map(([j,n],i)=>{const x=x0+i*w,m=x+w/2;return `<path d="M${x} ${a}h${w}V${d}h${-w}zM${x} ${b}h${w}M${x} ${c}h${w}" fill="none" stroke="#000" stroke-width=".7"/><text x="${m}" y="${(a+b)/2+3}" font-size="8.4" text-anchor="middle">${esc(j)}</text><text x="${m}" y="${(c+d)/2+3}" font-size="8.1" text-anchor="middle">${esc(n)}</text>`}).join('')}
+function ttd([x0,xa,x1,a,b,c,d],T=TTD){const w=(x1-x0)/T.length;return `<rect x="${xa-1}" y="${a-1}" width="${x1-xa+2}" height="${d-a+2}" fill="#fff"/>`+T.map(([j,n],i)=>{const x=x0+i*w,m=x+w/2;return `<path d="M${x} ${a}h${w}V${d}h${-w}zM${x} ${b}h${w}M${x} ${c}h${w}" fill="none" stroke="#000" stroke-width=".7"/><text x="${m}" y="${(a+b)/2+3}" font-size="8.4" text-anchor="middle">${esc(j)}</text><text x="${m}" y="${(c+d)/2+3}" font-size="8.1" text-anchor="middle">${esc(n)}</text>`}).join('')}
 const lembar=l=>`<section class="lembar" aria-label="${esc(l.nama)}"><img src="${F.svg}" alt=""><svg viewBox="${F.vb}"><text x="${F.mesin[0]}" y="${F.mesin[1]}" font-size="${F.fj}">${esc(l.mesin)}</text><text x="${F.ton[0]}" y="${F.ton[1]}" font-size="${F.fj}">${esc(l.ton)}</text><text x="${F.hal[0]}" y="${F.hal[1]}" font-size="${F.hal[2]}" class="hal">${F===FORMS.material?'':': '}${l.hal}-${l.dari}</text>${l.baris.map((r,i)=>Object.keys(F.X).map(k=>sel(k==='kg'?r.kg.toLocaleString('id-ID'):r[k],F.X[k],F.Y0+i*F.TB)).join('')).join('')}${ttd(F.ttd)}</svg></section>`;
-const DATA={material:[[],0],dandori:[[],0]};let seq=0; // [catatan, jumlah hari yang sudah dimuat]
+function lembarBN(l){const{xe,Y0,TB}=F,R=822,t=(x,y,s,v,o='')=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${esc(v)}</text>`,c=(a,b)=>(a+b)/2,yb=Y0+20*TB,H=['No.','Tanggal','No Mesin','No Part','Model','Jenis','Masalah (bad news)','Penyebab dan perbaikan','','','','PIC','Status','Tindakan pencegahan'];
+  let g=`<rect x="20" y="20" width="${R-20}" height="54" fill="none" stroke="#000" stroke-width=".8"/><path d="M${xe[4]} 20V74M${xe[11]} 20V74M${xe[4]} 36H${xe[11]}M${xe[11]} 38H${R}M${xe[11]} 56H${R}M${xe[12]} 20V74" stroke="#000" stroke-width=".8"/><image href="logo.png" x="25" y="24" width="46" height="46"/>`
+   +t(76,44,6.3,'PT. KITADA MANUFACTURING INDONESIA','font-weight="700"')+t(76,54,6.3,'ENGINEERING DEPARTEMENT','font-weight="700"')+t(c(xe[4],xe[11]),32,10,'Form','font-weight="700" text-anchor="middle"')+t(c(xe[4],xe[11]),63,19,'LIST BAD NEWS','font-weight="700" text-anchor="middle"')
+   +['Revisi / Tanggal Rev','No Dokumen','Halaman'].map((s,i)=>t(xe[11]+2,32+i*18,6.6,s)+t(xe[12]+3,32+i*18,7.2,': '+[BADNEWS.rev,BADNEWS.no,l.hal+'-'+l.dari][i])).join('')
+   +t(22,89,8,'PERIODE :')+t(80,89,8,l.periode)
+   +`<rect x="20" y="96" width="${R-20}" height="26" fill="#c6e0b4"/><path d="M20 96H${R}M${xe[8]} 109H${xe[10]}${Array.from({length:21},(_,i)=>`M20 ${Y0+i*TB}H${R}`).join('')}${xe.map((x,i)=>`M${x} ${i===9?109:96}V${yb}`).join('')}" stroke="#000" stroke-width=".6" fill="none"/>`
+   +H.map((h,i)=>h?t(c(xe[i],xe[i+1]),111.5,6.4,h,'font-weight="700" text-anchor="middle"'):'').join('')+t(c(xe[10],xe[11]),107.5,6.4,'Lama','font-weight="700" text-anchor="middle"')+t(c(xe[10],xe[11]),115.5,6.4,'(menit)','font-weight="700" text-anchor="middle"')+t(c(xe[8],xe[10]),105,6.4,'Proses','font-weight="700" text-anchor="middle"')+t(c(xe[8],xe[9]),118.5,6.2,'Start','font-weight="700" text-anchor="middle"')+t(c(xe[9],xe[10]),118.5,6.2,'Finish','font-weight="700" text-anchor="middle"')
+   +Array.from({length:20},(_,i)=>{const r=l.baris[i]||{};return Object.keys(F.X).map(k=>sel(k==='no'?(l.hal-1)*20+i+1:r[k],F.X[k],Y0+i*TB)).join('')}).join('')
+   +t(22,yb+10,6.6,'NOTE : Lengkapi penyebab, perbaikan dan tindakan pencegahan. Status Open = belum selesai, Close = sudah selesai.','font-weight="700"')+ttd([xe[8],xe[8],R,yb+16,yb+28,yb+60,yb+72],BADNEWS.ttd);
+  return `<section class="lembar" aria-label="${esc(l.nama)}"><svg viewBox="0 0 841.92 595.2">${g}</svg></section>`}
+const DATA={material:[[],0],dandori:[[],0],badnews:[[],0,{}]};let seq=0; // [catatan, jumlah hari yang sudah dimuat]
 const hariIni=()=>wib(new Date().toISOString()).iso,geser=(t,n)=>new Date(Date.parse(t)+n*864e5).toISOString().slice(0,10);
 function gambar(){const a=$('dari').value,b=$('sampai').value,m=$('mesin').value;
-  const S=F.susun(DATA[$('form').value][0],{dari:a,sampai:b,ton,model:c=>PROJ[c]||''}),ids=[...new Set(S.map(l=>l.mesin))];
+  const bn=F===FORMS.badnews,o={dari:a,sampai:b,ton,st:DATA.badnews[2],model:c=>PROJ[c]||''},S=bn?F.susun(DATA.badnews[0],{...o,mesin:m}):F.susun(DATA[$('form').value][0],o),ids=bn?[...new Set(F.susun(DATA.badnews[0],o).flatMap(l=>l.baris.map(r=>r.mesin)))].sort():[...new Set(S.map(l=>l.mesin))];
+  if(bn)S.forEach(l=>l.periode=a.split('-').reverse().join('/')+' - '+b.split('-').reverse().join('/'));
   $('mesin').innerHTML='<option value="">Semua mesin</option>'+ids.concat(m&&!ids.includes(m)?[m]:[]).map(i=>`<option${i===m?' selected':''}>${esc(i)}</option>`).join('');
-  const L=m?S.filter(l=>l.mesin===m):S,n=L.reduce((s,l)=>s+l.baris.length,0),kg=L.reduce((s,l)=>s+l.baris.reduce((c,r)=>c+(r.kg||0),0),0);
-  $('hal').innerHTML=L.map(lembar).join('');$('cetak').disabled=!L.length;$('info').className='';
+  const L=m&&!bn?S.filter(l=>l.mesin===m):S,n=L.reduce((s,l)=>s+l.baris.length,0),kg=L.reduce((s,l)=>s+l.baris.reduce((c,r)=>c+(r.kg||0),0),0);
+  $('hal').innerHTML=L.map(bn?lembarBN:lembar).join('');$('cetak').disabled=!L.length;$('info').className='';
   $('info').textContent=L.length?`${L.length} lembar · ${n} baris${F===FORMS.material?` · ${kg.toLocaleString('id-ID',{maximumFractionDigits:1})} kg`:''}. Kertas A4 mendatar, skala 100%, tanpa margin.`:`Tidak ada data ${F.kosong} di tanggal ini.`}
 async function muat(){const fm=$('form').value,d=DATA[fm];F=FORMS[fm];document.title=F.judul;const a=$('dari').value,b=$('sampai').value;if(!a||!b)return;const q=++seq;
   if(a>b){$('info').className='err';$('info').textContent='Tanggal "Dari" harus sebelum "Sampai".';$('hal').innerHTML='';$('cetak').disabled=true;return}
   const h=Math.min(92,Math.max(2,Math.round((Date.parse(hariIni())-Date.parse(a))/864e5)+2));
   if(h>d[1]){$('info').className='';$('info').textContent='Memuat data…';$('cetak').disabled=true;
-    try{const r=await fetch(API+`?${F.log}=${h}`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(q!==seq)return;d[0]=j.log||[];d[1]=h}
+    try{const[r,s]=await Promise.all([fetch(API+`?${F.log}=${h}`,{cache:'no-store'}),F.st&&fetch(API,{cache:'no-store'})]);if(!r.ok||(s&&!s.ok))throw 0;const j=await r.json(),k=s&&await s.json();if(q!==seq)return;d[0]=j.log||[];d[1]=h;if(k)d[2]=k.machines||{}}
     catch{if(q!==seq)return;$('hal').innerHTML='';$('info').className='err';$('info').textContent='Data tidak bisa dimuat. Cek koneksi internet, lalu refresh.';return}}
   gambar()}
 const n=Math.min(92,Math.max(1,+new URLSearchParams(location.search).get('hari')||7));
 $('sampai').value=$('sampai').max=$('dari').max=hariIni();$('dari').value=geser(hariIni(),1-n);
 if(FORMS[new URLSearchParams(location.search).get('form')])$('form').value=new URLSearchParams(location.search).get('form');
 $('form').onchange=()=>{$('mesin').value='';muat()};$('dari').onchange=$('sampai').onchange=muat;$('mesin').onchange=gambar;
-$('cetak').onclick=async()=>{await Promise.all([...document.querySelectorAll('.lembar img')].map(i=>i.decode().catch(()=>{})));print()};
+$('cetak').onclick=async()=>{await Promise.all([...document.querySelectorAll('.lembar img')].map(i=>i.decode().catch(()=>{})).concat(Object.assign(new Image(),{src:'logo.png'}).decode().catch(()=>{})));print()};
 muat();
 }
 </script>
