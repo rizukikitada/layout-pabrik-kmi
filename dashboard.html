@@ -192,11 +192,12 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 /* tab sheet tabel */
 .ked{position:sticky;right:0;background:var(--bg);text-align:center;padding-left:8px;padding-right:8px;box-shadow:-1px 0 0 var(--line)}
 .kn{display:block;font-size:12px;color:#d98200;white-space:normal;min-width:150px;font-weight:600}tr.btl td:not(.ked){opacity:.6}tr.btl td.n{text-decoration:line-through}
-.shs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:34px 0 0;scroll-margin-top:12px}
+.ken{white-space:normal;min-width:190px}
+.shs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:34px 0 0;scroll-margin-top:12px}
 .shs button{font:700 16px/1.2 Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:14px 10px;min-height:50px;cursor:pointer}
 .shs button[aria-selected=true]{background:var(--run);border-color:var(--run);color:#fff}.shs button:focus-visible{outline:3px solid #7fdcb4;outline-offset:2px}
 .shp>h2{margin-top:22px}
-@media(max-width:700px){.shs{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.shs{grid-template-columns:1fr 1fr}.shs button:first-child{grid-column:1/-1}}
 /* papan NEXT DANDORI (planning PPIC) */
 .tv .nxb{grid-column:5/7;grid-row:2;border:2px solid #2b6f86;border-radius:1.2cqh;background:#0b1a20;padding:1cqh .8cqw;display:flex;flex-direction:column;gap:.7cqh;overflow:hidden;min-height:0}
 .tv .nxb>b{font-size:min(1.9cqh,1.1cqw);letter-spacing:.08em;color:#7fdcf5;display:flex;justify-content:space-between;align-items:baseline}.tv .nxb>b small{font-weight:600;font-size:min(1.4cqh,.8cqw);letter-spacing:0;color:var(--tm)}
@@ -367,7 +368,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
     <div class="card" id="side"></div>
   </div>
 
-  <div class="shs" id="shs" role="tablist" aria-label="Pilih tabel"><button type="button" role="tab" id="sh-mesin" data-s="mesin" aria-controls="shp-mesin">Semua mesin</button><button type="button" role="tab" id="sh-dandori" data-s="dandori" aria-controls="shp-dandori">Waktu dandori</button><button type="button" role="tab" id="sh-material" data-s="material" aria-controls="shp-material">Isi material</button><button type="button" role="tab" id="sh-qc" data-s="qc" aria-controls="shp-qc">Hasil QC</button></div>
+  <div class="shs" id="shs" role="tablist" aria-label="Pilih tabel"><button type="button" role="tab" id="sh-mesin" data-s="mesin" aria-controls="shp-mesin">Semua mesin</button><button type="button" role="tab" id="sh-dandori" data-s="dandori" aria-controls="shp-dandori">Waktu dandori</button><button type="button" role="tab" id="sh-setter" data-s="setter" aria-controls="shp-setter">Setter</button><button type="button" role="tab" id="sh-material" data-s="material" aria-controls="shp-material">Isi material</button><button type="button" role="tab" id="sh-qc" data-s="qc" aria-controls="shp-qc">Hasil QC</button></div>
   <div class="shp" id="shp-mesin" role="tabpanel" aria-labelledby="sh-mesin">
   <h2>Semua mesin</h2>
   <div class="scroll"><table>
@@ -381,8 +382,17 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <h2>Waktu dandori</h2>
   <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="lgDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="lgSum" class="msg" style="flex:3 1 300px"></span><a class="btn small" id="lgCs" href="checksheet.html?form=dandori" style="flex:0 0 auto;text-decoration:none">Cetak checksheet</a><button type="button" class="btn alt small" id="lgCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
-    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Part lama → baru</th><th>Dandori</th><th class="n">Dandori (mnt)</th><th class="n">Tunggu setter (mnt)</th><th>Setting</th><th class="n">Setting (mnt)</th><th class="n">Total downtime (mnt)</th><th>Tim dandori</th><th>Setter</th><th class="n">CT actual</th></tr></thead>
-    <tbody id="lgTb"><tr><td colspan="12" class="msg">Memuat…</td></tr></tbody>
+    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Part lama → baru</th><th>Dandori</th><th class="n">Dandori (mnt)</th><th>Tim dandori</th><th class="n">Tunggu setter (mnt)</th><th class="n">Sampai running (mnt)</th></tr></thead>
+    <tbody id="lgTb"><tr><td colspan="8" class="msg">Memuat…</td></tr></tbody>
+  </table></div>
+  </div>
+  <div class="shp" id="shp-setter" role="tabpanel" aria-labelledby="sh-setter" hidden>
+  <h2>Setter: setting dan kendala</h2>
+  <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 200px">Periode<select id="stDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><label class="f" style="flex:0 1 230px">Tampilkan<select id="stJenis"><option value="">Semua</option><option value="kendala">Kendala saja (stop)</option><option value="set">Setting</option><option value="trb">Stop trouble</option><option value="off">Stop total</option><option value="uji">Trial</option></select></label><span id="stSum" class="msg" style="flex:3 1 280px"></span><button type="button" class="btn alt small" id="stCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
+  <p id="stTop" class="msg" style="margin:0 0 10px" hidden></p>
+  <div class="scroll"><table>
+    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Jenis</th><th>Kendala / keterangan</th><th>Part</th><th>Mulai–selesai</th><th class="n">Lama (mnt)</th><th class="n">Tunggu setter (mnt)</th><th>Setter</th><th class="n">CT actual</th></tr></thead>
+    <tbody id="stTb"><tr><td colspan="10" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   </div>
   <div class="shp" id="shp-material" role="tabpanel" aria-labelledby="sh-material" hidden>
@@ -990,10 +1000,10 @@ $('bTri').onclick=()=>{const t=stat(cur)==='tri';stopCam();setMode(t?'tend':'tgo
 $('bStop').onclick=()=>{const e=ST.machines[cur.id];if(e&&!e.stop&&e.code&&!ph(e)){stopCam();setMode('xstop');return}if(mode==='finish'){if(confirm('FINISH DANDORI tanpa part, mesin '+cur.code+' STOP?'))kirim(true);return}stopCam();setMode('ostop')};
 
 /* ---------- tab sheet: hanya tabel yang dipilih yang terbuka; link langsung ?sheet=qc ---------- */
-const SHEETS=['mesin','dandori','material','qc'];
+const SHEETS=['mesin','dandori','setter','material','qc'];
 function setSheet(v){if(!SHEETS.includes(v))v='mesin';localStorage.setItem('dashSheet',v);SHEETS.forEach(k=>{const on=k===v;$('shp-'+k).hidden=!on;$('sh-'+k).setAttribute('aria-selected',on);$('sh-'+k).tabIndex=on?0:-1})}
 $('shs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSheet(b.dataset.s)});
-$('shs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=SHEETS.indexOf(document.activeElement.dataset.s),k=SHEETS[(i+d+4)%4];setSheet(k);$('sh-'+k).focus()});
+$('shs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=SHEETS.indexOf(document.activeElement.dataset.s),k=SHEETS[(i+d+SHEETS.length)%SHEETS.length];setSheet(k);$('sh-'+k).focus()});
 {const q=new URLSearchParams(location.search).get('sheet');setSheet(q||localStorage.getItem('dashSheet'));
   /* data mesin datang belakangan dan mendorong tabel ke bawah: ikuti terus sampai 15 detik atau sampai layar disentuh */
   if(q){const ke=()=>$('shs').scrollIntoView({block:'start'}),ro=new ResizeObserver(ke),EV=['pointerdown','touchstart','wheel','keydown'];
@@ -1003,20 +1013,35 @@ $('shs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.ke
 /* ---------- log waktu dandori ---------- */
 let LOG=[];
 const mcCode=id=>(byId[id]||{}).code||id.toUpperCase();
-async function loadLog(){try{const r=await fetch(API+'?log='+$('lgDays').value,{cache:'no-store'});if(!r.ok)throw 0;LOG=(await r.json()).log||[];
-    LOG.forEach(x=>{x.tot=x.uji?x.uMin:x.trouble?x.xMin:x.total?x.oMin:x.tMin!=null?x.tMin:x.dMin});
-    const TR=LOG.filter(x=>x.trouble),trTot=TR.reduce((s,x)=>s+(x.xMin||0),0),OF=LOG.filter(x=>x.total),ofTot=OF.reduce((s,x)=>s+(x.oMin||0),0);const UJ=LOG.filter(x=>x.uji),ujTot=UJ.reduce((s,x)=>s+(x.uMin||0),0);const DL=LOG.filter(x=>!x.trouble&&!x.total&&!x.uji);
-    const n=DL.length,avg=n?DL.reduce((s,x)=>s+x.dMin,0)/n:0,mx=DL.reduce((a,x)=>!a||x.tot>a.tot?x:a,null);
-    const sl=DL.filter(x=>x.sMin!=null),avgS=sl.length?sl.reduce((s,x)=>s+x.sMin,0)/sl.length:0,avgW=sl.length?sl.reduce((s,x)=>s+(x.wMin||0),0)/sl.length:0,avgT=n?DL.reduce((s,x)=>s+x.tot,0)/n:0;
-    $('tvLog').innerHTML=n?`Dandori: <b>${n}×</b> · rata-rata <b>${dur(avg)}</b> · terakhir `+DL.slice(0,5).map(x=>`<b>MC ${esc((byId[x.machine]||{}).n||'?')}</b> ${dur(x.dMin)}`).join(' · ')+(TR.length?` · Stop trouble: <b>${TR.length}×</b> ${dur(trTot)}`:'')+(OF.length?` · Stop total: <b>${OF.length}×</b> ${dur(ofTot)}`:'')+(UJ.length?` · Trial: <b>${UJ.length}×</b> ${dur(ujTot)}`:''):'Belum ada dandori selesai di periode ini.';
-    $('lgSum').innerHTML=n?`<b>${n}</b> siklus · rata-rata dandori <b>${dur(avg)}</b>${sl.length?` · tunggu setter <b>${dur(avgW)}</b> · setting <b>${dur(avgS)}</b>`:''} · total downtime <b>${dur(avgT)}</b> · terlama <b>${dur(mx.tot)}</b> (${esc(mcCode(mx.machine))})`:'Belum ada dandori selesai di periode ini.';
-    if(TR.length)$('lgSum').innerHTML+=` · <b style="color:var(--stop)">stop trouble ${TR.length}× · total ${dur(trTot)}</b>`;
-    if(OF.length)$('lgSum').innerHTML+=` · <b>stop total ${OF.length}× · total ${dur(ofTot)}</b>`;
-    if(UJ.length)$('lgSum').innerHTML+=` · <b style="color:#d6249a">trial ${UJ.length}× · total ${dur(ujTot)}</b> (bukan downtime)`;
-    const f1=v=>v==null?'–':v.toLocaleString('id-ID');
-    $('lgTb').innerHTML=LOG.map(x=>x.uji?`<tr data-id="${esc(x.machine)}" style="background:color-mix(in srgb,#e83aae 10%,transparent)"><td>${tgl(x.uStart)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td><b style="color:#d6249a">TRIAL</b>${x.uKet?' · '+esc(x.uKet):''} · <b>${esc(x.code)}</b><br>lama trial <b>${dur(x.uMin)}</b></td><td>${tgl(x.uStart)} ${jam(x.uStart)}–${tgl(x.uEnd)} ${jam(x.uEnd)}</td><td class="n">–</td><td class="n">–</td><td>–</td><td class="n">–</td><td class="n">–</td><td>–</td><td>${esc(x.uBy)}${x.uFin&&x.uFin!==x.uBy?' / '+esc(x.uFin):''}</td><td class="n">${x.ct?x.ct+' s':''}</td></tr>`:x.total?`<tr data-id="${esc(x.machine)}" style="background:color-mix(in srgb,#8b95a3 14%,transparent)"><td>${tgl(x.oStart)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td><b>STOP TOTAL</b> · ${esc(x.oWhy)}${x.oKet?' ('+esc(x.oKet)+')':''}${x.code?' · <b>'+esc(x.code)+'</b>':''}</td><td>${tgl(x.oStart)} ${jam(x.oStart)}–${tgl(x.oEnd)} ${jam(x.oEnd)}</td><td class="n">–</td><td class="n">–</td><td>–</td><td class="n">–</td><td class="n"><b>${f1(x.oMin)}</b></td><td>–</td><td>${esc(x.oBy)}${x.oFin&&x.oFin!==x.oBy?' / '+esc(x.oFin):''}</td><td class="n">${!x.stop&&x.ct?x.ct+' s':''}</td></tr>`:x.trouble?`<tr data-id="${esc(x.machine)}" style="background:color-mix(in srgb,var(--stop) 10%,transparent)"><td>${tgl(x.xStart)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td><b style="color:var(--stop)">STOP TROUBLE</b> · ${esc(x.xWhy)} · <b>${esc(x.code)}</b></td><td>${jam(x.xStart)}–${jam(x.xEnd)}</td><td class="n">–</td><td class="n">–</td><td>–</td><td class="n">–</td><td class="n"><b>${f1(x.xMin)}</b></td><td>–</td><td>${esc(x.xBy)}${x.xFin&&x.xFin!==x.xBy?' / '+esc(x.xFin):''}</td><td class="n">${x.ct?x.ct+' s':''}</td></tr>`:`<tr data-id="${esc(x.machine)}"><td>${tgl(x.dStart||x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.from)||'–'} → <b>${x.stop?'STOP':esc(x.code)}</b></td><td>${jam(x.dStart)}–${jam(x.dEnd||x.at)}</td><td class="n">${f1(x.dMin)}</td><td class="n">${f1(x.wMin)}</td><td>${x.sStart?jam(x.sStart)+'–'+jam(x.sEnd):'–'}</td><td class="n">${f1(x.sMin)}</td><td class="n"><b>${f1(x.tot)}</b></td><td>${esc(x.dBy)}${x.fBy&&x.fBy!==x.dBy?' / '+esc(x.fBy):''}</td><td>${esc(x.sBy||'')}${x.sFin&&x.sFin!==x.sBy?' / '+esc(x.sFin):''}</td><td class="n">${x.cycle&&x.ct?x.ct+' s':''}</td></tr>`).join('')||'<tr><td colspan="12" class="msg">Belum ada data.</td></tr>'}
-  catch{$('lgTb').innerHTML='<tr><td colspan="12" class="msg">Log dandori tidak bisa dimuat (cek koneksi).</td></tr>'}}
-$('lgDays').onchange=loadLog;
+/* SLOG = semua catatan; LOG = dandori saja (tab Waktu dandori); stRows = setting + stop + trial (tab Setter) */
+let SLOG=[];const ST_JENIS={set:['Setting','#2f8cff'],trb:['Stop trouble','var(--stop)'],off:['Stop total','var(--ink)'],uji:['Trial','#d6249a']};
+const dalam=(x,id)=>Date.parse(x.at)>=Date.now()-$(id).value*864e5,f1=v=>v==null?'–':v.toLocaleString('id-ID'),duaNama=(a,b)=>esc(a||'')+(b&&b!==a?' / '+esc(b):'');
+function stRows(){const v=$('stJenis').value;return SLOG.filter(x=>dalam(x,'stDays')).map(x=>
+    x.uji?{j:'uji',x,a:x.uStart,b:x.uEnd,min:x.uMin,why:'',ket:x.uKet||'',by:x.uBy,fin:x.uFin}
+    :x.trouble?{j:'trb',x,a:x.xStart,b:x.xEnd,min:x.xMin,why:x.xWhy||'',ket:'',by:x.xBy,fin:x.xFin}
+    :x.total?{j:'off',x,a:x.oStart,b:x.oEnd,min:x.oMin,why:x.oWhy||'',ket:x.oKet||'',by:x.oBy,fin:x.oFin}
+    :x.sStart?{j:'set',x,a:x.sStart,b:x.sEnd,min:x.sMin,wait:x.wMin,why:'',ket:'',by:x.sBy,fin:x.sFin}:null)
+  .filter(r=>r&&(!v||(v==='kendala'?r.j==='trb'||r.j==='off':r.j===v)))}
+function stGambar(){const R=stRows(),jml=(k,f)=>R.filter(r=>r.j===k).reduce((s,r)=>s+(f(r)||0),0),n=k=>R.filter(r=>r.j===k).length,s=[];
+  if(n('set'))s.push('setting <b>'+n('set')+'×</b> · rata-rata <b>'+dur(jml('set',r=>r.min)/n('set'))+'</b> · tunggu setter <b>'+dur(jml('set',r=>r.wait)/n('set'))+'</b>');
+  if(n('trb'))s.push('<b style="color:var(--stop)">stop trouble '+n('trb')+'× · total '+dur(jml('trb',r=>r.min))+'</b>');
+  if(n('off'))s.push('<b>stop total '+n('off')+'× · total '+dur(jml('off',r=>r.min))+'</b>');
+  if(n('uji'))s.push('<b style="color:#d6249a">trial '+n('uji')+'× · total '+dur(jml('uji',r=>r.min))+'</b> (bukan downtime)');
+  $('stSum').innerHTML=s.join(' · ')||'Belum ada catatan di periode ini.';
+  const K={};R.filter(r=>r.j==='trb'||r.j==='off').forEach(r=>{const k=K[r.why||'Lain-lain']=K[r.why||'Lain-lain']||[0,0];k[0]++;k[1]+=r.min||0});
+  const T=Object.entries(K).sort((a,b)=>b[1][1]-a[1][1]).slice(0,5);$('stTop').hidden=!T.length;
+  $('stTop').innerHTML='Kendala terlama: '+T.map(([k,v])=>'<b>'+esc(k)+'</b> '+v[0]+'× ('+dur(v[1])+')').join(' · ');
+  $('stTb').innerHTML=R.map(({j,x,a,b,min,wait,why,ket,by,fin})=>'<tr data-id="'+esc(x.machine)+'"'+(j==='set'?'':' style="background:color-mix(in srgb,'+(j==='trb'?'var(--stop) 10%':j==='uji'?'#e83aae 10%':'#8b95a3 14%')+',transparent)"')+'><td>'+tgl(a)+'</td><td><code>'+esc(mcCode(x.machine))+'</code></td><td><b style="color:'+ST_JENIS[j][1]+'">'+ST_JENIS[j][0].toUpperCase()+'</b></td><td class="ken">'+(esc(why)+(ket?(why?' ('+esc(ket)+')':esc(ket)):'')||'–')+'</td><td><b>'+(esc(x.code)||'–')+'</b></td><td>'+jam(a)+'–'+(b&&tgl(b)!==tgl(a)?tgl(b)+' ':'')+jam(b)+'</td><td class="n"><b>'+f1(min)+'</b></td><td class="n">'+f1(wait)+'</td><td>'+duaNama(by,fin)+'</td><td class="n">'+(!x.stop&&x.ct?x.ct+' s':'')+'</td></tr>').join('')||'<tr><td colspan="10" class="msg">Belum ada data.</td></tr>'}
+async function loadLog(){try{const r=await fetch(API+'?log='+Math.max($('lgDays').value,$('stDays').value),{cache:'no-store'});if(!r.ok)throw 0;SLOG=(await r.json()).log||[];
+    SLOG.forEach(x=>{x.tot=x.uji?x.uMin:x.trouble?x.xMin:x.total?x.oMin:x.tMin!=null?x.tMin:x.dMin});
+    const P=SLOG.filter(x=>dalam(x,'lgDays')),jm=(A,k)=>A.reduce((s,x)=>s+(x[k]||0),0),TR=P.filter(x=>x.trouble),OF=P.filter(x=>x.total),UJ=P.filter(x=>x.uji);LOG=P.filter(x=>!x.trouble&&!x.total&&!x.uji);
+    const n=LOG.length,avg=n?jm(LOG,'dMin')/n:0,mx=LOG.reduce((a,x)=>!a||x.dMin>a.dMin?x:a,null),sl=LOG.filter(x=>x.sMin!=null),avgW=sl.length?jm(sl,'wMin')/sl.length:0;
+    $('tvLog').innerHTML=n?`Dandori: <b>${n}×</b> · rata-rata <b>${dur(avg)}</b> · terakhir `+LOG.slice(0,5).map(x=>`<b>MC ${esc((byId[x.machine]||{}).n||'?')}</b> ${dur(x.dMin)}`).join(' · ')+(TR.length?` · Stop trouble: <b>${TR.length}×</b> ${dur(jm(TR,'xMin'))}`:'')+(OF.length?` · Stop total: <b>${OF.length}×</b> ${dur(jm(OF,'oMin'))}`:'')+(UJ.length?` · Trial: <b>${UJ.length}×</b> ${dur(jm(UJ,'uMin'))}`:''):'Belum ada dandori selesai di periode ini.';
+    $('lgSum').innerHTML=n?`<b>${n}×</b> dandori · rata-rata <b>${dur(avg)}</b> · terlama <b>${dur(mx.dMin)}</b> (${esc(mcCode(mx.machine))})${sl.length?` · tunggu setter rata-rata <b>${dur(avgW)}</b>`:''} · dandori sampai running rata-rata <b>${dur(jm(LOG,'tot')/n)}</b>`:'Belum ada dandori selesai di periode ini.';
+    $('lgTb').innerHTML=LOG.map(x=>`<tr data-id="${esc(x.machine)}"><td>${tgl(x.dStart||x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.from)||'–'} → <b>${x.stop?'STOP':esc(x.code)}</b></td><td>${jam(x.dStart)}–${jam(x.dEnd||x.at)}</td><td class="n"><b>${f1(x.dMin)}</b></td><td>${duaNama(x.dBy,x.fBy)}</td><td class="n">${f1(x.wMin)}</td><td class="n">${f1(x.tot)}</td></tr>`).join('')||'<tr><td colspan="8" class="msg">Belum ada data.</td></tr>';
+    stGambar()}
+  catch{$('lgTb').innerHTML='<tr><td colspan="8" class="msg">Log dandori tidak bisa dimuat (cek koneksi).</td></tr>';$('stTb').innerHTML='<tr><td colspan="10" class="msg">Log setter tidak bisa dimuat (cek koneksi).</td></tr>'}}
+$('lgDays').onchange=loadLog;$('stDays').onchange=loadLog;$('stJenis').onchange=stGambar;
 /* ---------- dropdown jenis material ---------- */
 function matOpts(last,p='m'){const A=ST.matlist||[],L=A.filter(x=>!/^#/.test(x)),sel=$(p+'Jenis');let h='',g=false;
   // baris diawali # = judul grup dropdown
@@ -1095,10 +1120,13 @@ $('tvSl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 setSlide(SLIDE);
 $('lgTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 const lgHref=()=>{$('lgCs').href='checksheet.html?form=dandori&hari='+$('lgDays').value};lgHref();$('lgDays').addEventListener('change',lgHref);
-$('lgCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const t=v=>v?new Date(v).toLocaleString('id-ID'):'',d=v=>v==null?'':String(v).replace('.',',');
-  const csv='\ufeffJenis;Tanggal;Mesin;Part lama / alasan stop;Part baru;Start dandori;Finish dandori;Dandori (menit);Tunggu setter (menit);Start setting;Finish setting;Setting (menit);Total downtime (menit);Tim dandori (start);Tim dandori (finish);Setter (start);Setter (finish);CT actual (s);Cavity;Lama trial (menit)\n'+LOG.map(x=>x.uji?['Trial',new Date(x.uStart).toLocaleDateString('id-ID'),mcCode(x.machine),x.uKet,x.code,t(x.uStart),t(x.uEnd),'','','','','','','','',x.uBy,x.uFin,x.ct,cavT(x),d(x.uMin)].map(q).join(';'):x.total?['Stop total',new Date(x.oStart).toLocaleDateString('id-ID'),mcCode(x.machine),x.oWhy+(x.oKet?' - '+x.oKet:''),x.code,t(x.oStart),t(x.oEnd),'','','','','',d(x.oMin),'','',x.oBy,x.oFin,x.stop?'':x.ct,x.stop?'':cavT(x)].map(q).join(';'):x.trouble?['Stop trouble',new Date(x.xStart).toLocaleDateString('id-ID'),mcCode(x.machine),x.xWhy,x.code,t(x.xStart),t(x.xEnd),'','','','','',d(x.xMin),'','',x.xBy,x.xFin,x.ct,cavT(x)].map(q).join(';'):['Dandori + setting',new Date(x.dStart||x.at).toLocaleDateString('id-ID'),mcCode(x.machine),x.from,x.stop?'STOP':x.code,t(x.dStart),t(x.dEnd||x.at),d(x.dMin),d(x.wMin),t(x.sStart),t(x.sEnd),d(x.sMin),d(x.tot),x.dBy,x.fBy||x.by,x.sBy||'',x.sFin||'',x.cycle?x.ct:'',x.cycle?cavT(x):''].map(q).join(';')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='downtime-dandori-setting-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
+const csvQ=v=>'"'+String(v??'').replace(/"/g,'""')+'"',csvT=v=>v?new Date(v).toLocaleString('id-ID'):'',csvD=v=>v==null?'':String(v).replace('.',',');
+const csvSimpan=(nama,head,rows)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+head+'\n'+rows.map(r=>r.map(csvQ).join(';')).join('\n')],{type:'text/csv'}));a.download=nama+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
+$('lgCsv').onclick=()=>csvSimpan('dandori','Tanggal;Mesin;Part lama;Part baru;Start dandori;Finish dandori;Dandori (menit);Tunggu setter (menit);Setting (menit);Total sampai running (menit);Tim dandori (start);Tim dandori (finish)',
+  LOG.map(x=>[new Date(x.dStart||x.at).toLocaleDateString('id-ID'),mcCode(x.machine),x.from,x.stop?'STOP':x.code,csvT(x.dStart),csvT(x.dEnd||x.at),csvD(x.dMin),csvD(x.wMin),csvD(x.sMin),csvD(x.tot),x.dBy,x.fBy||x.by]));
+$('stCsv').onclick=()=>csvSimpan('setter','Tanggal;Mesin;Jenis;Kendala;Keterangan;Part;Mulai;Selesai;Lama (menit);Tunggu setter (menit);Setter (mulai);Setter (selesai);CT actual (s);Cavity',
+  stRows().map(r=>[new Date(r.a).toLocaleDateString('id-ID'),mcCode(r.x.machine),ST_JENIS[r.j][0],r.why,r.ket,r.x.code,csvT(r.a),csvT(r.b),csvD(r.min),csvD(r.wait),r.by,r.fin,r.x.stop?'':r.x.ct,r.x.stop?'':cavT(r.x)]));
+$('stTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 /* ---------- kelola PIN tim (admin) ---------- */
 let ADM=[],admPin='';
 const rndPin=()=>{let p;do p=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);while(ADM.some(t=>t.p===p)||p===admPin);return p};
