@@ -190,6 +190,8 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .tv .fj{display:none}.tv .groups:not(.s-lama):not(.s-baru) .fin{display:none}.tv .groups:not(.s-lama):not(.s-baru) .ft:has(.fj) :is(.pj,.cv){display:none}.tv .groups:not(.s-lama):not(.s-baru) .fj{display:inline}
 .tv .sisa{font-size:min(1.7cqh,.95cqw);color:var(--tm);white-space:nowrap}.tv .sisa b{color:#fff}.qfin b{color:var(--ink)}
 /* tab sheet tabel */
+.ked{position:sticky;right:0;background:var(--bg);text-align:center;padding-left:8px;padding-right:8px;box-shadow:-1px 0 0 var(--line)}
+.kn{display:block;font-size:12px;color:#d98200;white-space:normal;min-width:150px;font-weight:600}tr.btl td:not(.ked){opacity:.6}tr.btl td.n{text-decoration:line-through}
 .shs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:34px 0 0;scroll-margin-top:12px}
 .shs button{font:700 16px/1.2 Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:14px 10px;min-height:50px;cursor:pointer}
 .shs button[aria-selected=true]{background:var(--run);border-color:var(--run);color:#fff}.shs button:focus-visible{outline:3px solid #7fdcb4;outline-offset:2px}
@@ -387,16 +389,16 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <h2>Isi material</h2>
   <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="mlDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="mlSum" class="msg" style="flex:3 1 300px"></span><button type="button" class="btn alt small" id="mlCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
-    <thead><tr><th>Tanggal</th><th>Jam</th><th>Mesin</th><th>Part jalan</th><th class="n">Berat (kg)</th><th>Jenis material</th><th>Lot / keterangan</th><th>Diisi oleh</th></tr></thead>
-    <tbody id="mlTb"><tr><td colspan="8" class="msg">Memuat…</td></tr></tbody>
+    <thead><tr><th>Tanggal</th><th>Jam</th><th>Mesin</th><th>Part jalan</th><th class="n">Berat (kg)</th><th>Jenis material</th><th>Lot / keterangan</th><th>Diisi oleh</th><th class="ked">Koreksi</th></tr></thead>
+    <tbody id="mlTb"><tr><td colspan="9" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   </div>
   <div class="shp" id="shp-qc" role="tabpanel" aria-labelledby="sh-qc" hidden>
   <h2>Hasil QC (plan / actual / OK / NG)</h2>
   <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="qlDays"><option value="1" selected>Hari ini (24 jam)</option><option value="7">7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="qlSum" class="msg" style="flex:3 1 300px"></span><button type="button" class="btn alt small" id="qlCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
-    <thead><tr><th>Tanggal</th><th>Jam</th><th>Periode</th><th>Mesin</th><th>Part jalan</th><th class="n">OK</th><th class="n">NG</th><th class="n">Actual</th><th class="n">Plan</th><th>Diisi oleh</th></tr></thead>
-    <tbody id="qlTb"><tr><td colspan="10" class="msg">Memuat…</td></tr></tbody>
+    <thead><tr><th>Tanggal</th><th>Jam</th><th>Periode</th><th>Mesin</th><th>Part jalan</th><th class="n">OK</th><th class="n">NG</th><th class="n">Actual</th><th class="n">Plan</th><th>Diisi oleh</th><th class="ked">Koreksi</th></tr></thead>
+    <tbody id="qlTb"><tr><td colspan="11" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   </div>
   <p style="margin-top:22px"><button type="button" class="btn alt small" id="bAdm">Kelola PIN tim &amp; daftar material (admin)</button></p>
@@ -479,6 +481,26 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
 </div></dialog>
 <dialog id="det" aria-label="Detail mesin"><div class="dhead"><button type="button" class="btn alt small" id="detX">✕ Tutup</button></div><div id="detBody"></div></dialog>
 
+<dialog id="kor" aria-labelledby="kTitle"><form class="dlg" method="dialog" autocomplete="off">
+  <h2 id="kTitle">Koreksi</h2>
+  <div class="msg" id="kSub"></div>
+  <div id="kMat" style="display:grid;gap:12px">
+    <div class="row"><label class="f">Berat yang benar (kg)<input id="kKg" type="number" min="0.1" max="5000" step="0.1" inputmode="decimal"></label>
+    <label class="f">Jenis material<select id="kJenis"></select></label></div>
+    <label class="f" id="kJenisLW" hidden>Ketik jenis material<input id="kJenisL" maxlength="40"></label>
+    <label class="f">Lot / keterangan (opsional)<input id="kLot" maxlength="40"></label>
+  </div>
+  <div id="kQc" style="display:grid;gap:12px">
+    <div id="kSisi" style="display:grid;gap:10px"><fieldset class="qsd"><legend>RH</legend><label class="f">OK RH (pcs)<input id="kOkR" type="number" min="0" step="1" inputmode="numeric"></label><label class="f">NG RH (pcs)<input id="kNgR" type="number" min="0" step="1" inputmode="numeric"></label></fieldset><fieldset class="qsd"><legend>LH</legend><label class="f">OK LH (pcs)<input id="kOkL" type="number" min="0" step="1" inputmode="numeric"></label><label class="f">NG LH (pcs)<input id="kNgL" type="number" min="0" step="1" inputmode="numeric"></label></fieldset></div>
+    <div class="row" id="kOkNg"><label class="f">OK yang benar (pcs)<input id="kOk" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label class="f">NG yang benar (pcs)<input id="kNg" type="number" min="0" step="1" inputmode="numeric"></label></div>
+  </div>
+  <label class="f">PIN pribadi Anda<input id="kPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off"></label>
+  <div class="msg">Bisa dikoreksi oleh pengisinya (sampai 24 jam) atau admin. Angka lama tetap tercatat.</div>
+  <div class="err" id="kErr" role="alert"></div>
+  <button type="button" class="btn big" id="kSave">SIMPAN KOREKSI</button>
+  <div class="row"><button type="button" class="btn red" id="kBatal">Batalkan input ini</button><button type="button" class="btn alt" id="kTutup">Tutup</button></div>
+</form></dialog>
 <dialog id="adm"><form class="dlg" method="dialog" autocomplete="off">
   <h2>Kelola PIN tim &amp; daftar material</h2>
   <div class="msg">Hanya admin. Setiap orang punya PIN sendiri; nama di log dandori diambil dari PIN.</div>
@@ -626,7 +648,7 @@ const QC_INT=2*36e5;const qcDue=q=>q.due==null?'':q.over?`CEK QC TERLAMBAT ${dur
 const dg=v=>{if(v==null)return '<s>-----</s>';const t=String(Math.min(99999,Math.round(v))).padStart(5,'0'),k=t.match(/^0*/)[0].length,z=Math.min(k,4);return `<s>${t.slice(0,z)}</s>${t.slice(z)}`};
 /* kotak ringkas Plan/Actual/OK/NG; part RH/LH dapat baris sendiri per sisi */
 const qcGrid=(q,full)=>{const du=full&&q.over?' class="due"':'',c=(l,v,x='')=>`<div${x}><span>${l}</span><b>${v}</b></div>`;
-  return `<div class="qcg">${c(q.tri?'Plan (ditunda)':q.lanjut?'Sisa plan':'Plan'+(q.est?(full?' (perkiraan)':' (perk.)'):full?' (setter)':'')+(q.sisi?' / sisi':''),q.plan==null?'–':fn(q.plan))}${c(q.sisi?'Actual total':'Actual',fn(q.act),q.sisi?'':du)}${c('OK',fn(q.ok))}${c('NG',fn(q.ng),' class="ng"')}${q.sisi?q.sisi.map(s=>`<div class="sd"><b>${s.nm}</b><span>${esc(s.code)}${s.off?'<br>tidak jalan':''}</span></div>${c('Actual '+s.nm,fn(s.act),s.off?'':du)}${c('OK '+s.nm,fn(s.ok))}${c('NG '+s.nm,fn(s.ng),' class="ng"')}`).join(''):''}</div>${q.campur>0?`<div class="msg">${fn(q.campur)} pcs belum dipisah RH / LH (hanya masuk total).</div>`:''}`};
+  return `<div class="qcg">${c(q.tri?'Plan (ditunda)':q.lanjut?'Sisa plan':'Plan'+(q.est?(full?' (perkiraan)':' (perk.)'):full?' (PPIC)':'')+(q.sisi?' / sisi':''),q.plan==null?'–':fn(q.plan))}${c(q.sisi?'Actual total':'Actual',fn(q.act),q.sisi?'':du)}${c('OK',fn(q.ok))}${c('NG',fn(q.ng),' class="ng"')}${q.sisi?q.sisi.map(s=>`<div class="sd"><b>${s.nm}</b><span>${esc(s.code)}${s.off?'<br>tidak jalan':''}</span></div>${c('Actual '+s.nm,fn(s.act),s.off?'':du)}${c('OK '+s.nm,fn(s.ok))}${c('NG '+s.nm,fn(s.ng),' class="ng"')}`).join(''):''}</div>${q.campur>0?`<div class="msg">${fn(q.campur)} pcs belum dipisah RH / LH (hanya masuk total).</div>`:''}`};
 const qcHtml=(q,run,f)=>{const fin=f?`<u class="fin ${f.kosong?'':finCls(f)}"><i>${!f.kosong&&f.selesai?'SELESAI':'FINISH'}${!f.kosong&&!f.selesai&&hariH(f.t)?'<br>'+hariH(f.t).toUpperCase():''}</i><b>${f.kosong==='lama'?'ISI!':f.kosong?'--.--':jam(new Date(f.t).toISOString())}</b></u>`:'';const r=q.plan?q.act/q.plan:null,cls=r==null?'':r>=.95?'hi':'lo';
   const bx=(k,l,d,v,x='')=>`<span class="qr ${k}"><i data-s="${d}">${l}</i><b>${dg(v)}</b>${x}</span>`,tip=(q.last?'Cek QC terakhir '+jam(q.last.at)+' oleh '+esc(q.last.by):'Belum ada cek QC hari ini')+(q.due?' · '+qcDue(q):'');
   if(q.sisi){const D=run&&q.over?' due':'',c2=s=>s.plan?s.act/s.plan>=.95?'hi':'lo':'';
@@ -693,7 +715,7 @@ function side(){const m=sel,box=$('side');
    <button class="btn big ${s==='dan'?'':s==='wait'?'purple':s==='set'?'blue':s==='trb'||(s==='off'&&e.code)?'green':'amb'}" id="bDandori">${s==='dan'?'FINISH DANDORI':s==='wait'?'START SETTING (setter)':s==='set'?'FINISH SETTING (setter)':s==='trb'||(s==='off'&&e.code)?'JALAN LAGI (setter)':'START DANDORI'}</button>${s==='run'?'<button class="btn pink" id="bTriK" style="width:100%;margin-top:8px">MULAI TRIAL (setter)</button>':s==='tri'?'<button class="btn pink" id="bTriK" style="width:100%;margin-top:8px">SELESAI TRIAL: jadi produksi (setter)</button>':''}${s==='run'||s==='tri'?'<button class="btn red" id="bTrb" style="width:100%;margin-top:8px">STOP mesin (trouble, setter)</button>':''}${s==='off'&&e.code?'<button class="btn amb" id="bOffD" style="width:100%;margin-top:8px">START DANDORI (ganti mold)</button>':''}${['run','tri','trb','stop','none'].includes(s)?'<button class="btn gray" id="bOff" style="width:100%;margin-top:8px">STOP TOTAL mesin (setter)</button>':''}
    ${(()=>{const l=nxOf(m),x=nxT(m);return `<div class="nxs"><div class="msg">NEXT DANDORI (planning PPIC)</div>${l.length?`<p>Perkiraan dandori: <b>${nxJam(x)}</b></p>`+l.map((n,i)=>`<p>${i+1}. <b>${esc(n.code)}</b> ${esc(n.name)}<br><span class="msg">plan <b>${nxPlan(n)}</b>${(t=>t?' · lama jalan '+dur(t):'')(nxLama(n.code,n.ct,n.cav,n.plan))}${n.ket?' · '+esc(n.ket):''} · oleh ${esc(n.by)}</span></p>`).join('')+fotoHtml(l[0].code):'<p class="msg">Belum ada planning.</p>'}</div><button class="btn cyan" id="bNext" style="width:100%;margin-top:8px">ISI NEXT DANDORI (tim PPIC)</button>`})()}
    ${(()=>{const mi=(ST.mat||{})[m.id],l=mi&&mi.last;return `<div class="matb"><div class="msg">MATERIAL</div>${l?`Terakhir isi <b>${fkg(l.kg)} kg</b>${l.jenis?' · <b>'+esc(l.jenis)+'</b>':''}${l.lot?' ('+esc(l.lot)+')':''} oleh ${esc(l.by)} · ${ago(l.at)}<br>24 jam: <b>${fkg(mi.kg24)} kg</b> (${mi.n24}× isi)`:'Belum ada catatan isi material.'}</div>`})()}<button class="btn teal" id="bMat" style="width:100%;margin-top:8px">ISI MATERIAL (tim material)</button>
-   ${(()=>{const q=qcOf(m);return `<div class="qcbx"><div class="msg">${q.tri?'HASIL TRIAL (tidak masuk ACTUAL produksi)':'HASIL QC HARI INI (mulai 07.00)'}</div>${qcGrid(q,true)}<div class="msg">${q.last&&q.n?`Cek terakhir ${jam(q.last.at)} oleh ${esc(q.last.by)} · ${q.n}× cek ${q.tri?'trial':'hari ini'}`:q.tri?'Belum ada hasil trial.':'Belum ada cek QC hari ini.'}</div>${q.lanjut&&!q.tri?`<div class="msg">Sisa plan = ${ljTxt(q)}, dihitung dari jam jalan dan CT.</div>`:''}${(t=>t?`<div class="msg qfin">${t}</div>`:'')(finTxt(finOf(m,q),q.tri))}${q.due?`<div class="msg qdue${q.over?' due':''}"><b>${qcDue(q)}</b></div>`:''}</div>`})()}<div class="row" style="margin-top:8px;gap:8px"><button class="btn blue" id="bPlan" style="flex:1">ISI PLAN (setter)</button><button class="btn qcb" id="bQc" style="flex:1">ISI OK / NG (tim QC)</button></div>
+   ${(()=>{const q=qcOf(m);return `<div class="qcbx"><div class="msg">${q.tri?'HASIL TRIAL (tidak masuk ACTUAL produksi)':'HASIL QC HARI INI (mulai 07.00)'}</div>${qcGrid(q,true)}<div class="msg">${q.last&&q.n?`Cek terakhir ${jam(q.last.at)} oleh ${esc(q.last.by)} · ${q.n}× cek ${q.tri?'trial':'hari ini'}`:q.tri?'Belum ada hasil trial.':'Belum ada cek QC hari ini.'}</div>${q.lanjut&&!q.tri?`<div class="msg">Sisa plan = ${ljTxt(q)}, dihitung dari jam jalan dan CT.</div>`:''}${(t=>t?`<div class="msg qfin">${t}</div>`:'')(finTxt(finOf(m,q),q.tri))}${q.due?`<div class="msg qdue${q.over?' due':''}"><b>${qcDue(q)}</b></div>`:''}</div>`})()}<div class="row" style="margin-top:8px;gap:8px"><button class="btn blue" id="bPlan" style="flex:1">ISI PLAN (tim PPIC)</button><button class="btn qcb" id="bQc" style="flex:1">ISI OK / NG (tim QC)</button></div>
    <h3>Riwayat dandori &amp; setting</h3><ul class="hist" id="hist"><li class="msg">Memuat…</li></ul>`;
   $('bDandori').onclick=()=>openDlg(m);if($('bTriK'))$('bTriK').onclick=()=>openDlg(m,s==='tri'?'tend':'tgo');if($('bTrb'))$('bTrb').onclick=()=>openDlg(m,'xstop');if($('bOff'))$('bOff').onclick=()=>openDlg(m,'ostop');$('bMat').onclick=()=>openDlg(m,'mat');$('bNext').onclick=()=>openDlg(m,'next');$('bQc').onclick=()=>openDlg(m,'qc');$('bPlan').onclick=()=>openDlg(m,'plan');if($('bOffD'))$('bOffD').onclick=()=>openDlg(m,'start');
   loadHist(m)}
@@ -841,7 +863,7 @@ function setMode(md){mode=md;const e=ST.machines[cur.id];
   $('nxBox').hidden=md!=='next';if(md==='next')nxForm();
   $('matBox').hidden=md!=='mat';$('qcBox').hidden=md!=='qc'&&md!=='plan';{const pr=pasang(e);$('qOkNg').hidden=md!=='qc'||!!pr;$('qSisi').hidden=md!=='qc'||!pr;['qOkR','qNgR','qOkL','qNgL'].forEach(k=>$(k).value='');if(pr){$('qLR').textContent='RH · '+pr[0]+(e.sisi==='lh'?' (tidak jalan)':'');$('qLL').textContent='LH · '+pr[1]+(e.sisi==='rh'?' (tidak jalan)':'')}$('qPlanL').textContent=pr?'PLAN hari ini PER SISI, RH = LH (pcs)':'PLAN hari ini (pcs)'}$('qPlanW').hidden=md!=='plan';
   if(md==='plan'){const q=qcOf(cur);$('qPlan').value=q.plan!=null&&!q.est?q.plan:'';$('qSum').textContent='';
-    $('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div>${qcGrid(q)}<div class="msg">Tim setter: isi target PLAN produksi mesin ini untuk hari ini (mulai 07.00). ${q.lanjut?`<b>Sekarang ${ljTxt(q)}.</b> Tidak perlu diisi lagi, kecuali plannya berubah.`:'Plan yang belum selesai jam 07.00 dilanjutkan otomatis selama partnya sama. Selama belum diisi, dashboard memakai perkiraan dari CT (tanda ~).'}${!q.sisi?'':e.sisi?' Isi PLAN <b>per sisi</b>. Sekarang hanya '+e.sisi.toUpperCase()+' yang jalan.':' Part RH / LH: isi PLAN <b>per sisi</b>, bukan total. Contoh isi 1.000 = RH 1.000 + LH 1.000.'}${e&&pcs(e)?' Kapasitas: '+jphT(e,1)+' pcs/jam.':''}</div></div>`}
+    $('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div>${qcGrid(q)}<div class="msg">Tim PPIC: isi target PLAN produksi mesin ini untuk hari ini (mulai 07.00). ${q.lanjut?`<b>Sekarang ${ljTxt(q)}.</b> Tidak perlu diisi lagi, kecuali plannya berubah.`:'Plan yang belum selesai jam 07.00 dilanjutkan otomatis selama partnya sama. Selama belum diisi, dashboard memakai perkiraan dari CT (tanda ~).'}${!q.sisi?'':e.sisi?' Isi PLAN <b>per sisi</b>. Sekarang hanya '+e.sisi.toUpperCase()+' yang jalan.':' Part RH / LH: isi PLAN <b>per sisi</b>, bukan total. Contoh isi 1.000 = RH 1.000 + LH 1.000.'}${e&&pcs(e)?' Kapasitas: '+jphT(e,1)+' pcs/jam.':''}</div></div>`}
   if(md==='qc'){const q=qcOf(cur);$('qOk').value='';$('qNg').value='';$('qPlan').value=q.plan!=null&&!q.est?q.plan:'';$('qSum').textContent='';
     $('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div>${qcGrid(q)}<div class="msg">${q.last&&q.n?`Cek terakhir ${jam(q.last.at)} oleh ${esc(q.last.by)}.`:q.tri?'Belum ada hasil trial.':'Belum ada cek QC hari ini.'} ${q.tri?'<b>Mesin sedang TRIAL:</b> hasil ini dicatat sebagai trial, tidak masuk ACTUAL produksi. ':''}Periode cek ini: <b>${slotQc(new Date().toISOString())}</b>. Tim QC: isi jumlah <b>OK</b> dan <b>NG</b>${q.sisi?' <b>RH dan LH terpisah</b>':''} selama 2 jam ini. Actual = OK + NG, dijumlah otomatis.</div></div>`}
   if(md==='mat'){const mi=(ST.mat||{})[cur.id],l=mi&&mi.last;$('mKg').value='';$('mLot').value='';matOpts(l&&l.jenis);$('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div><div class="msg" style="margin-top:6px">${l?`Terakhir isi ${fkg(l.kg)} kg oleh ${esc(l.by)} · ${ago(l.at)}`:'Belum ada catatan isi material.'}</div><div class="msg" style="margin-top:6px">Tim material: isi berat material yang dimasukkan (kg), lalu SIMPAN. Status mesin tidak berubah.</div></div>`}
@@ -957,10 +979,9 @@ async function cekPin(){const pin=$('dPin').value.trim(),q=++pinSeq;$('pinMsg').
     if(!r.ok)return;
     const PR={dandori:'tim dandori',setter:'tim setter',both:'dandori + setter',material:'tim material',qc:'tim QC',ppic:'tim PPIC',ppicdan:'PPIC + dandori',admin:'admin'};
     if(j.peran==='material'&&mode!=='mat'){stopCam();setMode('mat');return}
-    if(j.peran==='ppic'&&mode!=='next'){stopCam();setMode('next');return}
+    if(j.peran==='ppic'&&mode!=='next'&&mode!=='plan'){stopCam();setMode('next');return}
     if(j.peran==='qc'&&mode!=='qc'){stopCam();setMode('qc');return}
-    if((j.peran==='setter'||j.peran==='both')&&mode==='qc'){stopCam();setMode('plan');return}
-    const salah=(j.peran==='ppicdan'&&!['next','start','finish'].includes(mode))||(mode==='next'&&j.peran!=='ppic'&&j.peran!=='ppicdan'&&j.peran!=='admin')||(mode==='mat'&&j.peran!=='material'&&j.peran!=='admin')||(mode==='qc'&&j.peran!=='qc'&&j.peran!=='admin')||(mode==='plan'&&!['setter','both','admin'].includes(j.peran))||(j.peran==='dandori'&&(mode==='sstart'||mode==='sfinish'))||(j.peran==='setter'&&(mode==='start'||mode==='finish'))||(j.peran==='dandori'&&/^[xot]/.test(mode));
+    const salah=(j.peran==='ppicdan'&&!['next','plan','start','finish'].includes(mode))||(mode==='next'&&j.peran!=='ppic'&&j.peran!=='ppicdan'&&j.peran!=='admin')||(mode==='mat'&&j.peran!=='material'&&j.peran!=='admin')||(mode==='qc'&&j.peran!=='qc'&&j.peran!=='admin')||(mode==='plan'&&!['ppic','ppicdan','admin'].includes(j.peran))||(j.peran==='dandori'&&(mode==='sstart'||mode==='sfinish'))||(j.peran==='setter'&&(mode==='start'||mode==='finish'))||(j.peran==='dandori'&&/^[xot]/.test(mode));
     $('pinMsg').innerHTML='✓ Tercatat atas nama <b>'+esc(j.nama)+'</b> ('+(PR[j.peran]||'')+') · bukan Anda? hapus lalu ketik PIN Anda'+(salah?'<br><span style="color:var(--stop)">Langkah ini bukan untuk '+(PR[j.peran]||'')+'.</span>':'')}catch{}}
 $('dPin').addEventListener('input',()=>{clearTimeout(pinT);pinT=setTimeout(cekPin,400)});
 
@@ -997,27 +1018,56 @@ async function loadLog(){try{const r=await fetch(API+'?log='+$('lgDays').value,{
   catch{$('lgTb').innerHTML='<tr><td colspan="12" class="msg">Log dandori tidak bisa dimuat (cek koneksi).</td></tr>'}}
 $('lgDays').onchange=loadLog;
 /* ---------- dropdown jenis material ---------- */
-function matOpts(last){const A=ST.matlist||[],L=A.filter(x=>!/^#/.test(x)),sel=$('mJenis');let h='',g=false;
+function matOpts(last,p='m'){const A=ST.matlist||[],L=A.filter(x=>!/^#/.test(x)),sel=$(p+'Jenis');let h='',g=false;
   // baris diawali # = judul grup dropdown
   A.forEach(x=>{if(/^#/.test(x)){h+=(g?'</optgroup>':'')+`<optgroup label="${esc(x.replace(/^#+\s*/,''))}">`;g=true}else h+=`<option>${esc(x)}</option>`});if(g)h+='</optgroup>';
   sel.innerHTML=(L.length?'<option value="">– pilih jenis material –</option>':'')+h+'<option value="__lain">Lain-lain (ketik sendiri)</option>';
-  sel.value=last&&L.includes(last)?last:L.length?'':'__lain';$('mJenisL').value=last&&!L.includes(last)?last:'';$('mJenisLW').hidden=sel.value!=='__lain'}
+  sel.value=last&&L.includes(last)?last:L.length?'':'__lain';$(p+'JenisL').value=last&&!L.includes(last)?last:'';$(p+'JenisLW').hidden=sel.value!=='__lain'}
 $('qPlan').addEventListener('input',()=>{if(!cur||mode!=='plan')return;const v=+$('qPlan').value,f=v>0?finOf(cur,qcOf(cur),v):null;$('qSum').innerHTML=(v>0&&pasang(ST.machines[cur.id])?`RH <b>${fn(v)}</b> + LH <b>${fn(v)}</b> = total ${fn(2*v)} pcs<br>`:'')+finTxt(f,!!(ST.machines[cur.id]||{}).trial)});
 ['qOkR','qNgR','qOkL','qNgL'].forEach(id=>$(id).addEventListener('input',()=>{if(!cur)return;const q=qcOf(cur),v=k=>+$(k).value||0,R=v('qOkR')+v('qNgR'),L=v('qOkL')+v('qNgL');$('qSum').innerHTML=(R||L)&&q.sisi?`Cek ini: actual RH <b>${fn(R)}</b> · LH <b>${fn(L)}</b> pcs<br>Total ${q.tri?'trial':'hari ini'} jadi RH <b>${fn(q.sisi[0].act+R)}</b> · LH <b>${fn(q.sisi[1].act+L)}</b>`:''}));
 ['qOk','qNg'].forEach(id=>$(id).addEventListener('input',()=>{if(!cur)return;const q=qcOf(cur),ok=+$('qOk').value||0,ng=+$('qNg').value||0;$('qSum').innerHTML=ok||ng?`Cek ini: actual <b>${fn(ok+ng)}</b> pcs · total ${q.tri?'trial':'hari ini'} jadi <b>${fn(q.act+ok+ng)}</b> (OK ${fn(q.ok+ok)} · NG ${fn(q.ng+ng)})`:''}));
 $('mJenis').onchange=()=>{$('mJenisLW').hidden=$('mJenis').value!=='__lain';if(!$('mJenisLW').hidden)$('mJenisL').focus()};
+/* ---------- koreksi salah input (material / QC) ---------- */
+let KOR=null;const korCsv=x=>(x.kor||[]).map(k=>k.t+' ('+k.by+', '+tgl(k.at)+' '+jam(k.at)+')').join(' | ');
+const korCell=(x,log)=>'<td class="ked">'+(log==='mat'||x.ok||x.ng||x.batal?'<button type="button" class="btn alt small" data-kor="'+esc(x.machine+'|'+x.at)+'">Edit</button>':'')+'</td>';
+const korNote=x=>{const k=(x.kor||[]).slice(-1)[0];return k?'<span class="kn">'+(x.batal?'DIBATALKAN':'Dikoreksi')+': '+esc(k.t)+' · '+esc(k.by)+', '+tgl(k.at)+' '+jam(k.at)+'</span>':''};
+function korBuka(log,k){const [id,at]=k.split('|'),x=(log==='qc'?QLOG:MLOG).find(r=>r.machine===id&&r.at===at);if(!x)return;KOR={log,x};
+  $('kTitle').textContent=log==='qc'?'Koreksi hasil QC':'Koreksi isi material';
+  $('kSub').innerHTML='<b>'+esc(mcCode(id))+'</b>'+(x.code?' · '+esc(x.code):'')+' · '+tgl(at)+' '+jam(at)+' · diisi oleh <b>'+esc(x.by)+'</b>'+(x.trial?' · TRIAL':'')+((x.kor||[]).length?'<br>Riwayat koreksi:<br>'+x.kor.map(c=>esc(c.t)+' ('+esc(c.by)+', '+tgl(c.at)+' '+jam(c.at)+')').join('<br>'):'');
+  $('kMat').style.display=log==='mat'?'grid':'none';$('kQc').style.display=log==='qc'?'grid':'none';
+  if(log==='mat'){matOpts(x.jenis,'k');$('kKg').value=x.batal?'':x.kg;$('kLot').value=x.lot||''}
+  else{$('kSisi').style.display=x.rh?'grid':'none';$('kOkNg').style.display=x.rh?'none':'';const v=n=>x.batal?'':n;
+    if(x.rh){$('kOkR').value=v(x.rh.ok);$('kNgR').value=v(x.rh.ng);$('kOkL').value=v(x.lh.ok);$('kNgL').value=v(x.lh.ng)}else{$('kOk').value=v(x.ok);$('kNg').value=v(x.ng)}}
+  $('kBatal').hidden=!!x.batal;$('kErr').textContent='';$('kPin').value=localStorage.getItem('dandoriPin')||'';$('kor').showModal()}
+async function korKirim(batal){const {log,x}=KOR,er=t=>{$('kErr').textContent=t},pin=$('kPin').value.trim();er('');
+  let d;if(batal)d={batal:true};
+  else if(log==='mat'){const kg=+$('kKg').value,s=$('kJenis').value,jenis=(s==='__lain'?$('kJenisL').value:s).trim();if(!(kg>0))return er('Isi berat material (kg).');if(!jenis)return er('Pilih jenis material.');d={kg,jenis,lot:$('kLot').value.trim()}}
+  else{const n=i=>$(i).value.trim()===''?0:+$(i).value;d=x.rh?{rh:{ok:n('kOkR'),ng:n('kNgR')},lh:{ok:n('kOkL'),ng:n('kNgL')}}:{ok:n('kOk'),ng:n('kNg')};
+    const A=x.rh?[d.rh.ok,d.rh.ng,d.lh.ok,d.lh.ng]:[d.ok,d.ng];if(!A.every(v=>Number.isInteger(v)&&v>=0))return er('OK dan NG harus angka bulat (boleh 0).');
+    if(!A.some(v=>v))return er('OK dan NG kosong. Kalau input ini salah semua, tekan Batalkan input ini.')}
+  if(!pin)return er('Isi PIN pribadi Anda.');
+  if(batal&&!confirm('Batalkan input ini?\n\n'+mcCode(x.machine)+' · '+jam(x.at)+' · '+(log==='mat'?fkg(x.kg)+' kg '+(x.jenis||''):'OK '+fn(x.ok)+' / NG '+fn(x.ng))+'\n\nAngkanya tidak dihitung lagi, tapi catatannya tetap ada.'))return;
+  $('kSave').disabled=$('kBatal').disabled=true;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({machine:x.machine,koreksi:{log,at:x.at,...d},pin})});const j=await r.json().catch(()=>({}));
+    if(!r.ok){er(j.error||('Gagal menyimpan ('+r.status+')'));return}
+    localStorage.setItem('dandoriPin',pin);delete(log==='mat'?PENDM:PENDQ)[x.machine];$('kor').close();await Promise.all([load(),log==='mat'?loadMat():loadQc()])}
+  catch{er('Tidak ada koneksi ke server. Coba lagi.')}
+  finally{$('kSave').disabled=$('kBatal').disabled=false}}
+$('kSave').onclick=()=>korKirim(false);$('kBatal').onclick=()=>korKirim(true);$('kTutup').onclick=()=>$('kor').close();
+$('kor').querySelector('form').addEventListener('submit',e=>{e.preventDefault();korKirim(false)});
+$('kJenis').onchange=()=>{$('kJenisLW').hidden=$('kJenis').value!=='__lain'};
 /* ---------- log isi material ---------- */
 let MLOG=[];
 async function loadMat(){try{const r=await fetch(API+'?matlog='+$('mlDays').value,{cache:'no-store'});if(!r.ok)throw 0;MLOG=(await r.json()).log||[];
     const tot=MLOG.reduce((a,x)=>a+(+x.kg||0),0),per={};MLOG.forEach(x=>per[x.machine]=(per[x.machine]||0)+(+x.kg||0));
-    const top=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,5),pj={};MLOG.forEach(x=>{const k=x.jenis||'(tanpa jenis)';pj[k]=(pj[k]||0)+(+x.kg||0)});
-    $('mlSum').innerHTML=MLOG.length?`<b>${MLOG.length}×</b> isi · total <b>${fkg(tot)} kg</b> · terbanyak: `+top.map(([id,k])=>`<b>${esc(mcCode(id))}</b> ${fkg(k)} kg`).join(' · ')+'<br>Per jenis: '+Object.entries(pj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<b>${esc(k)}</b> ${fkg(v)} kg`).join(' · '):'Belum ada isi material di periode ini.';
-    $('mlTb').innerHTML=MLOG.map(x=>`<tr data-id="${esc(x.machine)}"><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.code)||'–'}</td><td class="n"><b>${fkg(x.kg)}</b></td><td>${esc(x.jenis)||'–'}</td><td>${esc(x.lot)||'–'}</td><td>${esc(x.by)}</td></tr>`).join('')||'<tr><td colspan="8" class="msg">Belum ada data.</td></tr>'}
-  catch{$('mlTb').innerHTML='<tr><td colspan="8" class="msg">Log material tidak bisa dimuat (cek koneksi).</td></tr>'}}
+    const top=Object.entries(per).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5),pj={};MLOG.forEach(x=>{if(x.batal)return;const k=x.jenis||'(tanpa jenis)';pj[k]=(pj[k]||0)+(+x.kg||0)});
+    $('mlSum').innerHTML=MLOG.length?`<b>${MLOG.filter(x=>!x.batal).length}×</b> isi · total <b>${fkg(tot)} kg</b> · terbanyak: `+top.map(([id,k])=>`<b>${esc(mcCode(id))}</b> ${fkg(k)} kg`).join(' · ')+'<br>Per jenis: '+Object.entries(pj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<b>${esc(k)}</b> ${fkg(v)} kg`).join(' · '):'Belum ada isi material di periode ini.';
+    $('mlTb').innerHTML=MLOG.map(x=>`<tr data-id="${esc(x.machine)}"${x.batal?' class="btl"':''}><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.code)||'–'}</td><td class="n"><b>${fkg(x.kg)}</b></td><td>${esc(x.jenis)||'–'}</td><td>${esc(x.lot)||'–'}</td><td>${esc(x.by)}${korNote(x)}</td>${korCell(x,'mat')}</tr>`).join('')||'<tr><td colspan="9" class="msg">Belum ada data.</td></tr>'}
+  catch{$('mlTb').innerHTML='<tr><td colspan="9" class="msg">Log material tidak bisa dimuat (cek koneksi).</td></tr>'}}
 $('mlDays').onchange=loadMat;
-$('mlTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
+$('mlTb').addEventListener('click',e=>{const k=e.target.closest('[data-kor]');if(k)return korBuka('mat',k.dataset.kor);const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 $('mlCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='\ufeffTanggal;Jam;Mesin;Part jalan;Berat (kg);Jenis material;Lot / keterangan;Diisi oleh\n'+MLOG.map(x=>[new Date(x.at).toLocaleDateString('id-ID'),jam(x.at),mcCode(x.machine),x.code,String(x.kg).replace('.',','),x.jenis,x.lot,x.by].map(q).join(';')).join('\n');
+  const csv='\ufeffTanggal;Jam;Mesin;Part jalan;Berat (kg);Jenis material;Lot / keterangan;Diisi oleh;Koreksi\n'+MLOG.map(x=>[new Date(x.at).toLocaleDateString('id-ID'),jam(x.at),mcCode(x.machine),x.code,String(x.kg).replace('.',','),x.jenis,x.lot,x.by,korCsv(x)].map(q).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='isi-material-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
 loadMat();setInterval(loadMat,5*60000);
 /* ---------- log hasil QC ---------- */
@@ -1026,12 +1076,12 @@ async function loadQc(){try{const r=await fetch(API+'?qclog='+$('qlDays').value,
     const QP=QLOG.filter(x=>!x.trial),QT=QLOG.filter(x=>x.trial),ok=QP.reduce((a,x)=>a+(+x.ok||0),0),ng=QP.reduce((a,x)=>a+(+x.ng||0),0),per={};QP.forEach(x=>per[x.machine]=(per[x.machine]||0)+(+x.ng||0));
     const top=Object.entries(per).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
     $('qlSum').innerHTML=QLOG.length?`<b>${QP.filter(x=>x.ok||x.ng).length}×</b> cek · actual <b>${fn(ok+ng)}</b> pcs · OK <b>${fn(ok)}</b> · NG <b style="color:var(--stop)">${fn(ng)}</b> (${ok+ng?(ng/(ok+ng)*100).toLocaleString('id-ID',{maximumFractionDigits:2}):0}%)`+(top.length?'<br>NG terbanyak: '+top.map(([id,k])=>`<b>${esc(mcCode(id))}</b> ${fn(k)}`).join(' · '):'')+(QT.length?`<br><b style="color:#d6249a">Trial</b> (terpisah): OK <b>${fn(QT.reduce((a,x)=>a+x.ok,0))}</b> · NG <b>${fn(QT.reduce((a,x)=>a+x.ng,0))}</b>`:''):'Belum ada cek QC di periode ini.';
-    $('qlTb').innerHTML=QLOG.map(x=>`<tr data-id="${esc(x.machine)}"><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td>${slotQc(x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.code)||'–'}${x.trial?' <span class="pill tri">Trial</span>':''}</td><td class="n">${fn(x.ok)}${rl(x,s=>s.ok)}</td><td class="n"${x.ng?' style="color:var(--stop);font-weight:700"':''}>${fn(x.ng)}${rl(x,s=>s.ng)}</td><td class="n"><b>${fn(x.ok+x.ng)}</b>${rl(x,s=>s.ok+s.ng)}</td><td class="n">${x.plan==null?'–':fn(x.plan)}</td><td>${esc(x.by)}</td></tr>`).join('')||'<tr><td colspan="10" class="msg">Belum ada data.</td></tr>'}
-  catch{$('qlTb').innerHTML='<tr><td colspan="10" class="msg">Log QC tidak bisa dimuat (cek koneksi).</td></tr>'}}
+    $('qlTb').innerHTML=QLOG.map(x=>`<tr data-id="${esc(x.machine)}"${x.batal?' class="btl"':''}><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td>${slotQc(x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.code)||'–'}${x.trial?' <span class="pill tri">Trial</span>':''}</td><td class="n">${fn(x.ok)}${rl(x,s=>s.ok)}</td><td class="n"${x.ng?' style="color:var(--stop);font-weight:700"':''}>${fn(x.ng)}${rl(x,s=>s.ng)}</td><td class="n"><b>${fn(x.ok+x.ng)}</b>${rl(x,s=>s.ok+s.ng)}</td><td class="n">${x.plan==null?'–':fn(x.plan)}</td><td>${esc(x.by)}${korNote(x)}</td>${korCell(x,'qc')}</tr>`).join('')||'<tr><td colspan="11" class="msg">Belum ada data.</td></tr>'}
+  catch{$('qlTb').innerHTML='<tr><td colspan="11" class="msg">Log QC tidak bisa dimuat (cek koneksi).</td></tr>'}}
 $('qlDays').onchange=loadQc;
-$('qlTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
+$('qlTb').addEventListener('click',e=>{const k=e.target.closest('[data-kor]');if(k)return korBuka('qc',k.dataset.kor);const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 $('qlCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='\ufeffTanggal;Jam;Periode 2 jam;Hari produksi;Mesin;Part jalan;OK;NG;Actual;Plan;Diisi oleh;OK RH;NG RH;OK LH;NG LH;Trial\n'+QLOG.map(x=>[new Date(x.at).toLocaleDateString('id-ID'),jam(x.at),slotQc(x.at),x.day,mcCode(x.machine),x.code,x.ok,x.ng,x.ok+x.ng,x.plan??'',x.by,...(x.rh?[x.rh.ok,x.rh.ng,x.lh.ok,x.lh.ng]:['','','','']),x.trial?'TRIAL':''].map(q).join(';')).join('\n');
+  const csv='\ufeffTanggal;Jam;Periode 2 jam;Hari produksi;Mesin;Part jalan;OK;NG;Actual;Plan;Diisi oleh;OK RH;NG RH;OK LH;NG LH;Trial;Koreksi\n'+QLOG.map(x=>[new Date(x.at).toLocaleDateString('id-ID'),jam(x.at),slotQc(x.at),x.day,mcCode(x.machine),x.code,x.ok,x.ng,x.ok+x.ng,x.plan??'',x.by,...(x.rh?[x.rh.ok,x.rh.ng,x.lh.ok,x.lh.ng]:['','','','']),x.trial?'TRIAL':'',korCsv(x)].map(q).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hasil-qc-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
 loadQc();setInterval(loadQc,5*60000);
 /* ---------- slide layar TV: semua / mesin lama / mesin baru / bergantian ---------- */
@@ -1070,7 +1120,7 @@ $('admMatSave').onclick=async()=>{$('admErr').textContent='';
   try{const j=await admCall({admin:'matlist',list:$('admMat').value.split(/[\r\n\t;]+/)});$('admMat').value=j.matlist.join('\n');ST.matlist=j.matlist;$('admErr').innerHTML='<span style="color:var(--run)">✓ Daftar material tersimpan · '+j.matlist.length+' jenis</span>'}
   catch(e){$('admErr').textContent=e.message}};
 load().then(route);loadLog();
-setInterval(()=>{if(!dlg.open)load()},POLL);setInterval(loadLog,60000);
+setInterval(()=>{if(!dlg.open&&!$('kor').open)load()},POLL);setInterval(loadLog,60000);
 }
 </script>
 <footer style="padding:18px max(4vw,16px);font:14px Inter,system-ui,sans-serif;color:#7a8580;border-top:1px solid rgba(127,127,127,.25)">© PT Kitada Manufacturing Indonesia · Layout mesin injeksi dan simulasi gantry</footer>
