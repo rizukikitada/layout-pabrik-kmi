@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Checksheet Supply Material · PT Kitada Manufacturing Indonesia</title>
+<title>Cetak checksheet · PT Kitada Manufacturing Indonesia</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eeeb,#0f1513);--ink:light-dark(#0f1714,#e6efeb);--mute:light-dark(#56635e,#9db0a8);--line:light-dark(#c5d0ca,#33433c);--stop:#e5484d}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .alat{max-width:1200px;margin:0 auto;padding:20px max(3vw,14px) 8px}
 h1{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 14px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-label{display:grid;gap:4px;font-size:14px;color:var(--mute);flex:1 1 150px;max-width:240px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);flex:1 1 150px;max-width:240px}label.lb{flex:2 1 280px;max-width:360px}
 input,select{font:16px Inter,system-ui,sans-serif;padding:10px 12px;min-height:48px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .btn{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:12px 22px;border-radius:10px;border:1px solid #00463c;background:#00463c;color:#fff;cursor:pointer}
 .btn:disabled{opacity:.5}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fd1a8;outline-offset:2px}
@@ -46,8 +46,9 @@ input,select{font:16px Inter,system-ui,sans-serif;padding:10px 12px;min-height:4
 <a href="simulasi-gantry.html" style="color:#e6f5c8">Simulasi MC 1 &amp; MC (3)</a>
 <a href="panduan.html" style="color:#e6f5c8">Panduan</a></span></nav>
 <div class="alat">
-  <h1>Checksheet Supply Material (KMI-ENG-FR-010)</h1>
+  <h1>Cetak checksheet</h1>
   <div class="row">
+    <label class="lb">Form<select id="form"><option value="material">Supply Material (KMI-ENG-FR-010)</option><option value="dandori">Dandori Mold (KMI-ENG-FR-011)</option></select></label>
     <label>Dari tanggal<input type="date" id="dari"></label>
     <label>Sampai tanggal<input type="date" id="sampai"></label>
     <label>Mesin<select id="mesin"><option value="">Semua mesin</option></select></label>
@@ -71,36 +72,39 @@ const D=[
  ['11','E','MC 560',560,'Kolom kanan',551.5,309,9.0,2.3,0],['5','N','MC 1000',1000,'Kolom kanan',540,203,9.8,3.1,0]
 ];
 const PROJ={"M015C001/M016C001":"4L45","M015C011/M016C011":"4L45","M015C021/M016C021":"4L45","M015C031/M016C031":"4L45","M015C041/M016C041":"4L45","M015C051/M016C051":"4L45","M015C061/M016C061":"4L45","M015C071/M016C071":"4L45","M015C081":"4L45","M015C091":"4L45","M015C101":"4L45","M015C102":"4L45","M015C161/M016C161":"4L45","M015C191/M016C191":"4L45","M031Y001/M032Y001":"5H45","M035C00A/M035C00B":"5H45","M035C01A":"5H45","M035C02A":"5H45","M035C03A":"5H45","M035C04A":"5H45","M035C051":"5H45","M035C061":"5H45","M035C101":"5H45","M035C111":"5H45","M035C121":"5H45","M035C700":"5H45","M035Y010":"5H45","M051C081":"5H45","M071Y001":"5H45","M072Y001":"5H45","M081C810":"5J45","M081W710":"5J45","M082W710":"5J45","M081Y011/M082Y011":"5J45","M085C011/M086C011":"5J45","M085C101":"5J45","M085C102":"5J45","M085C181/M086C181":"5J45","M085C191/M086C191":"5J45","M087C001/M088C001":"5J45","M087Z111":"5J45","M081C801":"5J45","M081C710":"5J45","M081C804":"5J45","M081C815":"5J45","M081C805":"5J45","M081C802":"5J45","M081C803":"5J45","M095C211/M096C211":"5P45V","M095C201":"5P45V","M091C110/M092C110":"5P45","M095C021/M096C021":"5P45","M095C041/M096C041":"5P45","M092Y001":"5P45","M091C210/M092C210":"5P45","M091Y061/M092Y061":"5P45V","M095C011/M096C011":"5P45","M095C031/M096C031":"5P45","M096C071":"5P45","M095C051/M096C051":"5P45","M095C06A/M096C06A":"5P45","M095C141/M096C141":"5P45","M095C091":"5P45","M095C131/M096C131":"5P45","M095C001/M096C001":"5P45","M091Y051/M092Y051":"5P45V","M095C111":"5P45","M095C101":"5P45","M095C08A":"5P45","M095C16A":"5P45","M095C151/M096C151":"5P45","M091C101/M092C101":"5P45","M092C010":"5P45","M091C111/M092C111":"5P45","M095C121/M096C121":"5P45"};
-const $=i=>document.getElementById(i),API='/.netlify/functions/status',FORM='form/kmi-eng-fr-010.svg';
+const $=i=>document.getElementById(i),API='/.netlify/functions/status';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* posisi garis kolom form (pt, A4 mendatar) */
-const X={tgl:[35.3,79.7],model:[79.7,121],part:[121,193.2],nama:[193.2,259],grade:[259,352.2],lot:[352.2,449.2],start:[449.2,511.1],finish:[511.1,573.1],kg:[573.1,636.4],pic:[636.4,703.4],ket:[703.4,827.3]},Y0=112.1,TB=19.21;
+/* posisi garis kolom tiap form (pt, sesuai viewBox gambar form di folder form/) */
+const FORMS={material:{judul:'Checksheet Supply Material',svg:'form/kmi-eng-fr-010.svg',vb:'0 0 841.92 595.2',log:'matlog',susun,kosong:'isi material',f:6,fj:7.68,mesin:[91.7,72.3],ton:[313.8,72.3],hal:[760,57.4,7.4],Y0:112.1,TB:19.21,X:{tgl:[35.3,79.7],model:[79.7,121],part:[121,193.2],nama:[193.2,259],grade:[259,352.2],lot:[352.2,449.2],start:[449.2,511.1],finish:[511.1,573.1],kg:[573.1,636.4],pic:[636.4,703.4],ket:[703.4,827.3]}},
+dandori:{judul:'Checksheet Dandori Mold',svg:'form/kmi-eng-fr-011.svg',vb:'-21.81 -15.11 825.41 583.53',log:'log',susun:susunDandori,kosong:'dandori',f:6.6,fj:6.96,mesin:[53.9,49.4],ton:[305.1,49.4],hal:[683.3,34.9,8.16],Y0:79.4,TB:20.42,X:{tgl:[29.9,123.2],part:[123.2,236],model:[236,337.9],start:[337.9,429.6],finish:[429.6,521.3],pic:[521.3,590.1],ket:[590.1,774.1]}}};
+let F=FORMS.material;
 const ton=id=>{const r=D.find(m=>+m[0]===+/\d+$/.exec(id)[0]&&(m[1]==='N')===/-n\d+$/.test(id));return r&&r[3]};
 const uk=document.createElement('canvas').getContext('2d');uk.font='60px Arial,Helvetica,sans-serif';const lebar=t=>uk.measureText(t).width/10;
 /* teks di tengah sel; kalau kepanjangan: 2 baris, lalu diperkecil */
 function sel(t,[a,b],y){t=String(t??'').trim();if(!t)return'';const w=b-a-3;let L=[t];
-  if(lebar(t)>w){const p=[...t.matchAll(/[\s/]+/g)].map(m=>m.index+(m[0]==='/'?1:0)),c=p.sort((m,n)=>Math.abs(m-t.length/2)-Math.abs(n-t.length/2))[0];if(c)L=[t.slice(0,c).trim(),t.slice(c).trim()]}
-  const f=Math.min(6,...L.map(l=>6*w/lebar(l)));
-  return L.map((l,i)=>`<text x="${(a+b)/2}" y="${(y+TB/2+f*.35+(i-(L.length-1)/2)*7).toFixed(2)}" font-size="${f.toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}
-const lembar=l=>`<section class="lembar" aria-label="${esc(l.nama)}"><img src="${FORM}" alt=""><svg viewBox="0 0 841.92 595.2"><text x="91.7" y="72.3" font-size="7.68">${esc(l.mesin)}</text><text x="313.8" y="72.3" font-size="7.68">${esc(l.ton)}</text><text x="760" y="57.4" font-size="7.4">${l.hal}-${l.dari}</text>${l.baris.map((r,i)=>Object.keys(X).map(k=>sel(k==='kg'?r.kg.toLocaleString('id-ID'):r[k],X[k],Y0+i*TB)).join('')).join('')}</svg></section>`;
-let LOG=[],hari=0,seq=0;
+  if(lebar(t)*F.f/6>w){const p=[...t.matchAll(/[\s/]+/g)].map(m=>m.index+(m[0]==='/'?1:0)),c=p.sort((m,n)=>Math.abs(m-t.length/2)-Math.abs(n-t.length/2))[0];if(c)L=[t.slice(0,c).trim(),t.slice(c).trim()]}
+  const f=Math.min(F.f,...L.map(l=>F.f*w/lebar(l)/(F.f/6)));
+  return L.map((l,i)=>`<text x="${(a+b)/2}" y="${(y+F.TB/2+f*.35+(i-(L.length-1)/2)*7).toFixed(2)}" font-size="${f.toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}
+const lembar=l=>`<section class="lembar" aria-label="${esc(l.nama)}"><img src="${F.svg}" alt=""><svg viewBox="${F.vb}"><text x="${F.mesin[0]}" y="${F.mesin[1]}" font-size="${F.fj}">${esc(l.mesin)}</text><text x="${F.ton[0]}" y="${F.ton[1]}" font-size="${F.fj}">${esc(l.ton)}</text><text x="${F.hal[0]}" y="${F.hal[1]}" font-size="${F.hal[2]}" class="hal">${F===FORMS.material?'':': '}${l.hal}-${l.dari}</text>${l.baris.map((r,i)=>Object.keys(F.X).map(k=>sel(k==='kg'?r.kg.toLocaleString('id-ID'):r[k],F.X[k],F.Y0+i*F.TB)).join('')).join('')}</svg></section>`;
+const DATA={material:[[],0],dandori:[[],0]};let seq=0; // [catatan, jumlah hari yang sudah dimuat]
 const hariIni=()=>wib(new Date().toISOString()).iso,geser=(t,n)=>new Date(Date.parse(t)+n*864e5).toISOString().slice(0,10);
 function gambar(){const a=$('dari').value,b=$('sampai').value,m=$('mesin').value;
-  const S=susun(LOG,{dari:a,sampai:b,ton,model:c=>PROJ[c]||''}),ids=[...new Set(S.map(l=>l.mesin))];
+  const S=F.susun(DATA[$('form').value][0],{dari:a,sampai:b,ton,model:c=>PROJ[c]||''}),ids=[...new Set(S.map(l=>l.mesin))];
   $('mesin').innerHTML='<option value="">Semua mesin</option>'+ids.concat(m&&!ids.includes(m)?[m]:[]).map(i=>`<option${i===m?' selected':''}>${esc(i)}</option>`).join('');
-  const L=m?S.filter(l=>l.mesin===m):S,n=L.reduce((s,l)=>s+l.baris.length,0),kg=L.reduce((s,l)=>s+l.baris.reduce((c,r)=>c+r.kg,0),0);
+  const L=m?S.filter(l=>l.mesin===m):S,n=L.reduce((s,l)=>s+l.baris.length,0),kg=L.reduce((s,l)=>s+l.baris.reduce((c,r)=>c+(r.kg||0),0),0);
   $('hal').innerHTML=L.map(lembar).join('');$('cetak').disabled=!L.length;$('info').className='';
-  $('info').textContent=L.length?`${L.length} lembar · ${n} baris · ${kg.toLocaleString('id-ID',{maximumFractionDigits:1})} kg. Kertas A4 mendatar, skala 100%, tanpa margin.`:'Tidak ada data isi material di tanggal ini.'}
-async function muat(){const a=$('dari').value,b=$('sampai').value;if(!a||!b)return;const q=++seq;
+  $('info').textContent=L.length?`${L.length} lembar · ${n} baris${F===FORMS.material?` · ${kg.toLocaleString('id-ID',{maximumFractionDigits:1})} kg`:''}. Kertas A4 mendatar, skala 100%, tanpa margin.`:`Tidak ada data ${F.kosong} di tanggal ini.`}
+async function muat(){const fm=$('form').value,d=DATA[fm];F=FORMS[fm];document.title=F.judul;const a=$('dari').value,b=$('sampai').value;if(!a||!b)return;const q=++seq;
   if(a>b){$('info').className='err';$('info').textContent='Tanggal "Dari" harus sebelum "Sampai".';$('hal').innerHTML='';$('cetak').disabled=true;return}
   const h=Math.min(92,Math.max(2,Math.round((Date.parse(hariIni())-Date.parse(a))/864e5)+2));
-  if(h>hari){$('info').className='';$('info').textContent='Memuat data…';$('cetak').disabled=true;
-    try{const r=await fetch(API+'?matlog='+h,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(q!==seq)return;LOG=j.log||[];hari=h}
+  if(h>d[1]){$('info').className='';$('info').textContent='Memuat data…';$('cetak').disabled=true;
+    try{const r=await fetch(API+`?${F.log}=${h}`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(q!==seq)return;d[0]=j.log||[];d[1]=h}
     catch{if(q!==seq)return;$('hal').innerHTML='';$('info').className='err';$('info').textContent='Data tidak bisa dimuat. Cek koneksi internet, lalu refresh.';return}}
   gambar()}
 const n=Math.min(92,Math.max(1,+new URLSearchParams(location.search).get('hari')||7));
 $('sampai').value=$('sampai').max=$('dari').max=hariIni();$('dari').value=geser(hariIni(),1-n);
-$('dari').onchange=$('sampai').onchange=muat;$('mesin').onchange=gambar;
+if(FORMS[new URLSearchParams(location.search).get('form')])$('form').value=new URLSearchParams(location.search).get('form');
+$('form').onchange=()=>{$('mesin').value='';muat()};$('dari').onchange=$('sampai').onchange=muat;$('mesin').onchange=gambar;
 $('cetak').onclick=async()=>{await Promise.all([...document.querySelectorAll('.lembar img')].map(i=>i.decode().catch(()=>{})));print()};
 muat();
 }
