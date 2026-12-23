@@ -973,7 +973,11 @@ const SHEETS=['mesin','dandori','material','qc'];
 function setSheet(v){if(!SHEETS.includes(v))v='mesin';localStorage.setItem('dashSheet',v);SHEETS.forEach(k=>{const on=k===v;$('shp-'+k).hidden=!on;$('sh-'+k).setAttribute('aria-selected',on);$('sh-'+k).tabIndex=on?0:-1})}
 $('shs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSheet(b.dataset.s)});
 $('shs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=SHEETS.indexOf(document.activeElement.dataset.s),k=SHEETS[(i+d+4)%4];setSheet(k);$('sh-'+k).focus()});
-{const q=new URLSearchParams(location.search).get('sheet');setSheet(q||localStorage.getItem('dashSheet'));if(q)setTimeout(()=>$('shs').scrollIntoView({block:'start'}),1200)}
+{const q=new URLSearchParams(location.search).get('sheet');setSheet(q||localStorage.getItem('dashSheet'));
+  /* data mesin datang belakangan dan mendorong tabel ke bawah: ikuti terus sampai 15 detik atau sampai layar disentuh */
+  if(q){const ke=()=>$('shs').scrollIntoView({block:'start'}),ro=new ResizeObserver(ke),EV=['pointerdown','touchstart','wheel','keydown'];
+    const stop=()=>{ro.disconnect();EV.forEach(e=>removeEventListener(e,stop))};
+    ro.observe(document.body);EV.forEach(e=>addEventListener(e,stop,{passive:true}));setTimeout(stop,15000)}}
 
 /* ---------- log waktu dandori ---------- */
 let LOG=[];
