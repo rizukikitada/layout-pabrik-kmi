@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checksheet Supply Material · PT Kitada Manufacturing Indonesia</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eeeb,#0f1513);--ink:light-dark(#0f1714,#e6efeb);--mute:light-dark(#56635e,#9db0a8);--line:light-dark(#c5d0ca,#33433c);--stop:#e5484d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.alat{max-width:1200px;margin:0 auto;padding:20px max(3vw,14px) 8px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);flex:1 1 150px;max-width:240px}
+input,select{font:16px Inter,system-ui,sans-serif;padding:10px 12px;min-height:48px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:12px 22px;border-radius:10px;border:1px solid #00463c;background:#00463c;color:#fff;cursor:pointer}
+.btn:disabled{opacity:.5}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fd1a8;outline-offset:2px}
+#info{margin:12px 0 0;color:var(--mute);font-size:15px}#info.err{color:var(--stop)}
+#hal{max-width:1200px;margin:0 auto;padding:8px max(3vw,14px) 30px;display:grid;gap:18px}
+.lembar{position:relative;aspect-ratio:841.92/595.2;background:#fff;box-shadow:0 2px 14px #0004;overflow:hidden}
+.lembar img,.lembar svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lembar text{font-family:Arial,Helvetica,"Liberation Sans",sans-serif;fill:#000}
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{background:#fff;margin:0;padding:0}
+  nav,footer,.alat{display:none!important}
+  #hal{display:block;max-width:none;margin:0;padding:0}
+  .lembar{width:297mm;height:209.5mm;aspect-ratio:auto;box-shadow:none;margin:0;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lembar:last-child{break-after:auto}
+}
+</style>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00463c">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<nav style="background:#0b2e28;font:600 15px Inter,system-ui,sans-serif;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px">
+<a href="index.html" style="display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none"><img src="logo.png" alt="Logo PT Kitada Manufacturing Indonesia" style="height:44px;width:44px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;flex:none"><span style="font:700 clamp(16px,2.2vw,20px)/1.2 'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:.01em">PT KITADA MANUFACTURING INDONESIA</span></a>
+<span style="display:flex;flex-wrap:wrap;gap:6px 18px">
+<a href="dashboard.html" style="color:#e6f5c8">Dashboard produksi</a>
+<a href="index.html" style="color:#e6f5c8">Layout &amp; QR mesin</a>
+<a href="simulasi-pabrik.html" style="color:#e6f5c8">Simulasi pabrik</a>
+<a href="simulasi-gantry.html" style="color:#e6f5c8">Simulasi MC 1 &amp; MC (3)</a>
+<a href="panduan.html" style="color:#e6f5c8">Panduan</a></span></nav>
+<div class="alat">
+  <h1>Checksheet Supply Material (KMI-ENG-FR-010)</h1>
+  <div class="row">
+    <label>Dari tanggal<input type="date" id="dari"></label>
+    <label>Sampai tanggal<input type="date" id="sampai"></label>
+    <label>Mesin<select id="mesin"><option value="">Semua mesin</option></select></label>
+    <button type="button" class="btn" id="cetak" disabled>Cetak / simpan PDF</button>
+  </div>
+  <p id="info" aria-live="polite">Memuat data…</p>
+</div>
+<div id="hal"></div>
+<script src="api.js"></script>
+<script src="checksheet-susun.js"></script>
+<script>
+{
+const D=[
+ ['13','N','MC (4)',250,'Baris atas',192.5,1044,6.0,1.53,1],['12','N','MC (4)',250,'Baris atas',269,1044,6.0,1.53,1],['11','N','MC (4)',250,'Baris atas',346,1044,6.0,1.53,1],
+ ['4','E','MC (4)',250,'Baris atas',428,1044,6.0,1.53,1],['3','E','MC (3)',200,'Baris atas',504.5,1052,5.4,1.5,1],['2','E','MC (2)',200,'Baris atas',580,1052,5.4,1.5,1],['1','E','MC 1',128,'Baris atas',656,1052,5.25,1.4,1],
+ ['6','N','NEW 288',288,'Kolom kiri',259,889,6.5,1.86,0],['7','N','NEW 288',288,'Kolom kiri',259,802,6.5,1.86,0],['5','G','250 TON',250,'Kolom kiri',259,715,6.5,1.86,0],
+ ['6','G','288 TON',288,'Kolom kiri',259,629,6.5,1.86,0],['7','G','288 TON',288,'Kolom kiri',259,542,6.5,1.86,0],['8','G','NEW 330',330,'Kolom kiri',268.5,459,7.2,1.86,0],
+ ['8','N','330 TON',330,'Kolom kiri',268.5,373,7.2,1.86,0],['9','N','330 TON',330,'Kolom kiri',268.5,286,7.2,1.86,0],['10','N','330 TON',330,'Kolom kiri',268.5,200,7.2,1.86,0],
+ ['1','N','MCnew 560',560,'Kolom kanan',551.5,878,9.0,2.3,0],['2','N','MCnew 560',560,'Kolom kanan',551.5,783,9.0,2.3,0],['3','N','MCnew 560',560,'Kolom kanan',551.5,688,9.0,2.3,0],
+ ['4','N','MCnew 560',560,'Kolom kanan',551.5,593,9.0,2.3,0],['9','E','MC 560',560,'Kolom kanan',551.5,498,9.0,2.3,0],['10','E','MC 500',500,'Kolom kanan',551.5,403,8.8,2.3,0],
+ ['11','E','MC 560',560,'Kolom kanan',551.5,309,9.0,2.3,0],['5','N','MC 1000',1000,'Kolom kanan',540,203,9.8,3.1,0]
+];
+const PROJ={"M015C001/M016C001":"4L45","M015C011/M016C011":"4L45","M015C021/M016C021":"4L45","M015C031/M016C031":"4L45","M015C041/M016C041":"4L45","M015C051/M016C051":"4L45","M015C061/M016C061":"4L45","M015C071/M016C071":"4L45","M015C081":"4L45","M015C091":"4L45","M015C101":"4L45","M015C102":"4L45","M015C161/M016C161":"4L45","M015C191/M016C191":"4L45","M031Y001/M032Y001":"5H45","M035C00A/M035C00B":"5H45","M035C01A":"5H45","M035C02A":"5H45","M035C03A":"5H45","M035C04A":"5H45","M035C051":"5H45","M035C061":"5H45","M035C101":"5H45","M035C111":"5H45","M035C121":"5H45","M035C700":"5H45","M035Y010":"5H45","M051C081":"5H45","M071Y001":"5H45","M072Y001":"5H45","M081C810":"5J45","M081W710":"5J45","M082W710":"5J45","M081Y011/M082Y011":"5J45","M085C011/M086C011":"5J45","M085C101":"5J45","M085C102":"5J45","M085C181/M086C181":"5J45","M085C191/M086C191":"5J45","M087C001/M088C001":"5J45","M087Z111":"5J45","M081C801":"5J45","M081C710":"5J45","M081C804":"5J45","M081C815":"5J45","M081C805":"5J45","M081C802":"5J45","M081C803":"5J45","M095C211/M096C211":"5P45V","M095C201":"5P45V","M091C110/M092C110":"5P45","M095C021/M096C021":"5P45","M095C041/M096C041":"5P45","M092Y001":"5P45","M091C210/M092C210":"5P45","M091Y061/M092Y061":"5P45V","M095C011/M096C011":"5P45","M095C031/M096C031":"5P45","M096C071":"5P45","M095C051/M096C051":"5P45","M095C06A/M096C06A":"5P45","M095C141/M096C141":"5P45","M095C091":"5P45","M095C131/M096C131":"5P45","M095C001/M096C001":"5P45","M091Y051/M092Y051":"5P45V","M095C111":"5P45","M095C101":"5P45","M095C08A":"5P45","M095C16A":"5P45","M095C151/M096C151":"5P45","M091C101/M092C101":"5P45","M092C010":"5P45","M091C111/M092C111":"5P45","M095C121/M096C121":"5P45"};
+const $=i=>document.getElementById(i),API='/.netlify/functions/status',FORM='form/kmi-eng-fr-010.svg';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* posisi garis kolom form (pt, A4 mendatar) */
+const X={tgl:[35.3,79.7],model:[79.7,121],part:[121,193.2],nama:[193.2,259],grade:[259,352.2],lot:[352.2,449.2],start:[449.2,511.1],finish:[511.1,573.1],kg:[573.1,636.4],pic:[636.4,703.4],ket:[703.4,827.3]},Y0=112.1,TB=19.21;
+const ton=id=>{const r=D.find(m=>+m[0]===+/\d+$/.exec(id)[0]&&(m[1]==='N')===/-n\d+$/.test(id));return r&&r[3]};
+const uk=document.createElement('canvas').getContext('2d');uk.font='60px Arial,Helvetica,sans-serif';const lebar=t=>uk.measureText(t).width/10;
+/* teks di tengah sel; kalau kepanjangan: 2 baris, lalu diperkecil */
+function sel(t,[a,b],y){t=String(t??'').trim();if(!t)return'';const w=b-a-3;let L=[t];
+  if(lebar(t)>w){const p=[...t.matchAll(/[\s/]+/g)].map(m=>m.index+(m[0]==='/'?1:0)),c=p.sort((m,n)=>Math.abs(m-t.length/2)-Math.abs(n-t.length/2))[0];if(c)L=[t.slice(0,c).trim(),t.slice(c).trim()]}
+  const f=Math.min(6,...L.map(l=>6*w/lebar(l)));
+  return L.map((l,i)=>`<text x="${(a+b)/2}" y="${(y+TB/2+f*.35+(i-(L.length-1)/2)*7).toFixed(2)}" font-size="${f.toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}
+const lembar=l=>`<section class="lembar" aria-label="${esc(l.nama)}"><img src="${FORM}" alt=""><svg viewBox="0 0 841.92 595.2"><text x="91.7" y="72.3" font-size="7.68">${esc(l.mesin)}</text><text x="313.8" y="72.3" font-size="7.68">${esc(l.ton)}</text><text x="760" y="57.4" font-size="7.4">${l.hal}-${l.dari}</text>${l.baris.map((r,i)=>Object.keys(X).map(k=>sel(k==='kg'?r.kg.toLocaleString('id-ID'):r[k],X[k],Y0+i*TB)).join('')).join('')}</svg></section>`;
+let LOG=[],hari=0,seq=0;
+const hariIni=()=>wib(new Date().toISOString()).iso,geser=(t,n)=>new Date(Date.parse(t)+n*864e5).toISOString().slice(0,10);
+function gambar(){const a=$('dari').value,b=$('sampai').value,m=$('mesin').value;
+  const S=susun(LOG,{dari:a,sampai:b,ton,model:c=>PROJ[c]||''}),ids=[...new Set(S.map(l=>l.mesin))];
+  $('mesin').innerHTML='<option value="">Semua mesin</option>'+ids.concat(m&&!ids.includes(m)?[m]:[]).map(i=>`<option${i===m?' selected':''}>${esc(i)}</option>`).join('');
+  const L=m?S.filter(l=>l.mesin===m):S,n=L.reduce((s,l)=>s+l.baris.length,0),kg=L.reduce((s,l)=>s+l.baris.reduce((c,r)=>c+r.kg,0),0);
+  $('hal').innerHTML=L.map(lembar).join('');$('cetak').disabled=!L.length;$('info').className='';
+  $('info').textContent=L.length?`${L.length} lembar · ${n} baris · ${kg.toLocaleString('id-ID',{maximumFractionDigits:1})} kg. Kertas A4 mendatar, skala 100%, tanpa margin.`:'Tidak ada data isi material di tanggal ini.'}
+async function muat(){const a=$('dari').value,b=$('sampai').value;if(!a||!b)return;const q=++seq;
+  if(a>b){$('info').className='err';$('info').textContent='Tanggal "Dari" harus sebelum "Sampai".';$('hal').innerHTML='';$('cetak').disabled=true;return}
+  const h=Math.min(92,Math.max(2,Math.round((Date.parse(hariIni())-Date.parse(a))/864e5)+2));
+  if(h>hari){$('info').className='';$('info').textContent='Memuat data…';$('cetak').disabled=true;
+    try{const r=await fetch(API+'?matlog='+h,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(q!==seq)return;LOG=j.log||[];hari=h}
+    catch{if(q!==seq)return;$('hal').innerHTML='';$('info').className='err';$('info').textContent='Data tidak bisa dimuat. Cek koneksi internet, lalu refresh.';return}}
+  gambar()}
+const n=Math.min(92,Math.max(1,+new URLSearchParams(location.search).get('hari')||7));
+$('sampai').value=$('sampai').max=$('dari').max=hariIni();$('dari').value=geser(hariIni(),1-n);
+$('dari').onchange=$('sampai').onchange=muat;$('mesin').onchange=gambar;
+$('cetak').onclick=async()=>{await Promise.all([...document.querySelectorAll('.lembar img')].map(i=>i.decode().catch(()=>{})));print()};
+muat();
+}
+</script>
+<footer style="padding:18px max(4vw,16px);font:14px Inter,system-ui,sans-serif;color:#7a8580;border-top:1px solid rgba(127,127,127,.25)">© PT Kitada Manufacturing Indonesia · Layout mesin injeksi dan simulasi gantry</footer>
+</body>
+</html>

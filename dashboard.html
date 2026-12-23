@@ -387,7 +387,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   </div>
   <div class="shp" id="shp-material" role="tabpanel" aria-labelledby="sh-material" hidden>
   <h2>Isi material</h2>
-  <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="mlDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="mlSum" class="msg" style="flex:3 1 300px"></span><button type="button" class="btn alt small" id="mlCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
+  <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="mlDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="mlSum" class="msg" style="flex:3 1 300px"></span><a class="btn small" id="mlCs" href="checksheet.html" style="flex:0 0 auto;text-decoration:none">Cetak checksheet</a><button type="button" class="btn alt small" id="mlCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
     <thead><tr><th>Tanggal</th><th>Jam</th><th>Mesin</th><th>Part jalan</th><th class="n">Berat (kg)</th><th>Jenis material</th><th>Lot / keterangan</th><th>Diisi oleh</th><th class="ked">Koreksi</th></tr></thead>
     <tbody id="mlTb"><tr><td colspan="9" class="msg">Memuat…</td></tr></tbody>
@@ -1064,7 +1064,7 @@ async function loadMat(){try{const r=await fetch(API+'?matlog='+$('mlDays').valu
     $('mlSum').innerHTML=MLOG.length?`<b>${MLOG.filter(x=>!x.batal).length}×</b> isi · total <b>${fkg(tot)} kg</b> · terbanyak: `+top.map(([id,k])=>`<b>${esc(mcCode(id))}</b> ${fkg(k)} kg`).join(' · ')+'<br>Per jenis: '+Object.entries(pj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<b>${esc(k)}</b> ${fkg(v)} kg`).join(' · '):'Belum ada isi material di periode ini.';
     $('mlTb').innerHTML=MLOG.map(x=>`<tr data-id="${esc(x.machine)}"${x.batal?' class="btl"':''}><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.code)||'–'}</td><td class="n"><b>${fkg(x.kg)}</b></td><td>${esc(x.jenis)||'–'}</td><td>${esc(x.lot)||'–'}</td><td>${esc(x.by)}${korNote(x)}</td>${korCell(x,'mat')}</tr>`).join('')||'<tr><td colspan="9" class="msg">Belum ada data.</td></tr>'}
   catch{$('mlTb').innerHTML='<tr><td colspan="9" class="msg">Log material tidak bisa dimuat (cek koneksi).</td></tr>'}}
-$('mlDays').onchange=loadMat;
+const csHref=()=>{$('mlCs').href='checksheet.html?hari='+$('mlDays').value};csHref();$('mlDays').onchange=()=>{csHref();loadMat()};
 $('mlTb').addEventListener('click',e=>{const k=e.target.closest('[data-kor]');if(k)return korBuka('mat',k.dataset.kor);const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 $('mlCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const csv='\ufeffTanggal;Jam;Mesin;Part jalan;Berat (kg);Jenis material;Lot / keterangan;Diisi oleh;Koreksi\n'+MLOG.map(x=>[new Date(x.at).toLocaleDateString('id-ID'),jam(x.at),mcCode(x.machine),x.code,String(x.kg).replace('.',','),x.jenis,x.lot,x.by,korCsv(x)].map(q).join(';')).join('\n');
