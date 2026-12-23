@@ -22,4 +22,6 @@ const susun = (log, o) => lembaran(log.filter(r => !r.batal), 'at', r => { const
 const susunDandori = (log, o) => lembaran(log.filter(r => !r.trouble && !r.total && !r.uji && r.dStart && r.dEnd && (r.code || r.from)), 'dStart', r => {
   const c = r.code || r.from, a = r.dBy || '', b = r.fBy || a;
   return { tgl: r.w.tgl, part: c, model: (r.code && r.proj) || o.model(c), start: r.w.jam, finish: wib(r.dEnd).jam, pic: a && b !== a ? a + '/' + b : b, ket: r.code ? '' : 'Lepas mold' }; }, o);
-if (typeof module !== 'undefined') module.exports = { susun, susunDandori, pisahJenis, wib };
+/** kotak tanda tangan form material dan dandori: [judul, nama], kiri ke kanan. Ubah nama di sini, web dan Excel ikut. */
+const TTD = [['Disetujui', 'Rizky'], ['Diperiksa', 'Zahrul'], ['Dibuat', 'Team Dandori']];
+if (typeof module !== 'undefined') module.exports = { TTD, susun, susunDandori, pisahJenis, wib };
