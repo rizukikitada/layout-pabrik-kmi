@@ -25,15 +25,17 @@ const susunDandori = (log, o) => lembaran(log.filter(r => !r.trouble && !r.total
 /** kotak tanda tangan form material dan dandori: [judul, nama], kiri ke kanan. Ubah nama di sini, web dan Excel ikut. */
 const TTD = [['Disetujui', 'Rizky'], ['Diperiksa', 'Zahrul'], ['Dibuat', 'Team Dandori']];
 /** LIST BAD NEWS (tab SETTER). Ubah No Dokumen / revisi / tanda tangan di sini: web dan Excel ikut. */
-const BADNEWS = {"rev": "0/0", "no": "KMI-ENG-FR-___", "ttd": [["Disetujui", "Rizky"], ["Diperiksa", "Zainal"], ["Dibuat", "Setter"]]};
+const BADNEWS = {"rev": "0/0", "no": "KMI-ENG-FR-031", "ttd": [["Disetujui", "Rizky"], ["Diperiksa", "Zainal"], ["Dibuat", "Setter"]]};
 /** kendala yang masuk List Bad News: stop trouble, kendala saat setting, stop total yang bermasalah.
  *  Tidak masuk: PM, libur, "Tidak ada order" tanpa keterangan, stop di bawah 1 menit. Yang masih berhenti = Open. */
+const SEPF = ' | Perbaikan: ', pisahKet = s => { s = s || ''; const i = s.indexOf(SEPF); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + SEPF.length)]; };
 function susunBadNews(log, { dari, sampai, mesin, st = {}, model = () => '' }) {
   const R = [], biasa = (y, k) => /^(Preventive|Libur)/.test(y) || (/^Tidak ada order/.test(y) && !k);
   const add = (m, x, a, b, mn, why, ket, by, fin, jenis) => {
     if (!a || (b && !(mn >= 1)) || (jenis === 'Stop total' && biasa(why, ket))) return;
-    if (!why || why === 'Lain-lain' || /^Tidak ada order/.test(why)) { why = ket || 'Lain-lain (belum ditulis)'; ket = ''; }
-    R.push({ m, x, a, b, mn, why, ket, pic: (by || '') + (fin && fin !== by ? '/' + fin : ''), jenis });
+    let [sebab, fix] = pisahKet(ket);
+    if (!why || why === 'Lain-lain' || /^Tidak ada order/.test(why)) { why = (sebab && sebab !== '-' ? sebab : '') || 'Lain-lain (belum ditulis)'; sebab = ''; }
+    R.push({ m, x, a, b, mn, why, ket: sebab === '-' ? '' : sebab, fix, pic: (by || '') + (fin && fin !== by ? '/' + fin : ''), jenis });
   };
   log.forEach(x => { const m = x.machine;
     if (x.trouble) add(m, x, x.xStart, x.xEnd, x.xMin, x.xWhy || '', x.xKet || '', x.xBy, x.xFin, 'Stop trouble');
@@ -44,7 +46,7 @@ function susunBadNews(log, { dari, sampai, mesin, st = {}, model = () => '' }) {
     if (x.phase === 'off') add(m, x, x.oStart, null, 0, x.oWhy || '', x.oKet || '', x.oBy, '', 'Stop total'); });
   const L = R.map(r => ({ ...r, w: wib(r.a) })).filter(r => (!dari || r.w.iso >= dari || !r.b) && (!sampai || r.w.iso <= sampai) && (!mesin || r.m.toUpperCase() === mesin))
     .sort((p, q) => (p.a < q.a ? -1 : 1)).map(r => ({ tgl: r.w.tgl, mesin: r.m.toUpperCase(), part: r.x.code || '', model: r.x.proj || model(r.x.code) || '', jenis: r.jenis,
-      masalah: r.why, penyebab: r.ket, start: r.w.jam, finish: r.b ? wib(r.b).jam : '', lama: r.b ? Math.round(r.mn) : '', pic: r.pic, status: r.b ? 'Close' : 'Open', tindakan: '' }));
+      masalah: r.why, penyebab: r.ket, perbaikan: r.fix, start: r.w.jam, finish: r.b ? wib(r.b).jam : '', lama: r.b ? Math.round(r.mn) : '', pic: r.pic, status: r.b ? 'Close' : 'Open', tindakan: '' }));
   const n = Math.ceil(L.length / 20), out = [];
   for (let h = 0; h < n; h++) out.push({ nama: 'Hal ' + (h + 1), mesin: '', hal: h + 1, dari: n, baris: L.slice(h * 20, h * 20 + 20) });
   return out;

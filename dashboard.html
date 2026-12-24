@@ -393,8 +393,8 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 200px">Periode<select id="stDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><label class="f" style="flex:0 1 230px">Tampilkan<select id="stJenis"><option value="">Semua</option><option value="kendala">Kendala saja</option><option value="set">Setting</option><option value="trb">Stop trouble</option><option value="off">Stop total</option><option value="uji">Trial</option></select></label><span id="stSum" class="msg" style="flex:3 1 280px"></span><a class="btn small" id="stCs" href="checksheet.html?form=badnews" style="flex:0 0 auto;text-decoration:none">Cetak List Bad News</a><button type="button" class="btn alt small" id="stCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <p id="stTop" class="msg" style="margin:0 0 10px" hidden></p>
   <div class="scroll"><table>
-    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Jenis</th><th>Kendala / keterangan</th><th>Part</th><th>Mulai–selesai</th><th class="n">Lama (mnt)</th><th class="n">Tunggu setter (mnt)</th><th>Setter</th><th class="n">CT actual</th></tr></thead>
-    <tbody id="stTb"><tr><td colspan="10" class="msg">Memuat…</td></tr></tbody>
+    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Jenis</th><th>Kendala / penyebab</th><th>Perbaikan</th><th>Part</th><th>Mulai–selesai</th><th class="n">Lama (mnt)</th><th class="n">Tunggu setter (mnt)</th><th>Setter</th><th class="n">CT actual</th></tr></thead>
+    <tbody id="stTb"><tr><td colspan="11" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   </div>
   <div class="shp" id="shp-material" role="tabpanel" aria-labelledby="sh-material" hidden>
@@ -462,6 +462,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <div id="kBox" hidden style="display:grid;gap:12px">
     <label class="f" id="kWhyW">Kendala saat setting<select id="kWhy"><option value="">Tidak ada kendala</option><option>Kualitas / part NG</option><option>Trouble mold</option><option>Trouble mesin</option><option>Trouble robot / gantry</option><option>Tunggu material</option><option>Lain-lain</option></select></label>
     <label class="f" id="kKetW"><span id="kKetL">Keterangan kendala</span><input id="kKet" maxlength="100"></label>
+    <label class="f" id="kFixW" hidden><span id="kFixL">Perbaikan</span><input id="kFix" maxlength="43"></label>
   </div>
   <div id="setBox" class="row" hidden>
     <label class="f">CT actual (detik)<input id="sCt" type="number" min="5" max="600" step="0.1"></label>
@@ -878,8 +879,11 @@ const ujiKet=()=>$('uWhy').value+($('uKet').value.trim()?' · '+$('uKet').value.
 ['d','s'].forEach(k=>['Ct','Cav'].forEach(x=>$(k+x).addEventListener('input',()=>jphTxt(k))));
 let mode='start';
 /* keterangan kendala: STOP (boleh nyusul), JALAN LAGI (penyebab + perbaikan), FINISH SETTING (kalau ada kendala) */
-function kForm(md){$('kKetW').hidden=md==='sfinish'&&!$('kWhy').value;$('kKetL').textContent=md==='xgo'?'Penyebab dan perbaikannya':md==='sfinish'?'Keterangan kendala':'Keterangan (boleh diisi saat JALAN LAGI)';
-  $('kKet').placeholder=md==='xgo'?'contoh: heater putus, sudah diganti':md==='sfinish'?'contoh: short shot, naikkan pressure':'contoh: part short shot'}
+/* penyebab dan perbaikan disimpan di satu catatan (maks 100 huruf): "penyebab | Perbaikan: ..." */
+const SEPF=' | Perbaikan: ',pisahKet=s=>{s=s||'';const i=s.indexOf(SEPF);return i<0?[s,'']:[s.slice(0,i).replace(/^-$/,''),s.slice(i+SEPF.length)]},gabungKet=(p,f)=>f?(p||'-').slice(0,100-SEPF.length-f.length)+SEPF+f:p;
+function kForm(md){const dua=md==='xgo'||(md==='sfinish'&&!!$('kWhy').value);$('kKetW').hidden=md==='sfinish'&&!$('kWhy').value;$('kFixW').hidden=!dua;$('kKet').maxLength=dua?43:100;
+  $('kKetL').textContent=md==='xgo'?'Penyebab':md==='sfinish'?'Penyebab kendala':'Keterangan (boleh diisi saat JALAN LAGI)';$('kFixL').textContent=md==='xgo'?'Perbaikan yang dilakukan':'Perbaikan / tindakan';
+  $('kKet').placeholder=md==='xgo'?'contoh: heater putus':md==='sfinish'?'contoh: short shot':'contoh: part short shot';$('kFix').placeholder=md==='xgo'?'contoh: heater diganti':'contoh: naikkan pressure'}
 $('kWhy').onchange=()=>kForm(mode);
 function setMode(md){mode=md;const e=ST.machines[cur.id];
   const st=[...$('dSteps').children];st.forEach(x=>x.className='');
@@ -895,7 +899,7 @@ function setMode(md){mode=md;const e=ST.machines[cur.id];
   {const p=md==='sfinish'||md==='xgo'||md==='ogo',s=stat(cur);$('uPilW').hidden=!p;$('uPil').value=p&&e&&e.trial?'tri':'prod';$('uKet').value='';ujiForm();
     $('bTri').hidden=md!=='start'||(s!=='run'&&s!=='tri');$('bTri').textContent=s==='tri'?'SELESAI TRIAL: jadi produksi (setter)':'MULAI TRIAL (setter)';
     if(md==='tgo'||md==='tend')$('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">${md==='tend'?`TRIAL sejak ${tgl(e.uStart)} ${jam(e.uStart)} oleh ${esc(e.uBy)}${e.uKet?' · '+esc(e.uKet):''}`:'Sedang running'}</div>${md==='tend'?`<div class="timer" style="color:#d6249a">${dur(mins(e.uStart))}</div>`:''}<div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">${md==='tend'?'Trial selesai dan part ini lanjut PRODUKSI. Hitungan PLAN jalan lagi. Kalau ganti mold, langsung START DANDORI saja.':'Setter: pilih jenis trial. Selama trial, hitungan PLAN berhenti dan hasil OK / NG tidak masuk ACTUAL produksi.'}</div></div>`:''}
-  $('xBox').hidden=md!=='xstop';$('kBox').hidden=!['xstop','xgo','sfinish'].includes(md);$('kWhyW').hidden=md!=='sfinish';$('kWhy').value='';$('kKet').value=md==='xgo'&&e&&e.xKet||'';kForm(md);$('oBox').hidden=md!=='ostop';
+  $('xBox').hidden=md!=='xstop';$('kBox').hidden=!['xstop','xgo','sfinish'].includes(md);$('kWhyW').hidden=md!=='sfinish';$('kWhy').value='';[$('kKet').value,$('kFix').value]=pisahKet(md==='xgo'&&e&&e.xKet);kForm(md);$('oBox').hidden=md!=='ostop';
   if(md==='ostop'){$('oKet').value='';$('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status sekarang: ${SL[stat(cur)]}</div>${e&&e.code?`<div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div>`:''}<div class="msg" style="margin-top:6px">Mesin dimatikan (tidak produksi). Lama STOP TOTAL dihitung sampai JALAN LAGI atau START DANDORI.</div></div>`}
   if(md==='ogo'){$('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">STOP TOTAL sejak ${tgl(e.oStart)} ${jam(e.oStart)} oleh ${esc(e.oBy)} · ${esc(e.oWhy)}</div><div class="timer" style="color:#c3cad3">${dur(mins(e.oStart))}</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Jalan lagi dengan part yang sama? Cek CT dan cavity, lalu JALAN LAGI. Kalau ganti mold, pakai START DANDORI.</div></div>`:'';$('sCt').value=e&&e.ct||'';cavOpts('sCav',e&&e.code,e);jphTxt('s')}
   if(md==='xstop')$('dInfo').innerHTML=e?`<div class="now" style="margin:0"><div class="msg">Sedang running</div><div class="pn">${esc(e.code)}</div><div>${esc(e.name)}</div><div class="msg" style="margin-top:6px">Setter: pilih alasan, lalu STOP. Waktu stop dihitung sampai JALAN LAGI.</div></div>`:'';
@@ -983,7 +987,7 @@ async function kirim(stop,mulai,setting){$('dErr').textContent='';
     if(!(ct>0)){$('dErr').textContent='Isi CT (detik).';return}
     if(mode==='finish'){const l=nxOf(cur);if(l.length&&!l.some(n=>n.code===code)&&!confirm('BEDA DENGAN PLANNING PPIC!\n\nPlanning: '+l.map(n=>n.code).join(' lalu ')+'\nDipasang: '+code+'\n\nTetap simpan?'))return}
     part={code,name:pick?pick.name:'(di luar data Excel)',proj:pick?pick.proj:'',ct,...cavVal('dCav')}}
-  const kKet=$('kKet').value.trim(),kWhy=$('kWhy').value,lain=setting==='finish'?kWhy:setting==='xgo'?(ST.machines[cur.id]||{}).xWhy:'';
+  const kKet=gabungKet($('kKet').value.trim(),$('kFixW').hidden?'':$('kFix').value.trim()),kWhy=$('kWhy').value,lain=setting==='finish'?kWhy:setting==='xgo'?(ST.machines[cur.id]||{}).xWhy:'';
   if(lain==='Lain-lain'&&!kKet){$('dErr').textContent='Kendala "Lain-lain": tulis keterangannya dulu.';$('kKet').focus();return}
   const e0=ST.machines[cur.id],ctx=ph(e0)?{...e0,phase:ph(e0)}:null; // status yang dilihat HP ini (server bisa telat ±1 menit)
   $('bSave').disabled=$('bStop').disabled=$('bMulai').disabled=$('bSet').disabled=true;
@@ -1049,7 +1053,7 @@ function stGambar(){const R=stRows(),jml=(k,f)=>R.filter(r=>r.j===k).reduce((s,r
   const K={};R.filter(ken).forEach(r=>{const k=K[r.why||'Lain-lain']=K[r.why||'Lain-lain']||[0,0];k[0]++;k[1]+=r.min||0});
   const T=Object.entries(K).sort((a,b)=>b[1][1]-a[1][1]).slice(0,5);$('stTop').hidden=!T.length;
   $('stTop').innerHTML='Kendala terlama: '+T.map(([k,v])=>'<b>'+esc(k)+'</b> '+v[0]+'× ('+dur(v[1])+')').join(' · ');
-  $('stTb').innerHTML=R.map(({j,x,a,b,min,wait,why,ket,by,fin})=>'<tr data-id="'+esc(x.machine)+'"'+(j==='set'?'':' style="background:color-mix(in srgb,'+(j==='trb'?'var(--stop) 10%':j==='uji'?'#e83aae 10%':'#8b95a3 14%')+',transparent)"')+'><td>'+tgl(a)+'</td><td><code>'+esc(mcCode(x.machine))+'</code></td><td><b style="color:'+ST_JENIS[j][1]+'">'+ST_JENIS[j][0].toUpperCase()+'</b></td><td class="ken">'+(esc(why)+(ket?(why?' ('+esc(ket)+')':esc(ket)):'')||'–')+'</td><td><b>'+(esc(x.code)||'–')+'</b></td><td>'+jam(a)+'–'+(b&&tgl(b)!==tgl(a)?tgl(b)+' ':'')+jam(b)+'</td><td class="n"><b>'+f1(min)+'</b></td><td class="n">'+f1(wait)+'</td><td>'+duaNama(by,fin)+'</td><td class="n">'+(!x.stop&&x.ct?x.ct+' s':'')+'</td></tr>').join('')||'<tr><td colspan="10" class="msg">Belum ada data.</td></tr>'}
+  $('stTb').innerHTML=R.map(({j,x,a,b,min,wait,why,ket,by,fin})=>'<tr data-id="'+esc(x.machine)+'"'+(j==='set'?'':' style="background:color-mix(in srgb,'+(j==='trb'?'var(--stop) 10%':j==='uji'?'#e83aae 10%':'#8b95a3 14%')+',transparent)"')+'><td>'+tgl(a)+'</td><td><code>'+esc(mcCode(x.machine))+'</code></td><td><b style="color:'+ST_JENIS[j][1]+'">'+ST_JENIS[j][0].toUpperCase()+'</b></td><td class="ken">'+(esc(why)+(pisahKet(ket)[0]?(why?' ('+esc(pisahKet(ket)[0])+')':esc(pisahKet(ket)[0])):'')||'–')+'</td><td class="ken">'+(esc(pisahKet(ket)[1])||'')+'</td><td><b>'+(esc(x.code)||'–')+'</b></td><td>'+jam(a)+'–'+(b&&tgl(b)!==tgl(a)?tgl(b)+' ':'')+jam(b)+'</td><td class="n"><b>'+f1(min)+'</b></td><td class="n">'+f1(wait)+'</td><td>'+duaNama(by,fin)+'</td><td class="n">'+(!x.stop&&x.ct?x.ct+' s':'')+'</td></tr>').join('')||'<tr><td colspan="11" class="msg">Belum ada data.</td></tr>'}
 async function loadLog(){try{const r=await fetch(API+'?log='+Math.max($('lgDays').value,$('stDays').value),{cache:'no-store'});if(!r.ok)throw 0;SLOG=(await r.json()).log||[];
     SLOG.forEach(x=>{x.tot=x.uji?x.uMin:x.trouble?x.xMin:x.total?x.oMin:x.tMin!=null?x.tMin:x.dMin});
     const P=SLOG.filter(x=>dalam(x,'lgDays')),jm=(A,k)=>A.reduce((s,x)=>s+(x[k]||0),0),TR=P.filter(x=>x.trouble),OF=P.filter(x=>x.total),UJ=P.filter(x=>x.uji);LOG=P.filter(x=>!x.trouble&&!x.total&&!x.uji);
@@ -1143,8 +1147,8 @@ const csvQ=v=>'"'+String(v??'').replace(/"/g,'""')+'"',csvT=v=>v?new Date(v).toL
 const csvSimpan=(nama,head,rows)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+head+'\n'+rows.map(r=>r.map(csvQ).join(';')).join('\n')],{type:'text/csv'}));a.download=nama+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
 $('lgCsv').onclick=()=>csvSimpan('dandori','Tanggal;Mesin;Part lama;Part baru;Start dandori;Finish dandori;Dandori (menit);Tunggu setter (menit);Setting (menit);Total sampai running (menit);Tim dandori (start);Tim dandori (finish)',
   LOG.map(x=>[new Date(x.dStart||x.at).toLocaleDateString('id-ID'),mcCode(x.machine),x.from,x.stop?'STOP':x.code,csvT(x.dStart),csvT(x.dEnd||x.at),csvD(x.dMin),csvD(x.wMin),csvD(x.sMin),csvD(x.tot),x.dBy,x.fBy||x.by]));
-$('stCsv').onclick=()=>csvSimpan('setter','Tanggal;Mesin;Jenis;Kendala;Keterangan;Part;Mulai;Selesai;Lama (menit);Tunggu setter (menit);Setter (mulai);Setter (selesai);CT actual (s);Cavity',
-  stRows().map(r=>[new Date(r.a).toLocaleDateString('id-ID'),mcCode(r.x.machine),ST_JENIS[r.j][0],r.why,r.ket,r.x.code,csvT(r.a),csvT(r.b),csvD(r.min),csvD(r.wait),r.by,r.fin,r.x.stop?'':r.x.ct,r.x.stop?'':cavT(r.x)]));
+$('stCsv').onclick=()=>csvSimpan('setter','Tanggal;Mesin;Jenis;Kendala;Penyebab / keterangan;Perbaikan;Part;Mulai;Selesai;Lama (menit);Tunggu setter (menit);Setter (mulai);Setter (selesai);CT actual (s);Cavity',
+  stRows().map(r=>[new Date(r.a).toLocaleDateString('id-ID'),mcCode(r.x.machine),ST_JENIS[r.j][0],r.why,...pisahKet(r.ket),r.x.code,csvT(r.a),csvT(r.b),csvD(r.min),csvD(r.wait),r.by,r.fin,r.x.stop?'':r.x.ct,r.x.stop?'':cavT(r.x)]));
 $('stTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 /* ---------- kelola PIN tim (admin) ---------- */
 let ADM=[],admPin='';
