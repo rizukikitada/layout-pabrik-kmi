@@ -382,19 +382,19 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   </div>
   <div class="shp" id="shp-dandori" role="tabpanel" aria-labelledby="sh-dandori" hidden>
   <h2>Waktu dandori</h2>
-  <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="lgDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="lgSum" class="msg" style="flex:3 1 300px"></span><a class="btn small" id="lgCs" href="checksheet.html?form=dandori" style="flex:0 0 auto;text-decoration:none">Cetak checksheet</a><button type="button" class="btn alt small" id="lgCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
+  <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="lgDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="lgSum" class="msg" style="flex:3 1 300px"></span><a class="btn small" id="lgCs" href="checksheet.html?form=dandori" style="flex:0 0 auto;text-decoration:none">Cetak checksheet</a><button type="button" class="btn small lev" id="lgAdd" style="flex:0 0 auto">+ Tambah dandori</button><button type="button" class="btn alt small" id="lgCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
-    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Part lama → baru</th><th>Dandori</th><th class="n">Dandori (mnt)</th><th>Tim dandori</th><th class="n">Tunggu setter (mnt)</th><th class="n">Sampai running (mnt)</th></tr></thead>
-    <tbody id="lgTb"><tr><td colspan="8" class="msg">Memuat…</td></tr></tbody>
+    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Part lama → baru</th><th>Dandori</th><th class="n">Dandori (mnt)</th><th>Tim dandori</th><th class="n">Tunggu setter (mnt)</th><th class="n">Sampai running (mnt)</th><th class="ked lev">Edit</th></tr></thead>
+    <tbody id="lgTb"><tr><td colspan="9" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   </div>
   <div class="shp" id="shp-setter" role="tabpanel" aria-labelledby="sh-setter" hidden>
   <h2>Setter: setting dan kendala</h2>
-  <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 200px">Periode<select id="stDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><label class="f" style="flex:0 1 230px">Tampilkan<select id="stJenis"><option value="">Semua</option><option value="kendala">Kendala saja</option><option value="set">Setting</option><option value="trb">Stop trouble</option><option value="off">Stop total</option><option value="uji">Trial</option></select></label><span id="stSum" class="msg" style="flex:3 1 280px"></span><a class="btn small" id="stCs" href="checksheet.html?form=badnews" style="flex:0 0 auto;text-decoration:none">Cetak List Bad News</a><button type="button" class="btn alt small" id="stCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
+  <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 200px">Periode<select id="stDays"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><label class="f" style="flex:0 1 230px">Tampilkan<select id="stJenis"><option value="">Semua</option><option value="kendala">Kendala saja</option><option value="set">Setting</option><option value="trb">Stop trouble</option><option value="off">Stop total</option><option value="uji">Trial</option></select></label><span id="stSum" class="msg" style="flex:3 1 280px"></span><button type="button" class="btn small lev" id="stAdd" style="flex:0 0 auto">+ Tambah stop</button><a class="btn small" id="stCs" href="checksheet.html?form=badnews" style="flex:0 0 auto;text-decoration:none">Cetak List Bad News</a><button type="button" class="btn alt small" id="stCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <p id="stTop" class="msg" style="margin:0 0 10px" hidden></p>
   <div class="scroll"><table>
-    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Jenis</th><th>Kendala / penyebab</th><th>Perbaikan</th><th>Part</th><th>Mulai–selesai</th><th class="n">Lama (mnt)</th><th class="n">Tunggu setter (mnt)</th><th>Setter</th><th class="n">CT actual</th></tr></thead>
-    <tbody id="stTb"><tr><td colspan="11" class="msg">Memuat…</td></tr></tbody>
+    <thead><tr><th>Tanggal</th><th>Mesin</th><th>Jenis</th><th>Kendala / penyebab</th><th>Perbaikan</th><th>Part</th><th>Mulai–selesai</th><th class="n">Lama (mnt)</th><th class="n">Tunggu setter (mnt)</th><th>Setter</th><th class="n">CT actual</th><th class="ked lev">Edit</th></tr></thead>
+    <tbody id="stTb"><tr><td colspan="12" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   </div>
   <div class="shp" id="shp-material" role="tabpanel" aria-labelledby="sh-material" hidden>
@@ -498,6 +498,24 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
 </div></dialog>
 <dialog id="det" aria-label="Detail mesin"><div class="dhead"><button type="button" class="btn alt small" id="detX">✕ Tutup</button></div><div id="detBody"></div></dialog>
 
+<dialog id="led" aria-labelledby="leTitle"><form class="dlg" method="dialog" autocomplete="off">
+  <h2 id="leTitle">Edit catatan</h2>
+  <div class="msg" id="leSub"></div>
+  <div class="row" id="leAdd"><label class="f">Mesin<select id="leMc"></select></label><label class="f" id="leJW">Jenis<select id="leJ"><option value="trb">Stop trouble</option><option value="off">Stop total</option></select></label></div>
+  <div class="row" id="lePart"><label class="f">Part lama<input id="leFrom" maxlength="40" list="leCodes"></label><label class="f">Part baru<input id="leCode" maxlength="40" list="leCodes"></label></div>
+  <datalist id="leCodes"></datalist>
+  <div class="row"><label class="f" style="flex:1 1 230px">Mulai<input id="leS" type="datetime-local"></label><label class="f" style="flex:1 1 230px">Selesai<input id="leE" type="datetime-local"></label></div>
+  <p class="msg" id="leLama" style="margin:-4px 0 0"></p>
+  <div id="leWhyBox" style="display:grid;gap:12px"><label class="f" id="leWhyW">Kendala<select id="leWhy"></select></label>
+    <label class="f" id="leKetW"><span id="leKetL">Penyebab</span><input id="leKet" maxlength="43"></label>
+    <label class="f" id="leFixW">Perbaikan<input id="leFix" maxlength="43"></label></div>
+  <label class="f" id="leOlehW" hidden>Dikerjakan oleh (khusus admin, boleh kosong)<input id="leOleh" maxlength="40"></label>
+  <label class="f">PIN pribadi Anda<input id="lePin" type="password" inputmode="numeric" maxlength="20" autocomplete="off"></label>
+  <div class="msg" id="leNote"></div>
+  <div class="err" id="leErr" role="alert"></div>
+  <button type="button" class="btn big" id="leSave">SIMPAN</button>
+  <div class="row"><button type="button" class="btn red" id="leDel" hidden>Hapus catatan ini</button><button type="button" class="btn alt" id="leTutup">Tutup</button></div>
+</form></dialog>
 <dialog id="kor" aria-labelledby="kTitle"><form class="dlg" method="dialog" autocomplete="off">
   <h2 id="kTitle">Koreksi</h2>
   <div class="msg" id="kSub"></div>
@@ -1053,14 +1071,14 @@ function stGambar(){const R=stRows(),jml=(k,f)=>R.filter(r=>r.j===k).reduce((s,r
   const K={};R.filter(ken).forEach(r=>{const k=K[r.why||'Lain-lain']=K[r.why||'Lain-lain']||[0,0];k[0]++;k[1]+=r.min||0});
   const T=Object.entries(K).sort((a,b)=>b[1][1]-a[1][1]).slice(0,5);$('stTop').hidden=!T.length;
   $('stTop').innerHTML='Kendala terlama: '+T.map(([k,v])=>'<b>'+esc(k)+'</b> '+v[0]+'× ('+dur(v[1])+')').join(' · ');
-  $('stTb').innerHTML=R.map(({j,x,a,b,min,wait,why,ket,by,fin})=>'<tr data-id="'+esc(x.machine)+'"'+(j==='set'?'':' style="background:color-mix(in srgb,'+(j==='trb'?'var(--stop) 10%':j==='uji'?'#e83aae 10%':'#8b95a3 14%')+',transparent)"')+'><td>'+tgl(a)+'</td><td><code>'+esc(mcCode(x.machine))+'</code></td><td><b style="color:'+ST_JENIS[j][1]+'">'+ST_JENIS[j][0].toUpperCase()+'</b></td><td class="ken">'+(esc(why)+(pisahKet(ket)[0]?(why?' ('+esc(pisahKet(ket)[0])+')':esc(pisahKet(ket)[0])):'')||'–')+'</td><td class="ken">'+(esc(pisahKet(ket)[1])||'')+'</td><td><b>'+(esc(x.code)||'–')+'</b></td><td>'+jam(a)+'–'+(b&&tgl(b)!==tgl(a)?tgl(b)+' ':'')+jam(b)+'</td><td class="n"><b>'+f1(min)+'</b></td><td class="n">'+f1(wait)+'</td><td>'+duaNama(by,fin)+'</td><td class="n">'+(!x.stop&&x.ct?x.ct+' s':'')+'</td></tr>').join('')||'<tr><td colspan="11" class="msg">Belum ada data.</td></tr>'}
+  $('stTb').innerHTML=R.map(({j,x,a,b,min,wait,why,ket,by,fin})=>'<tr data-id="'+esc(x.machine)+'"'+(j==='set'?'':' style="background:color-mix(in srgb,'+(j==='trb'?'var(--stop) 10%':j==='uji'?'#e83aae 10%':'#8b95a3 14%')+',transparent)"')+'><td>'+tgl(a)+'</td><td><code>'+esc(mcCode(x.machine))+'</code></td><td><b style="color:'+ST_JENIS[j][1]+'">'+ST_JENIS[j][0].toUpperCase()+'</b></td><td class="ken">'+(esc(why)+(pisahKet(ket)[0]?(why?' ('+esc(pisahKet(ket)[0])+')':esc(pisahKet(ket)[0])):'')||'–')+'</td><td class="ken">'+(esc(pisahKet(ket)[1])||'')+'</td><td><b>'+(esc(x.code)||'–')+'</b></td><td>'+jam(a)+'–'+(b&&tgl(b)!==tgl(a)?tgl(b)+' ':'')+jam(b)+'</td><td class="n"><b>'+f1(min)+'</b></td><td class="n">'+f1(wait)+'</td><td>'+duaNama(by,fin)+'</td><td class="n">'+(!x.stop&&x.ct?x.ct+' s':'')+'</td>'+leCell(j,x)+'</tr>').join('')||'<tr><td colspan="12" class="msg">Belum ada data.</td></tr>'}
 async function loadLog(){try{const r=await fetch(API+'?log='+Math.max($('lgDays').value,$('stDays').value),{cache:'no-store'});if(!r.ok)throw 0;SLOG=(await r.json()).log||[];
     SLOG.forEach(x=>{x.tot=x.uji?x.uMin:x.trouble?x.xMin:x.total?x.oMin:x.tMin!=null?x.tMin:x.dMin});
     const P=SLOG.filter(x=>dalam(x,'lgDays')),jm=(A,k)=>A.reduce((s,x)=>s+(x[k]||0),0),TR=P.filter(x=>x.trouble),OF=P.filter(x=>x.total),UJ=P.filter(x=>x.uji);LOG=P.filter(x=>!x.trouble&&!x.total&&!x.uji);
     const n=LOG.length,avg=n?jm(LOG,'dMin')/n:0,mx=LOG.reduce((a,x)=>!a||x.dMin>a.dMin?x:a,null),sl=LOG.filter(x=>x.sMin!=null),avgW=sl.length?jm(sl,'wMin')/sl.length:0;
     $('tvLog').innerHTML=n?`Dandori: <b>${n}×</b> · rata-rata <b>${dur(avg)}</b> · terakhir `+LOG.slice(0,5).map(x=>`<b>MC ${esc((byId[x.machine]||{}).n||'?')}</b> ${dur(x.dMin)}`).join(' · ')+(TR.length?` · Stop trouble: <b>${TR.length}×</b> ${dur(jm(TR,'xMin'))}`:'')+(OF.length?` · Stop total: <b>${OF.length}×</b> ${dur(jm(OF,'oMin'))}`:'')+(UJ.length?` · Trial: <b>${UJ.length}×</b> ${dur(jm(UJ,'uMin'))}`:''):'Belum ada dandori selesai di periode ini.';
     $('lgSum').innerHTML=n?`<b>${n}×</b> dandori · rata-rata <b>${dur(avg)}</b> · terlama <b>${dur(mx.dMin)}</b> (${esc(mcCode(mx.machine))})${sl.length?` · tunggu setter rata-rata <b>${dur(avgW)}</b>`:''} · dandori sampai running rata-rata <b>${dur(jm(LOG,'tot')/n)}</b>`:'Belum ada dandori selesai di periode ini.';
-    $('lgTb').innerHTML=LOG.map(x=>`<tr data-id="${esc(x.machine)}"><td>${tgl(x.dStart||x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.from)||'–'} → <b>${x.stop?'STOP':esc(x.code)}</b></td><td>${jam(x.dStart)}–${jam(x.dEnd||x.at)}</td><td class="n"><b>${f1(x.dMin)}</b></td><td>${duaNama(x.dBy,x.fBy)}</td><td class="n">${f1(x.wMin)}</td><td class="n">${f1(x.tot)}</td></tr>`).join('')||'<tr><td colspan="8" class="msg">Belum ada data.</td></tr>';
+    $('lgTb').innerHTML=LOG.map(x=>`<tr data-id="${esc(x.machine)}"><td>${tgl(x.dStart||x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td>${esc(x.from)||'–'} → <b>${x.stop?'STOP':esc(x.code)}</b></td><td>${jam(x.dStart)}–${jam(x.dEnd||x.at)}</td><td class="n"><b>${f1(x.dMin)}</b></td><td>${duaNama(x.dBy,x.fBy)}</td><td class="n">${f1(x.wMin)}</td><td class="n">${f1(x.tot)}</td>${leCell('dan',x)}</tr>`).join('')||'<tr><td colspan="9" class="msg">Belum ada data.</td></tr>';
     stGambar()}
   catch{$('lgTb').innerHTML='<tr><td colspan="8" class="msg">Log dandori tidak bisa dimuat (cek koneksi).</td></tr>';$('stTb').innerHTML='<tr><td colspan="10" class="msg">Log setter tidak bisa dimuat (cek koneksi).</td></tr>'}}
 $('lgDays').onchange=loadLog;$('stDays').onchange=loadLog;$('stJenis').onchange=stGambar;
@@ -1145,6 +1163,50 @@ const stHref=()=>{$('stCs').href='checksheet.html?form=badnews&hari='+$('stDays'
 const lgHref=()=>{$('lgCs').href='checksheet.html?form=dandori&hari='+$('lgDays').value};lgHref();$('lgDays').addEventListener('change',lgHref);
 const csvQ=v=>'"'+String(v??'').replace(/"/g,'""')+'"',csvT=v=>v?new Date(v).toLocaleString('id-ID'):'',csvD=v=>v==null?'':String(v).replace('.',',');
 const csvSimpan=(nama,head,rows)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+head+'\n'+rows.map(r=>r.map(csvQ).join(';')).join('\n')],{type:'text/csv'}));a.download=nama+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
+/* ---------- EDIT / TAMBAH / HAPUS catatan dandori & setter ---------- */
+const LE_J={dan:['d','Dandori'],set:['s','Setting'],trb:['x','Stop trouble'],off:['o','Stop total'],uji:['u','Trial']};
+const leLok=v=>v?new Date(Date.parse(v)+7*36e5).toISOString().slice(0,16):'',leIso=v=>v?new Date(Date.parse(v+':00Z')-7*36e5).toISOString():'';
+const leBoleh=j=>j==='dan'?lihat('dan'):lihat('set');
+const leCell=(j,x)=>'<td class="ked lev">'+(LE_J[j]&&leBoleh(j)?'<button type="button" class="btn alt small" data-le="'+esc(j+'|'+x.machine+'|'+x.at)+'">Edit</button>':'')+(x.manual?'<span class="kn">ditambah manual</span>':x.kor&&x.kor.length?'<span class="kn">sudah diedit</span>':'')+'</td>';
+let LE=null;
+function leLamaTxt(){const a=leIso($('leS').value),b=leIso($('leE').value);$('leLama').textContent=a&&b?(b>a?'Lama: '+dur(menit2(a,b)):'Jam selesai harus sesudah jam mulai.'):''}
+const menit2=(a,b)=>(Date.parse(b)-Date.parse(a))/6e4;
+function leJenis(){const j=LE.j,p=LE_J[j][0];$('lePart').hidden=j!=='dan';$('leWhyBox').hidden=j==='dan';
+  $('leWhyW').hidden=j==='uji';$('leWhy').innerHTML=j==='trb'?$('xWhy').innerHTML:j==='off'?$('oWhy').innerHTML:j==='set'?$('kWhy').innerHTML:'';
+  const dua=j==='trb'||j==='set';$('leFixW').hidden=!dua;$('leKet').maxLength=dua?43:80;$('leKetL').textContent=dua?'Penyebab':j==='uji'?'Keterangan trial':'Keterangan';
+  const x=LE.x;if(x){$('leWhy').value=x[p+'Why']||'';const k=pisahKet(x[p+'Ket']);$('leKet').value=dua?k[0]:x[p+'Ket']||'';$('leFix').value=dua?k[1]:''}else{$('leWhy').selectedIndex=0;$('leKet').value=$('leFix').value=''}}
+function leBuka(j,x){LE={j,x};const p=LE_J[j][0],baru=!x;
+  $('leTitle').textContent=(baru?'TAMBAH ':'EDIT ')+LE_J[j][1].toUpperCase();$('leAdd').hidden=!baru;$('leJW').hidden=j==='dan';
+  if(baru){$('leMc').innerHTML=M.map(m=>'<option value="'+m.id+'">'+esc(m.code)+' · '+esc(m.name)+'</option>').join('');$('leJ').value=j}
+  $('leSub').textContent=baru?'Untuk catatan yang lupa di-scan. Nama pencatat ikut PIN Anda.':mcCode(x.machine)+' · dicatat '+[x[p+'By'],x[p+'Fin']].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' / ');
+  const now=Date.now();$('leS').value=x?leLok(x[p+'Start']):leLok(new Date(now-30*6e4).toISOString());$('leE').value=x?leLok(x[p+'End']):leLok(new Date(now).toISOString());
+  $('leS').max=$('leE').max=leLok(new Date(now+5*6e4).toISOString());
+  $('leFrom').value=x?x.from||'':'';$('leCode').value=x?x.code||'':'';
+  if(!$('leCodes').options.length)$('leCodes').innerHTML=MOLD.map(o=>'<option value="'+esc(o.code)+'">'+esc(o.name)+'</option>').join('');
+  leJenis();leLamaTxt();
+  $('leOlehW').hidden=!(baru&&PERAN==='admin');$('leOleh').value='';$('leDel').hidden=baru||PERAN!=='admin';
+  $('leNote').textContent=baru?'Catatan tambahan diberi tanda "ditambah manual".':'Bisa diedit oleh yang mencatat (sampai 24 jam) atau admin. Data lama tetap tercatat di kolom Koreksi Google Sheet.'+(PERAN==='admin'?' Hapus hanya untuk admin.':'');
+  $('leErr').textContent='';$('lePin').value=localStorage.getItem('dandoriPin')||'';$('led').showModal()}
+$('leJ').onchange=()=>{LE.j=$('leJ').value;$('leTitle').textContent='TAMBAH '+LE_J[LE.j][1].toUpperCase();leJenis()};
+$('leS').oninput=$('leE').oninput=leLamaTxt;
+async function leKirim(hapus){const pin=$('lePin').value.trim(),j=LE.j,x=LE.x;$('leErr').textContent='';
+  if(pin.length<4){$('leErr').textContent='Ketik PIN pribadi Anda.';$('lePin').focus();return}
+  const dua=j==='trb'||j==='set',code=$('leCode').value.trim().toUpperCase(),mo=MOLD.find(o=>o.code.toUpperCase()===code);
+  const le={aksi:hapus?'hapus':x?'edit':'tambah',jenis:j,at:x&&x.at,start:leIso($('leS').value),end:leIso($('leE').value),why:$('leWhy').value,
+    ket:dua?gabungKet($('leKet').value.trim(),$('leFix').value.trim()):$('leKet').value.trim(),from:$('leFrom').value.trim().toUpperCase(),code,name:mo?mo.name:(x&&x.code===code?x.name:''),proj:mo?mo.proj:(x&&x.code===code?x.proj:''),oleh:$('leOleh').value.trim()};
+  if(!hapus){if(!le.start||!le.end){$('leErr').textContent='Isi jam mulai dan selesai.';return}if(le.end<=le.start){$('leErr').textContent='Jam selesai harus sesudah jam mulai.';return}
+    if(j==='dan'&&!code&&!(x&&x.stop)){$('leErr').textContent='Isi part baru (kode part).';$('leCode').focus();return}}
+  if(hapus&&!confirm('Hapus catatan '+LE_J[j][1]+' '+mcCode(x.machine)+' ini? Catatan hilang dari tabel dan checksheet (di Google Sheet ditandai DIHAPUS).'))return;
+  $('leSave').disabled=$('leDel').disabled=true;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({machine:x?x.machine:$('leMc').value,logedit:le,pin})});const k=await r.json().catch(()=>({}));
+    if(!r.ok){$('leErr').textContent=k.error||('Gagal menyimpan ('+r.status+')');if(r.status===401)hapusPeran();return}
+    localStorage.setItem('dandoriPin',pin);$('led').close();await loadLog()}
+  catch{$('leErr').textContent='Tidak tersambung ke server. Cek internet lalu coba lagi.'}
+  finally{$('leSave').disabled=$('leDel').disabled=false}}
+$('leSave').onclick=()=>leKirim(false);$('leDel').onclick=()=>leKirim(true);$('leTutup').onclick=()=>$('led').close();
+$('led').querySelector('form').addEventListener('submit',e=>{e.preventDefault();leKirim(false)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-le]');if(!b)return;e.stopPropagation();const[j,m,at]=b.dataset.le.split('|'),x=SLOG.find(y=>y.machine===m&&y.at===at);if(x)leBuka(j,x)},true);
+$('lgAdd').onclick=()=>leBuka('dan',null);$('stAdd').onclick=()=>leBuka('trb',null);
 $('lgCsv').onclick=()=>csvSimpan('dandori','Tanggal;Mesin;Part lama;Part baru;Start dandori;Finish dandori;Dandori (menit);Tunggu setter (menit);Setting (menit);Total sampai running (menit);Tim dandori (start);Tim dandori (finish)',
   LOG.map(x=>[new Date(x.dStart||x.at).toLocaleDateString('id-ID'),mcCode(x.machine),x.from,x.stop?'STOP':x.code,csvT(x.dStart),csvT(x.dEnd||x.at),csvD(x.dMin),csvD(x.wMin),csvD(x.sMin),csvD(x.tot),x.dBy,x.fBy||x.by]));
 $('stCsv').onclick=()=>csvSimpan('setter','Tanggal;Mesin;Jenis;Kendala;Penyebab / keterangan;Perbaikan;Part;Mulai;Selesai;Lama (menit);Tunggu setter (menit);Setter (mulai);Setter (selesai);CT actual (s);Cavity',
@@ -1157,7 +1219,7 @@ const inp='font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--li
 function admRender(){$('admTb').innerHTML=ADM.map((t,i)=>`<tr><td><input data-i="${i}" data-k="n" value="${esc(t.n)}" maxlength="40" placeholder="nama" style="${inp};min-width:150px"></td><td><input data-i="${i}" data-k="p" value="${esc(t.p)}" inputmode="numeric" maxlength="12" style="${inp};width:110px;font-family:ui-monospace,Consolas,monospace"></td><td><select data-i="${i}" data-k="r" style="${inp};width:auto">${[['dandori','Dandori'],['setter','Setter'],['both','Dandori + setter'],['material','Material handling'],['qc','QC'],['ppic','PPIC (planning)'],['ppicdan','PPIC + Dandori']].map(([v,l])=>`<option value="${v}"${(t.r||'both')===v?' selected':''}>${l}</option>`).join('')}</select></td><td><button type="button" class="btn red small" data-del="${i}" aria-label="Hapus ${esc(t.n)}">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4" class="msg">Belum ada orang. Tekan + Tambah orang.</td></tr>'}
 async function admCall(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:admPin,...body})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Gagal ('+r.status+')'));return j}
 function terapPeran(){const t=TABL[PERAN],vis=SHEETS.filter(k=>k==='mesin'||!t||t.includes(k));SHEETS.forEach(k=>$('sh-'+k).hidden=!vis.includes(k));
-  $('shs').style.setProperty('--n',vis.length);$('shs').classList.toggle('sedikit',vis.length<5);$('bAdm').hidden=!!LIHAT[PERAN];
+  $('shs').style.setProperty('--n',vis.length);$('shs').classList.toggle('sedikit',vis.length<5);$('bAdm').hidden=!!LIHAT[PERAN];$('lgAdd').hidden=!lihat('dan');$('stAdd').hidden=!lihat('set');
   const a=localStorage.getItem('dashSheet');setSheet(t&&!t.includes(a)?t[0]:a);
   $('siapa').hidden=!PERAN;if(PERAN){$('siapa').innerHTML='Masuk sebagai <b>'+esc(NAMA)+'</b> ('+(PRN[PERAN]||PERAN)+')'+(LIHAT[PERAN]?' · hanya bagian Anda yang tampil':' · tim ENG, semua bagian tampil')+'<button type="button" id="bGanti">Ganti orang</button>';$('bGanti').onclick=hapusPeran}
   side()}
