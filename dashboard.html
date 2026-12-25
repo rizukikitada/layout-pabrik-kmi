@@ -212,6 +212,8 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .shs button{font:700 16px/1.2 Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:14px 10px;min-height:50px;cursor:pointer}
 .shs button[aria-selected=true]{background:var(--run);border-color:var(--run);color:#fff}.shs button:focus-visible{outline:3px solid #7fdcb4;outline-offset:2px}
 .shp>h2{margin-top:22px}
+#shp-oee{--u1:light-dark(#257de0,#338ced);--u2:light-dark(#f47230,#e76624);--u3:light-dark(#00b894,#00a888);--u4:light-dark(#f2a600,#d28e05);--u5:light-dark(#ee7fac,#e24d8b);--u6:light-dark(#008a17,#0aac23)}
+.otiles .utile b small{font-size:14px;font-weight:600;color:var(--mute);margin-left:4px}.onote{font-size:12px;color:var(--mute)}
 #shp-util{--u1:light-dark(#257de0,#338ced);--u2:light-dark(#f47230,#e76624);--u3:light-dark(#00b894,#00a888);--u4:light-dark(#f2a600,#d28e05);--u5:light-dark(#ee7fac,#e24d8b);--u6:light-dark(#008a17,#0aac23);--u7:light-dark(#b9c3bf,#4d5a55)}
 .utiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}.utile{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.utile b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.utile span{font-size:13px;color:var(--mute)}
 .ulg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:0 0 10px}.ulg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -394,7 +396,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
     <div class="card" id="side"></div>
   </div>
 
-  <div class="shs" id="shs" role="tablist" aria-label="Pilih tabel"><button type="button" role="tab" id="sh-mesin" data-s="mesin" aria-controls="shp-mesin">SEMUA MESIN</button><button type="button" role="tab" id="sh-dandori" data-s="dandori" aria-controls="shp-dandori">DANDORI</button><button type="button" role="tab" id="sh-setter" data-s="setter" aria-controls="shp-setter">SETTER</button><button type="button" role="tab" id="sh-material" data-s="material" aria-controls="shp-material">HANDLE MATERIAL</button><button type="button" role="tab" id="sh-qc" data-s="qc" aria-controls="shp-qc">QC</button><button type="button" role="tab" id="sh-util" data-s="util" aria-controls="shp-util">UTILISASI</button></div>
+  <div class="shs" id="shs" role="tablist" aria-label="Pilih tabel"><button type="button" role="tab" id="sh-mesin" data-s="mesin" aria-controls="shp-mesin">SEMUA MESIN</button><button type="button" role="tab" id="sh-dandori" data-s="dandori" aria-controls="shp-dandori">DANDORI</button><button type="button" role="tab" id="sh-setter" data-s="setter" aria-controls="shp-setter">SETTER</button><button type="button" role="tab" id="sh-material" data-s="material" aria-controls="shp-material">HANDLE MATERIAL</button><button type="button" role="tab" id="sh-qc" data-s="qc" aria-controls="shp-qc">QC</button><button type="button" role="tab" id="sh-util" data-s="util" aria-controls="shp-util">UTILISASI</button><button type="button" role="tab" id="sh-oee" data-s="oee" aria-controls="shp-oee">PRODUKTIVITAS</button></div>
   <p class="msg" id="siapa" style="margin:8px 0 0" hidden></p>
   <div class="shp" id="shp-mesin" role="tabpanel" aria-labelledby="sh-mesin">
   <h2>Semua mesin</h2>
@@ -453,6 +455,22 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
     <tbody id="uTb"><tr><td colspan="11" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   <div class="utip" id="uTip" hidden></div>
+  </div>
+  <div class="shp" id="shp-oee" role="tabpanel" aria-labelledby="sh-oee" hidden>
+  <h2>Produktivitas mesin (OEE)</h2>
+  <div class="row" style="align-items:flex-end;margin-bottom:12px;gap:10px;flex-wrap:wrap"><label class="f" style="flex:0 1 230px">Periode<select id="oDays"><option value="0">Hari ini (sejak 07.00)</option><option value="-1">Kemarin (07.00–07.00)</option><option value="7" selected>7 hari terakhir</option><option value="30">30 hari terakhir</option></select></label>
+    <label class="f" style="flex:0 1 260px">CT acuan (Performance)<select id="oCt"><option value="std">CT standar (Excel load capacity)</option><option value="act">CT actual (diisi setter)</option></select></label>
+    <label class="f" style="flex:0 1 230px">Urutkan<select id="oSort"><option value="mc">Nomor mesin</option><option value="lo">OEE terendah dulu</option><option value="hi">OEE tertinggi dulu</option></select></label>
+    <button type="button" class="btn small" id="oPrint" style="flex:0 0 auto">Cetak / simpan PDF</button><button type="button" class="btn alt small" id="oCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
+  <div class="utiles otiles" id="oTiles"></div>
+  <div class="ulg" id="oLg" aria-hidden="true"></div>
+  <div class="uch" id="oCh"><div class="msg">Memuat…</div></div>
+  <p class="msg" id="oNote" style="margin:12px 0"></p>
+  <div class="scroll"><table>
+    <thead><tr><th>Mesin</th><th class="n">Waktu rencana (j)</th><th class="n">Running (j)</th><th class="n">Output (pcs)</th><th class="n">OK</th><th class="n">NG</th><th class="n">Availability</th><th class="n">Performance</th><th class="n">Quality</th><th class="n">OEE</th><th>Catatan</th></tr></thead>
+    <tbody id="oTb"><tr><td colspan="11" class="msg">Memuat…</td></tr></tbody>
+  </table></div>
+  <div class="utip" id="oTip" hidden></div>
   </div>
   <p style="margin-top:22px"><button type="button" class="btn alt small" id="bAdm">Kelola PIN tim &amp; daftar material (admin)</button></p>
 </div></main>
@@ -828,7 +846,7 @@ async function load(){try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)t
       const same=s&&s.day===x.day;const isCek=x.ok||x.ng;ST.qc[id]={day:x.day,ok:(same?s.ok:0)+x.ok,ng:(same?s.ng:0)+x.ng,plan:x.plan!=null?x.plan:same?s.plan:null,planBy:x.plan!=null?x.by:same?s.planBy:null,n:(same?s.n:0)+(isCek?1:0),lanjut:x.plan!=null?null:same?s.lanjut:null,planCode:x.plan!=null?x.code:same?s.planCode:null,planAt:x.plan!=null?x.at:same?s.planAt:null,last:isCek?x:s&&s.last,...Object.fromEntries(['rh','lh'].map(k=>{const p=(same&&s[k])||{ok:0,ng:0},t=x[k]||{ok:0,ng:0};return[k,{ok:p.ok+t.ok,ng:p.ng+t.ng}]}))}}
     $('live').className='live ok';$('live').lastElementChild.textContent='Terhubung · diperbarui otomatis tiap '+(POLL/1000)+' detik'+(ST.updated?' · scan terakhir '+ago(ST.updated):'')}
   catch{online=false;$('live').className='live err';$('live').lastElementChild.textContent='Server status tidak terhubung. Cek koneksi internet.'}
-  render();if(!$('shp-util').hidden)loadUtil()}
+  render();if(!$('shp-util').hidden)loadUtil();if(!$('shp-oee').hidden)loadOee()}
 
 function route(){const h=decodeURIComponent(location.hash.slice(1)).toLowerCase(),[id,act]=h.split('/');sel=byId[id]||null;
   if(VIEW!=='map'){if(sel){$('detBody').append($('side'));if(!$('det').open)$('det').showModal()}else if($('det').open)$('det').close()}
@@ -1101,8 +1119,8 @@ $('bTri').onclick=()=>{const t=stat(cur)==='tri';stopCam();setMode(t?'tend':'tgo
 $('bStop').onclick=()=>{const e=ST.machines[cur.id];if(e&&!e.stop&&e.code&&!ph(e)){stopCam();setMode('xstop');return}if(mode==='finish'){if(confirm('FINISH DANDORI tanpa part, mesin '+cur.code+' STOP?'))kirim(true);return}stopCam();setMode('ostop')};
 
 /* ---------- tab sheet: hanya tabel yang dipilih yang terbuka; link langsung ?sheet=qc ---------- */
-const SHEETS=['mesin','dandori','setter','material','qc','util'];
-function setSheet(v){if(!SHEETS.includes(v)||$('sh-'+v).hidden)v=(TABL[PERAN]||['mesin'])[0];localStorage.setItem('dashSheet',v);if(v==='util')loadUtil();SHEETS.forEach(k=>{const on=k===v;$('shp-'+k).hidden=!on;$('sh-'+k).setAttribute('aria-selected',on);$('sh-'+k).tabIndex=on?0:-1})}
+const SHEETS=['mesin','dandori','setter','material','qc','util','oee'];
+function setSheet(v){if(!SHEETS.includes(v)||$('sh-'+v).hidden)v=(TABL[PERAN]||['mesin'])[0];localStorage.setItem('dashSheet',v);if(v==='util')setTimeout(loadUtil);if(v==='oee')setTimeout(loadOee);SHEETS.forEach(k=>{const on=k===v;$('shp-'+k).hidden=!on;$('sh-'+k).setAttribute('aria-selected',on);$('sh-'+k).tabIndex=on?0:-1})}
 $('shs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSheet(b.dataset.s)});
 $('shs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=SHEETS.indexOf(document.activeElement.dataset.s),k=SHEETS[(i+d+SHEETS.length)%SHEETS.length];setSheet(k);$('sh-'+k).focus()});
 {const q=new URLSearchParams(location.search).get('sheet');setSheet(q||localStorage.getItem('dashSheet'));
@@ -1229,6 +1247,83 @@ ${L.map(r=>`<tr><td><b>${esc(r.m.code)}</b> ${esc(r.m.name)}</td><td class="n">$
 $('uCsv').onclick=()=>{if(!URES.length)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',n=x=>(x/60).toFixed(2).replace('.',','),p=x=>x==null?'':(x*100).toFixed(1).replace('.',',');
   const csv='\ufeffMesin;Waktu (jam);'+UK.map(k=>k[1]+' (jam)').join(';')+';Utilisasi (%);Util. tanpa stop (%)\n'+URES.map(r=>[r.m.code,n(r.cal),...UK.map(([k])=>n(r.mn[k])),p(r.u),p(r.a)].map(q).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='utilisasi-mesin-'+$('uDays').selectedOptions[0].text.replace(/[^\w]+/g,'-').toLowerCase()+'.csv';a.click()};
+/* ---------- PRODUKTIVITAS (OEE) = Availability x Performance x Quality ----------
+   Availability = Running / waktu rencana (waktu kalender - stop total: tidak ada order, PM, libur, tanpa mold)
+   Performance  = waktu ideal output (shot x CT acuan) / Running ; shot = (OK+NG) / pcs per shot (cavity; part 1+1 = 2 pcs/shot)
+   Quality      = OK / (OK+NG) ; hasil TRIAL tidak dihitung */
+const OK6=[['oee','Waktu efektif (OEE)'],['ds','Dandori + tunggu + setting'],['spd','Rugi kecepatan / stop kecil'],['ng','Rugi kualitas (NG)'],['trb','Trouble'],['tri','Trial']];
+let OQC=null,ODAYS=0,OAT=0,ORES=[],OTOT=null;
+async function loadOee(){const v=+$('oDays').value,need=v>0?v+1:2;
+  try{if(!ULOG||UDAYS<need||Date.now()-UAT>110000){const r=await fetch(API+'?log='+need,{cache:'no-store'});if(!r.ok)throw 0;ULOG=(await r.json()).log||[];UDAYS=need;UAT=Date.now()}
+    if(!OQC||ODAYS<need||Date.now()-OAT>110000){const r=await fetch(API+'?qclog='+need,{cache:'no-store'});if(!r.ok)throw 0;OQC=(await r.json()).log||[];ODAYS=need;OAT=Date.now()}}
+  catch{if(!ULOG||!OQC){$('oCh').innerHTML='<div class="msg">Data produktivitas tidak bisa dimuat (cek koneksi).</div>';return}}
+  oGambar()}
+function oHitung(T0,T1,basis){const U=uHitung(ULOG||[],T0,T1),L=(ULOG||[]).filter(x=>x.code&&x.cav!=null).sort((a,b)=>a.at<b.at?1:-1);
+  return U.map(r=>{const id=r.m.id,plan=Math.max(0,r.cal-r.mn.off),t0=T1-r.cal*6e4-1000;let ok=0,ng=0,ideal=0,n=0,noCt=0;
+    for(const x of OQC||[]){if(x.machine!==id||x.trial||x.batal||!(x.ok||x.ng))continue;const t=Date.parse(x.at);if(t<t0||t>T1)continue;
+      const e=L.find(y=>y.machine===id&&y.code===x.code&&y.at<=x.at)||((ST.machines[id]||{}).code===x.code?ST.machines[id]:null),p=matchPart(x.code);
+      const cav=+(e&&e.cav)||(p&&p.cav)||1,ct=basis==='std'?(p&&+p.ct)||(e&&+e.ct):(e&&+e.ct)||(p&&+p.ct);
+      ok+=+x.ok||0;ng+=+x.ng||0;n++;if(ct>0)ideal+=((+x.ok||0)+(+x.ng||0))/cav*ct/60;else noCt+=(+x.ok||0)+(+x.ng||0)}
+    const run=r.mn.run,out=ok+ng,A=plan>30?run/plan:null,P=run>30&&out?ideal/run:null,Q=out?ok/out:null,O=A!=null&&P!=null&&Q!=null?A*P*Q:null;
+    const harap=run/120,kurang=run>120&&n>0&&n<harap*.5;
+    const good=out?ideal*ok/out:0,bad=out?ideal*ng/out:0;
+    return{m:r.m,cal:r.cal,plan,run,mn:r.mn,ok,ng,out,n,ideal,noCt,A,P,Q,O,kurang,seg:{oee:good,ds:r.mn.dan+r.mn.wait+r.mn.set,spd:out?Math.max(0,run-ideal):0,ng:bad,trb:r.mn.trb,tri:r.mn.tri,nodata:out?0:run}}})}
+const opc=x=>x==null?'–':Math.round(x*100)+'%';
+const oCat=r=>[r.kurang?'Data QC belum lengkap ('+r.n+'× cek)':'',r.P!=null&&r.P>1.05?'Performance >100%: cek CT acuan / isian QC':'',r.noCt?fn(r.noCt)+' pcs tanpa CT':'',!r.out&&r.run>30?'Belum ada isian QC':'',r.plan<=30?'Stop sepanjang periode':''].filter(Boolean).join(' · ');
+function oGambar(){const[T0,T1]=uRentang($('oDays').value),basis=$('oCt').value,srt=$('oSort').value,R=ORES=oHitung(T0,T1,basis);localStorage.setItem('oeeCt',basis);
+  $('oLg').innerHTML=OK6.map(([k,n],i)=>`<span><i style="background:var(--u${i+1})"></i>${n}</span>`).join('')+'<span><i style="background:var(--line)"></i>Running tanpa data QC</span>';
+  if(!R.length){$('oTiles').innerHTML='';$('oCh').innerHTML='<div class="msg">Belum ada data di periode ini.</div>';$('oTb').innerHTML='<tr><td colspan="11" class="msg">Belum ada data.</td></tr>';$('oNote').textContent='';OTOT=null;return}
+  const S=f=>R.reduce((a,r)=>a+f(r),0),pl=S(r=>r.plan),run=S(r=>r.run),wq=R.filter(r=>r.out),runQ=wq.reduce((a,r)=>a+r.run,0),id=wq.reduce((a,r)=>a+r.ideal,0),ok=S(r=>r.ok),ng=S(r=>r.ng);
+  const A=pl>30?run/pl:null,P=runQ>30?id/runQ:null,Q=ok+ng?ok/(ok+ng):null,O=A!=null&&P!=null&&Q!=null?A*P*Q:null;OTOT={A,P,Q,O,ok,ng,pl,run};
+  $('oTiles').innerHTML=[[opc(O),'OEE rata-rata ('+R.length+' mesin)'],[opc(A),'Availability'],[opc(P),'Performance'],[opc(Q),'Quality'],[fn(ok+ng)+'<small>pcs</small>','Output · NG '+fn(ng)+' pcs']].map(([b,t])=>`<div class="utile"><b>${b}</b><span>${t}</span></div>`).join('');
+  const urut=r=>(r.m.s==='N'?100:0)+ +r.m.n,Lr=[...R].sort(srt==='lo'?(a,b)=>(a.O??2)-(b.O??2):srt==='hi'?(a,b)=>(b.O??-1)-(a.O??-1):(a,b)=>urut(a)-urut(b));
+  const bar=r=>{const tot=Math.max(r.plan,Object.values(r.seg).reduce((a,v)=>a+v,0))||1;return OK6.map(([k],i)=>r.seg[k]/tot>=.003?`<span data-k="${k}" style="flex:${r.seg[k].toFixed(1)} 1 0;background:var(--u${i+1})"></span>`:'').join('')+(r.seg.nodata/tot>=.003?`<span data-k="nodata" style="flex:${r.seg.nodata.toFixed(1)} 1 0;background:var(--line)"></span>`:'')};
+  const baris=r=>`<div class="urow" data-id="${esc(r.m.id)}" tabindex="0" role="img" aria-label="${esc(r.m.code)}: OEE ${opc(r.O)}, availability ${opc(r.A)}, performance ${opc(r.P)}, quality ${opc(r.Q)}"><div class="ulb">${esc(r.m.code)}<small>A ${opc(r.A)} · P ${opc(r.P)} · Q ${opc(r.Q)}</small></div><div class="ubar">${r.plan>30?bar(r):''}</div><div class="upc">${opc(r.O)}</div></div>`;
+  $('oCh').innerHTML=srt==='mc'?[['MESIN LAMA',Lr.filter(r=>r.m.s!=='N')],['MESIN BARU',Lr.filter(r=>r.m.s==='N')]].filter(g=>g[1].length).map(([t,g])=>`<div class="ugh">${t}</div>`+g.map(baris).join('')).join(''):Lr.map(baris).join('');
+  $('oTb').innerHTML=Lr.map(r=>`<tr data-id="${esc(r.m.id)}"><td><code>${esc(r.m.code)}</code></td><td class="n">${jj(r.plan)}</td><td class="n">${jj(r.run)}</td><td class="n">${fn(r.out)}</td><td class="n">${fn(r.ok)}</td><td class="n"${r.ng?' style="color:var(--stop)"':''}>${fn(r.ng)}</td><td class="n">${opc(r.A)}</td><td class="n">${opc(r.P)}</td><td class="n">${opc(r.Q)}</td><td class="n"><b>${opc(r.O)}</b></td><td class="onote">${esc(oCat(r))}</td></tr>`).join('');
+  const d0=new Date(Math.max(T0,DATA0)+7*36e5).toISOString().slice(0,16).replace('T',' ');
+  $('oNote').innerHTML=`Dihitung dari ${d0} WIB sampai ${T1>=Date.now()-6e4?'sekarang':new Date(T1+7*36e5).toISOString().slice(0,16).replace('T',' ')+' WIB'}. <b>OEE = Availability × Performance × Quality.</b> Availability = Running ÷ waktu rencana (waktu kalender dikurangi STOP TOTAL: tidak ada order, PM, libur, mesin tanpa mold); dandori, tunggu setter, setting, trouble dan trial menurunkan Availability. Performance = waktu ideal output ÷ Running; waktu ideal = jumlah shot × ${basis==='std'?'CT standar Excel':'CT actual setter'} (part 1+1 RH/LH = 2 pcs per shot). Quality = OK ÷ (OK + NG). Output dari isian QC tiap 2 jam; hasil TRIAL tidak dihitung. Kalau QC jarang mengisi, Performance terlihat rendah (lihat kolom Catatan). Mesin tanpa isian QC: OEE "–".`}
+$('oDays').onchange=loadOee;$('oSort').onchange=oGambar;$('oCt').value=localStorage.getItem('oeeCt')==='act'?'act':'std';$('oCt').onchange=oGambar;
+$('oCh').addEventListener('click',e=>{const r=e.target.closest('.urow');if(r)location.hash=r.dataset.id});
+$('oCh').addEventListener('keydown',e=>{const r=e.target.closest('.urow');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=r.dataset.id}});
+$('oTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
+{const tip=$('oTip'),tunjuk=e=>{const row=e.target.closest('.urow');if(!row){tip.hidden=true;return}const r=ORES.find(x=>x.m.id===row.dataset.id);if(!r)return;const on=(e.target.dataset||{}).k,j=v=>v<60?Math.round(v)+' mnt':jj(v)+' j';
+  tip.innerHTML=`<b>${esc(r.m.code)}</b> · OEE <b>${opc(r.O)}</b><div><span>Availability</span><span>${opc(r.A)}</span></div><div><span>Performance</span><span>${opc(r.P)}</span></div><div><span>Quality</span><span>${opc(r.Q)}</span></div><div><span>Output</span><span>${fn(r.out)} pcs · NG ${fn(r.ng)}</span></div>`+OK6.map(([k,n],i)=>r.seg[k]>=.5?`<div class="${k===on?'on':''}"><span><i style="background:var(--u${i+1})"></i>${n}</span><span>${j(r.seg[k])}</span></div>`:'').join('')+(r.seg.nodata>=.5?`<div class="${on==='nodata'?'on':''}"><span><i style="background:var(--line)"></i>Running tanpa data QC</span><span>${j(r.seg.nodata)}</span></div>`:'')+(oCat(r)?`<div style="color:var(--mute);margin-top:4px">${esc(oCat(r))}</div>`:'');
+  tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+14))+'px';tip.style.top=(e.clientY+h+20>innerHeight?e.clientY-h-12:e.clientY+16)+'px'};
+  $('oCh').addEventListener('pointermove',tunjuk);$('oCh').addEventListener('pointerdown',tunjuk);$('oCh').addEventListener('pointerleave',()=>tip.hidden=true);addEventListener('scroll',()=>tip.hidden=true,{passive:true})}
+$('oCsv').onclick=()=>{if(!ORES.length)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',n=x=>(x/60).toFixed(2).replace('.',','),p=x=>x==null?'':(x*100).toFixed(1).replace('.',',');
+  const csv='\ufeffMesin;Waktu rencana (jam);Running (jam);Output (pcs);OK;NG;Availability (%);Performance (%);Quality (%);OEE (%);Cek QC;Catatan\n'+ORES.map(r=>[r.m.code,n(r.plan),n(r.run),r.out,r.ok,r.ng,p(r.A),p(r.P),p(r.Q),p(r.O),r.n,oCat(r)].map(q).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='oee-mesin-'+$('oDays').selectedOptions[0].text.replace(/[^\w]+/g,'-').toLowerCase()+'.csv';a.click()};
+$('oPrint').onclick=()=>{if(!ORES.length||!OTOT)return alert('Belum ada data untuk dicetak.');const W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
+  const C=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17'],srt=$('oSort').value,urut=r=>(r.m.s==='N'?100:0)+ +r.m.n,L=[...ORES].sort(srt==='lo'?(a,b)=>(a.O??2)-(b.O??2):srt==='hi'?(a,b)=>(b.O??-1)-(a.O??-1):(a,b)=>urut(a)-urut(b));
+  const now=new Date(Date.now()+7*36e5).toISOString().slice(0,16).replace('T',' '),T=OTOT;
+  const bar=r=>{if(r.plan<=30)return'';const tot=Math.max(r.plan,Object.values(r.seg).reduce((a,v)=>a+v,0))||1;return OK6.map(([k],i)=>r.seg[k]/tot>=.003?`<span style="flex:${r.seg[k].toFixed(1)} 1 0;background:${C[i]}"></span>`:'').join('')+(r.seg.nodata/tot>=.003?`<span style="flex:${r.seg.nodata.toFixed(1)} 1 0;background:#d5dbd8"></span>`:'')};
+  const row=r=>`<div class="r"><b>${esc(r.m.code)}</b><div class="bar">${bar(r)}</div><span class="apq">A ${opc(r.A)} · P ${opc(r.P)} · Q ${opc(r.Q)}</span><b class="p">${opc(r.O)}</b></div>`;
+  const grafik=srt==='mc'?[['MESIN LAMA',L.filter(r=>r.m.s!=='N')],['MESIN BARU',L.filter(r=>r.m.s==='N')]].filter(g=>g[1].length).map(([t,g])=>`<div class="gh">${t}</div>`+g.map(row).join('')).join(''):L.map(row).join('');
+  const tiles=[[opc(T.O),'OEE rata-rata ('+L.length+' mesin)'],[opc(T.A),'Availability'],[opc(T.P),'Performance'],[opc(T.Q),'Quality'],[fn(T.ok+T.ng)+' pcs','Output · NG '+fn(T.ng)+' pcs']];
+  W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Produktivitas Mesin (OEE)</title><style>
+@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:11px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd{display:grid;grid-template-columns:230px 1fr 230px;border:1px solid #000}.hd>div{padding:6px 8px}.lg{display:flex;gap:8px;align-items:center;border-right:1px solid #000}.lg img{width:44px}.lg b{font-size:9.5px;display:block}.lg span{font-size:9px}
+.tt{text-align:center;align-self:center;font:700 20px Arial}.tt small{display:block;font:400 11px Arial;margin-top:2px}.inf{border-left:1px solid #000;font-size:10px}.inf div{display:flex;justify-content:space-between;gap:6px}
+.md{margin:8px 0 6px;font-size:10px}.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}.tl div{border:1px solid #999;border-radius:6px;padding:5px 8px}.tl b{display:block;font-size:18px}.tl span{font-size:9.5px;color:#444}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10px;margin-bottom:4px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.gh{font-weight:700;font-size:10px;color:#444;margin:6px 0 1px}.r{display:grid;grid-template-columns:90px 1fr 150px 40px;gap:8px;align-items:center;height:17px}.r b{font-size:10.5px}.p{text-align:right}.apq{font-size:9.5px;color:#333}
+.bar{display:flex;gap:1.5px;height:12px}.bar span{min-width:0}.bar span:first-child{border-radius:3px 0 0 3px}.bar span:last-child{border-radius:0 3px 3px 0}
+table{border-collapse:collapse;width:100%;font-size:10px;margin-top:6px}th,td{border:1px solid #777;padding:3px 5px}th{background:#c6e0b4}td.n,th.n{text-align:right}
+.pg{break-before:page}h3{font-size:13px;margin:0 0 4px}.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:14px;border:1px solid #000;width:420px;margin-left:auto}.sg div{border-left:1px solid #000;text-align:center;font-size:10px}.sg div:first-child{border-left:0}.sg b{display:block;border-bottom:1px solid #000;padding:2px}.sg span{display:block;height:46px}
+</style></head><body>
+<div class="hd"><div class="lg"><img src="${new URL('logo.png',location.href)}" alt=""><div><b>PT. KITADA MANUFACTURING INDONESIA</b><span>ENGINEERING DEPARTEMENT</span></div></div>
+<div class="tt">LAPORAN PRODUKTIVITAS MESIN (OEE)<small>Periode: ${esc($('oDays').selectedOptions[0].text)}</small></div>
+<div class="inf"><div><span>CT acuan</span><b>${$('oCt').value==='std'?'CT standar (Excel)':'CT actual setter'}</b></div><div><span>Urutan</span><span>${esc($('oSort').selectedOptions[0].text)}</span></div><div><span>Dicetak</span><span>${now} WIB</span></div></div></div>
+<div class="md">${$('oNote').innerHTML}</div>
+<div class="tl">${tiles.map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')}</div>
+<div class="lgd">${OK6.map(([,n],i)=>`<span><i style="background:${C[i]}"></i>${n}</span>`).join('')}<span><i style="background:#d5dbd8"></i>Running tanpa data QC</span></div>
+${grafik}
+<div class="pg"><h3>Rincian per mesin</h3><table><thead><tr><th>Mesin</th><th class="n">Waktu rencana (j)</th><th class="n">Running (j)</th><th class="n">Output</th><th class="n">OK</th><th class="n">NG</th><th class="n">Availability</th><th class="n">Performance</th><th class="n">Quality</th><th class="n">OEE</th><th>Catatan</th></tr></thead><tbody>
+${L.map(r=>`<tr><td><b>${esc(r.m.code)}</b> ${esc(r.m.name)}</td><td class="n">${jj(r.plan)}</td><td class="n">${jj(r.run)}</td><td class="n">${fn(r.out)}</td><td class="n">${fn(r.ok)}</td><td class="n">${fn(r.ng)}</td><td class="n">${opc(r.A)}</td><td class="n">${opc(r.P)}</td><td class="n">${opc(r.Q)}</td><td class="n"><b>${opc(r.O)}</b></td><td>${esc(oCat(r))}</td></tr>`).join('')}
+<tr><td><b>TOTAL</b></td><td class="n">${jj(T.pl)}</td><td class="n">${jj(T.run)}</td><td class="n">${fn(T.ok+T.ng)}</td><td class="n">${fn(T.ok)}</td><td class="n">${fn(T.ng)}</td><td class="n">${opc(T.A)}</td><td class="n">${opc(T.P)}</td><td class="n">${opc(T.Q)}</td><td class="n"><b>${opc(T.O)}</b></td><td></td></tr>
+</tbody></table><div class="sg"><div><b>Dibuat</b><span></span></div><div><b>Diperiksa</b><span></span></div><div><b>Disetujui</b><span></span></div></div></div>
+<script>addEventListener('load',()=>{const i=document.images[0];(i&&!i.complete?new Promise(r=>{i.onload=i.onerror=r}):Promise.resolve()).then(()=>setTimeout(()=>print(),200))});<\/script></body></html>`);W.document.close()};
 /* ---------- dropdown jenis material ---------- */
 function matOpts(last,p='m'){const A=ST.matlist||[],L=A.filter(x=>!/^#/.test(x)),sel=$(p+'Jenis');let h='',g=false;
   // baris diawali # = judul grup dropdown
