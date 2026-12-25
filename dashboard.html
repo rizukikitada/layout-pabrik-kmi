@@ -429,7 +429,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <div class="row" style="align-items:flex-end;margin-bottom:12px;gap:10px;flex-wrap:wrap"><label class="f" style="flex:0 1 230px">Periode<select id="uDays"><option value="0">Hari ini (sejak 07.00)</option><option value="-1">Kemarin (07.00–07.00)</option><option value="7" selected>7 hari terakhir</option><option value="30">30 hari terakhir</option></select></label>
     <label class="f" style="flex:0 1 230px">Urutkan<select id="uSort"><option value="mc">Nomor mesin</option><option value="lo">Utilisasi terendah dulu</option><option value="hi">Utilisasi tertinggi dulu</option></select></label>
     <label class="f" style="flex:0 1 300px">Waktu stop (tidak ada order / PM / libur)<select id="uStop"><option value="ya">Dihitung (load capacity)</option><option value="tidak">Tidak dihitung (waktu tersedia)</option></select></label>
-    <button type="button" class="btn alt small" id="uCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
+    <button type="button" class="btn small" id="uPrint" style="flex:0 0 auto">Cetak / simpan PDF</button><button type="button" class="btn alt small" id="uCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="utiles" id="uTiles"></div>
   <div class="ulg" id="uLg" aria-hidden="true"></div>
   <div class="uch" id="uCh"><div class="msg">Memuat…</div></div>
@@ -1168,6 +1168,39 @@ $('uTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if
   const tanpa=$('uStop').value==='tidak';tip.innerHTML=`<b>${esc(r.m.code)}</b> · utilisasi <b>${pc(r.p)}</b>`+UK.map(([k,n],i)=>r.mn[k]>=.5?`<div class="${k===on?'on':''}"><span><i style="background:var(--u${i+1})"></i>${n}</span><span>${r.mn[k]<60?Math.round(r.mn[k])+' mnt':jj(r.mn[k])+' j'} · ${tanpa&&k==='off'?'tidak dihitung':Math.round(r.mn[k]/(r.base||1)*100)+'%'}</span></div>`:'').join('');
   tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+14))+'px';tip.style.top=(e.clientY+h+20>innerHeight?e.clientY-h-12:e.clientY+16)+'px'};
   $('uCh').addEventListener('pointermove',tunjuk);$('uCh').addEventListener('pointerdown',tunjuk);$('uCh').addEventListener('pointerleave',()=>tip.hidden=true);addEventListener('scroll',()=>tip.hidden=true,{passive:true})}
+/* cetak laporan utilisasi: A4 mendatar, latar putih, grafik + tabel */
+$('uPrint').onclick=()=>{if(!URES.length)return alert('Belum ada data untuk dicetak.');
+  const tanpa=$('uStop').value==='tidak',W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
+  const C=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#b9c3bf'],KK=UK.map((k,i)=>[...k,C[i]]).filter(k=>!tanpa||k[0]!=='off'),srt=$('uSort').value;
+  const urut=r=>(r.m.s==='N'?100:0)+ +r.m.n,L=[...URES].sort(srt==='lo'?(a,b)=>(a.p??2)-(b.p??2):srt==='hi'?(a,b)=>(b.p??-1)-(a.p??-1):(a,b)=>urut(a)-urut(b));
+  const S=k=>URES.reduce((a,r)=>a+r.mn[k],0),base=URES.reduce((a,r)=>a+r.base,0),now=new Date(Date.now()+7*36e5).toISOString().slice(0,16).replace('T',' ');
+  const bar=r=>KK.map(([k,,c])=>r.base>0&&r.mn[k]/r.base>=.002?`<span style="flex:${r.mn[k].toFixed(1)} 1 0;background:${c}"></span>`:'').join('');
+  const row=r=>`<div class="r"><b>${esc(r.m.code)}</b><div class="bar">${bar(r)}</div><b class="p">${pc(r.p)}</b></div>`;
+  const grafik=srt==='mc'?[['MESIN LAMA',L.filter(r=>r.m.s!=='N')],['MESIN BARU',L.filter(r=>r.m.s==='N')]].filter(g=>g[1].length).map(([t,g])=>`<div class="gh">${t}</div>`+g.map(row).join('')).join(''):L.map(row).join('');
+  const tiles=[[base>30?pc(S('run')/base):'–','Utilisasi rata-rata'+(tanpa?' tanpa stop':'')+' ('+URES.length+' mesin)'],[jj(S('run'))+' j','Running'],[jj(S('dan')+S('wait')+S('set'))+' j','Dandori + tunggu + setting'],[jj(S('trb'))+' j','Trouble'],[jj(S('off'))+' j','Stop / tidak produksi'+(tanpa?' (tidak dihitung)':'')]];
+  W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Utilisasi Mesin</title><style>
+@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:11px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd{display:grid;grid-template-columns:230px 1fr 210px;border:1px solid #000}.hd>div{padding:6px 8px}.lg{display:flex;gap:8px;align-items:center;border-right:1px solid #000}.lg img{width:44px}.lg b{font-size:9.5px;display:block}.lg span{font-size:9px}
+.tt{text-align:center;align-self:center;font:700 20px Arial}.tt small{display:block;font:400 11px Arial;margin-top:2px}.inf{border-left:1px solid #000;font-size:10px}.inf div{display:flex;justify-content:space-between;gap:6px}
+.md{margin:8px 0 6px;font-size:11px}.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}.tl div{border:1px solid #999;border-radius:6px;padding:5px 8px}.tl b{display:block;font-size:18px}.tl span{font-size:9.5px;color:#444}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10px;margin-bottom:4px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.gh{font-weight:700;font-size:10px;color:#444;margin:6px 0 1px}.r{display:grid;grid-template-columns:90px 1fr 42px;gap:8px;align-items:center;height:17px}.r b{font-size:10.5px}.p{text-align:right}
+.bar{display:flex;gap:1.5px;height:12px}.bar span{min-width:0}.bar span:first-child{border-radius:3px 0 0 3px}.bar span:last-child{border-radius:0 3px 3px 0}
+table{border-collapse:collapse;width:100%;font-size:10px;margin-top:6px}th,td{border:1px solid #777;padding:3px 5px}th{background:#c6e0b4}td.n,th.n{text-align:right}.nt{font-size:9.5px;color:#333;margin-top:6px}
+.pg{break-before:page}h3{font-size:13px;margin:0 0 4px}
+</style></head><body>
+<div class="hd"><div class="lg"><img src="${new URL('logo.png',location.href)}" alt=""><div><b>PT. KITADA MANUFACTURING INDONESIA</b><span>ENGINEERING DEPARTEMENT</span></div></div>
+<div class="tt">LAPORAN UTILISASI MESIN<small>Periode: ${esc($('uDays').selectedOptions[0].text)}</small></div>
+<div class="inf"><div><span>Waktu stop</span><b>${tanpa?'Tidak dihitung':'Dihitung (load capacity)'}</b></div><div><span>Urutan</span><span>${esc($('uSort').selectedOptions[0].text)}</span></div><div><span>Dicetak</span><span>${now} WIB</span></div></div></div>
+<div class="md">${$('uNote').innerHTML}</div>
+<div class="tl">${tiles.map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')}</div>
+<div class="lgd">${KK.map(([,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>
+${grafik}
+<div class="pg"><h3>Rincian per mesin (jam)</h3><table><thead><tr><th>Mesin</th><th class="n">Waktu</th>${UK.map(k=>`<th class="n">${k[1]}</th>`).join('')}<th class="n">Utilisasi</th><th class="n">Util. tanpa stop</th></tr></thead><tbody>
+${L.map(r=>`<tr><td><b>${esc(r.m.code)}</b> ${esc(r.m.name)}</td><td class="n">${jj(r.cal)}</td>${UK.map(([k])=>`<td class="n">${jj(r.mn[k])}</td>`).join('')}<td class="n"${tanpa?'':' style="font-weight:700"'}>${pc(r.u)}</td><td class="n"${tanpa?' style="font-weight:700"':''}>${pc(r.a)}</td></tr>`).join('')}
+</tbody></table></div>
+<script>addEventListener('load',()=>{const i=document.images[0];(i&&!i.complete?new Promise(r=>{i.onload=i.onerror=r}):Promise.resolve()).then(()=>setTimeout(()=>print(),200))});<\/script><footer style="padding:18px max(4vw,16px);font:14px Inter,system-ui,sans-serif;color:#7a8580;border-top:1px solid rgba(127,127,127,.25)">© PT Kitada Manufacturing Indonesia · Layout mesin injeksi dan simulasi gantry</footer>
+</body></html>`);W.document.close()};
 $('uCsv').onclick=()=>{if(!URES.length)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',n=x=>(x/60).toFixed(2).replace('.',','),p=x=>x==null?'':(x*100).toFixed(1).replace('.',',');
   const csv='\ufeffMesin;Waktu (jam);'+UK.map(k=>k[1]+' (jam)').join(';')+';Utilisasi (%);Util. tanpa stop (%)\n'+URES.map(r=>[r.m.code,n(r.cal),...UK.map(([k])=>n(r.mn[k])),p(r.u),p(r.a)].map(q).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='utilisasi-mesin-'+$('uDays').selectedOptions[0].text.replace(/[^\w]+/g,'-').toLowerCase()+'.csv';a.click()};
@@ -1338,6 +1371,5 @@ load().then(route);loadLog();
 setInterval(()=>{if(!dlg.open&&!$('kor').open)load()},POLL);setInterval(loadLog,60000);
 }
 </script>
-<footer style="padding:18px max(4vw,16px);font:14px Inter,system-ui,sans-serif;color:#7a8580;border-top:1px solid rgba(127,127,127,.25)">© PT Kitada Manufacturing Indonesia · Layout mesin injeksi dan simulasi gantry</footer>
 </body>
 </html>
