@@ -487,15 +487,16 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   </div>
   <div class="shp" id="shp-trace" role="tabpanel" aria-labelledby="sh-trace" hidden>
   <h2>Trace produksi</h2>
-  <p class="msg" style="margin:-4px 0 12px">Telusuri riwayat produksi dari <b>nomor lot material</b>, atau dari <b>mesin + tanggal & jam</b> (misalnya dari keluhan customer). Hasilnya: part, dandori, setter, material + lot, operator, hasil QC, dan trouble pada run produksi itu.</p>
+  <p class="msg" style="margin:-4px 0 12px">Telusuri riwayat produksi dari <b>nomor part</b>, <b>nomor lot material</b>, atau <b>mesin + tanggal & jam</b> (misalnya dari keluhan customer). Hasilnya: part, dandori, setter, material + lot, operator, hasil QC, dan trouble pada run produksi itu.</p>
   <div class="row" style="align-items:flex-end;margin-bottom:12px;gap:10px;flex-wrap:wrap">
-    <label class="f" style="flex:0 1 230px">Cari berdasarkan<select id="tMode"><option value="lot">Nomor lot material</option><option value="mc">Mesin + tanggal & jam</option></select></label>
-    <label class="f" style="flex:0 1 260px" id="tLotW">Nomor lot material<input id="tLot" list="tLotL" maxlength="40" autocomplete="off" placeholder="contoh: C-2612-059B"><datalist id="tLotL"></datalist></label>
+    <label class="f" style="flex:0 1 230px">Cari berdasarkan<select id="tMode"><option value="part">Nomor part</option><option value="lot">Nomor lot material</option><option value="mc">Mesin + tanggal & jam</option></select></label>
+    <label class="f" style="flex:0 1 260px" id="tPartW">Nomor part<input id="tPart" list="tPartL" maxlength="40" autocomplete="off" placeholder="contoh: M015C001"><datalist id="tPartL"></datalist></label>
+    <label class="f" style="flex:0 1 260px" id="tLotW" hidden>Nomor lot material<input id="tLot" list="tLotL" maxlength="40" autocomplete="off" placeholder="contoh: C-2612-059B"><datalist id="tLotL"></datalist></label>
     <label class="f" style="flex:0 1 220px" id="tMcW" hidden>Mesin<select id="tMc"></select></label>
     <label class="f" style="flex:0 1 230px" id="tAtW" hidden>Tanggal & jam<input id="tAt" type="datetime-local"></label>
     <label class="f" style="flex:0 1 180px">Data<select id="tDays"><option value="30">30 hari terakhir</option><option value="92">3 bulan terakhir</option><option value="7">7 hari terakhir</option></select></label>
     <button type="button" class="btn small" id="tGo" style="flex:0 0 auto">Cari</button><button type="button" class="btn alt small" id="tPrint" style="flex:0 0 auto" disabled>Cetak / simpan PDF</button></div>
-  <div id="tOut"><div class="msg">Isi nomor lot atau pilih mesin + jam, lalu tekan Cari.</div></div>
+  <div id="tOut"><div class="msg">Isi nomor part atau nomor lot, atau pilih mesin + jam, lalu tekan Cari.</div></div>
   </div>
   <p style="margin-top:22px"><button type="button" class="btn alt small" id="bAdm">Kelola PIN tim &amp; daftar material (admin)</button></p>
 </div></main>
@@ -529,7 +530,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
     <div class="row" id="mIsi1"><label class="f">Berat material diisi (kg)<input id="mKg" type="number" min="0.1" max="5000" step="0.1" inputmode="decimal"></label>
     <label class="f">Jenis material<select id="mJenis"></select></label></div>
     <label class="f" id="mJenisLW" hidden data-mi>Ketik jenis material<input id="mJenisL" maxlength="40" placeholder="contoh: PP J-150"></label>
-    <label class="f">Lot material (opsional)<input id="mLot" maxlength="40" placeholder="contoh: lot 1203"></label>
+    <label class="f">Lot material <b style="color:var(--stop)">*</b> (wajib)<input id="mLot" maxlength="40" autocomplete="off" placeholder="contoh: C-2612-059B" required><span class="msg" id="mLotP"></span></label>
     <label class="f">Keterangan (opsional, wajib kalau NG)<input id="mKet" maxlength="60" placeholder="contoh: material basah / ada kotoran"></label>
     <label class="chk"><input type="checkbox" id="mNg"> Material NG (tidak sesuai) → baris merah di checksheet</label>
     <button type="button" class="btn alt small" id="mBatal">Batalkan START (salah tekan)</button>
@@ -613,7 +614,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
     <div class="row"><label class="f">Berat yang benar (kg)<input id="kKg" type="number" min="0.1" max="5000" step="0.1" inputmode="decimal"></label>
     <label class="f">Jenis material<select id="kJenis"></select></label></div>
     <label class="f" id="kJenisLW" hidden>Ketik jenis material<input id="kJenisL" maxlength="40"></label>
-    <label class="f">Lot material (opsional)<input id="kLot" maxlength="40"></label>
+    <label class="f">Lot material <b style="color:var(--stop)">*</b> (wajib)<input id="kLot" maxlength="40" autocomplete="off" placeholder="contoh: C-2612-059B"><span class="msg" id="kLotP"></span></label>
     <label class="f">Keterangan (opsional)<input id="kKetM" maxlength="60"></label>
     <label class="chk"><input type="checkbox" id="kNgM"> Material NG (baris merah)</label>
   </div>
@@ -1013,7 +1014,7 @@ function setMode(md){mode=md;const e=ST.machines[cur.id];
     $('qOpM').innerHTML=!o?'Mesin tidak sedang jalan: operator tidak perlu diisi.':o.need?'<span class="opneed">Operator belum diisi.</span> Cek part di mesin, lalu isi nama operatornya. Boleh simpan nama operator dulu tanpa OK / NG (output awal setting belum keluar). Nama baru otomatis masuk pilihan.':`Operator sekarang <b>${esc(o.n)}</b> (diisi ${esc(o.o.by)} jam ${jam(o.o.at)}). Ganti nama kalau operatornya berganti.`}
   if(md==='qc'){const q=qcOf(cur);$('qOk').value='';$('qNg').value='';$('qPlan').value=q.plan!=null&&!q.est?q.plan:'';$('qSum').textContent='';
     $('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div>${qcGrid(q,true)}${(()=>{const sx=stat(cur);return sx==='off'||sx==='stop'||sx==='none'?'<div class="msg"><b>Mesin tidak jalan (stop):</b> tidak perlu cek QC.</div>':q.plan==null?'<div class="msg">PLAN belum diisi tim PPIC untuk part ini. QC cukup isi OK / NG, PLAN muncul otomatis setelah PPIC mengisi.</div>':q.est?'<div class="msg">PLAN belum diisi PPIC: angka Plan di atas hanya perkiraan dari CT. QC cukup isi OK / NG.</div>':`<div class="msg">PLAN dari PPIC${q.lanjut?' (lanjutan)':''}: <b>${fn(q.plan)} pcs</b>${q.sisi?' per sisi':''}. Sudah terisi otomatis, QC tidak perlu mengisi PLAN.</div>`})()}<div class="msg">${q.last&&q.n?`Cek terakhir ${jam(q.last.at)} oleh ${esc(q.last.by)}.`:q.tri?'Belum ada hasil trial.':'Belum ada cek QC hari ini.'} ${q.tri?'<b>Mesin sedang TRIAL:</b> hasil ini dicatat sebagai trial, tidak masuk ACTUAL produksi. ':''}Periode cek ini: <b>${slotQc(new Date().toISOString())}</b>. Tim QC: isi jumlah <b>OK</b> dan <b>NG</b>${q.sisi?' <b>RH dan LH terpisah</b>':''} selama 2 jam ini. Actual = OK + NG, dijumlah otomatis.</div></div>`}
-  if(md==='mat'){const mi=(ST.mat||{})[cur.id],l=mi&&mi.last,g=matGo(cur.id);$('mKg').value='';$('mLot').value='';$('mKet').value='';$('mNg').checked=false;matOpts(l&&l.jenis);
+  if(md==='mat'){const mi=(ST.mat||{})[cur.id],l=mi&&mi.last,g=matGo(cur.id);$('mKg').value='';$('mLot').value='';$('mLotP').textContent='';$('mKet').value='';$('mNg').checked=false;matOpts(l&&l.jenis);
     $('mGo').innerHTML=g?`Mulai isi jam <b>${jam(g.at)}</b> oleh ${esc(g.by)} (${ago(g.at)}).<br>Setelah selesai: isi kg, jenis, lot, keterangan, lalu FINISH PENGISIAN.`:'Tekan <b>START PENGISIAN</b> saat mulai mengisi material. Jam mulai masuk ke kolom Start di checksheet.';
     for(const el of [$('mIsi1'),$('mLot').parentNode,$('mKet').parentNode,$('mNg').parentNode,$('mBatal')])el.hidden=!g;if(!g)$('mJenisLW').hidden=true;$('dInfo').innerHTML=`<div class="now" style="margin:0"><div class="msg">Status mesin: ${SL[stat(cur)]}${e&&e.code&&!e.stop?' · part '+esc(e.code):''}</div><div class="msg" style="margin-top:6px">${l?`Terakhir isi ${fkg(l.kg)} kg oleh ${esc(l.by)} · ${ago(l.at)}`:'Belum ada catatan isi material.'}</div><div class="msg" style="margin-top:6px">Tim material: START saat mulai mengisi, FINISH setelah selesai. Status mesin tidak berubah.</div></div>`}
   {const p=md==='sfinish'||md==='xgo'||md==='ogo',s=stat(cur);$('uPilW').hidden=!p;$('uPil').value=p&&e&&e.trial?'tri':'prod';$('uKet').value='';ujiForm();
@@ -1090,7 +1091,8 @@ async function kirim(stop,mulai,setting){$('dErr').textContent='';
   let mat=null,mgo=null;if(setting==='mat'&&!matGo(cur.id))mgo={};else if(setting==='mat'){const kg=+$('mKg').value;if(!(kg>0)){$('dErr').textContent='Isi berat material (kg).';return}
     const sj=$('mJenis').value,jenis=(sj==='__lain'?$('mJenisL').value:sj).trim();if(!jenis){$('dErr').textContent='Pilih jenis material.';return}
     const ket=$('mKet').value.trim(),ng=$('mNg').checked;if(ng&&!ket){$('dErr').textContent='Material NG: tulis keterangannya (NG apa).';$('mKet').focus();return}
-    mat={kg,jenis,lot:$('mLot').value.trim(),ket,ng}}
+    const lot=lotNorm($('mLot').value);if(lot.length<3){$('dErr').textContent='Isi nomor lot material (lihat label karung, contoh: C-2612-059B).';$('mLot').focus();return}
+    mat={kg,jenis,lot,ket,ng}}
   let next=null;if(setting==='next'){next=[];for(const i of[1,2]){const p=nxAmbil(i);if(!p)continue;const pl=+$('nQ'+i).value;if(!p.code){$('dErr').textContent='NEXT '+i+': ketik nomor part.';return}
       if(!(Number.isInteger(pl)&&pl>0)){$('dErr').textContent='NEXT '+i+': isi PLAN (angka bulat, pcs).';return}next.push({...p,plan:pl,ket:$('nK'+i).value.trim()})}}
   let qc=null,opr=null;if(setting==='plan'){const pl=$('qPlan').value.trim();if(pl===''||!(Number.isInteger(+pl)&&+pl>=0)){$('dErr').textContent='Isi PLAN (angka bulat, pcs).';return}qc={plan:+pl}}
@@ -1386,7 +1388,8 @@ async function loadTrace(paksa){const d=+$('tDays').value;
   try{const g=async q=>{const r=await fetch(API+'?'+q+'='+d,{cache:'no-store'});if(!r.ok)throw 0;return (await r.json()).log||[]};
     const[log,qc,mat]=await Promise.all([g('log'),g('qclog'),g('matlog')]);TDATA={log,qc,mat};TDAYS=d;TAT=Date.now();tLots();return true}
   catch{if(!TDATA){$('tOut').innerHTML='<div class="msg">Data trace tidak bisa dimuat (cek koneksi).</div>';return false}return true}}
-function tLots(){const s=[...new Set(TDATA.mat.filter(x=>!x.batal&&x.lot).map(x=>String(x.lot).trim()))].sort();$('tLotL').innerHTML=s.map(v=>`<option value="${esc(v)}">`).join('')}
+function tParts(){const s=new Set();const add=v=>String(v||'').split('/').map(x=>x.trim()).filter(x=>x.length>2).forEach(x=>s.add(x));TDATA.log.forEach(x=>add(x.code));TDATA.qc.forEach(x=>add(x.code));Object.values(ST.machines||{}).forEach(x=>add(x.code));$('tPartL').innerHTML=[...s].sort().map(v=>`<option value="${esc(v)}">`).join('')}
+function tLots(){tParts();const s=[...new Set(TDATA.mat.filter(x=>!x.batal&&x.lot).map(x=>String(x.lot).trim()))].sort();$('tLotL').innerHTML=s.map(v=>`<option value="${esc(v)}">`).join('')}
 function tRun(id,t){const L=TDATA.log.filter(x=>x.machine===id),e=ST.machines[id]||{};
   let c=L.filter(x=>x.sEnd&&tT(x.sEnd)<=t).sort((a,b)=>tT(b.sEnd)-tT(a.sEnd))[0];
   if(e.sEnd&&e.code&&tT(e.sEnd)<=t&&(!c||tT(e.sEnd)>tT(c.sEnd)))c=e;
@@ -1414,7 +1417,24 @@ function tLapor(id,t,hiLot,judul){const m=M.find(x=>x.id===id)||{code:id,name:''
 <h4>Cek QC <small>(${qc.length}×; baris kuning = cek pertama setelah jam itu)</small></h4><div class="scroll"><table><thead><tr><th>Jam</th><th>Part</th><th class="n">OK</th><th class="n">NG</th><th>RH / LH (OK/NG)</th><th>Operator</th><th>QC</th></tr></thead><tbody>${qc.length?qc.map(x=>`<tr class="${x===qn?'hl':''}"><td>${wkt(x.at)}</td><td>${esc(x.code)}</td><td class="n">${fn(x.ok)}</td><td class="n"${x.ng?' style="color:var(--stop)"':''}>${fn(x.ng)}</td><td>${sisi(x)}</td><td>${esc(x.op)||'–'}</td><td>${esc(x.by)}</td></tr>`).join(''):'<tr><td colspan="7" class="e">Belum ada cek QC di run ini.</td></tr>'}</tbody></table></div>
 <h4>Trouble / stop / trial <small>(${ev.length}×)</small></h4><div class="scroll"><table><thead><tr><th>Jenis</th><th>Mulai</th><th>Selesai</th><th class="n">Lama</th><th>Penyebab / keterangan</th><th>Oleh</th></tr></thead><tbody>${ev.length?ev.map(x=>`<tr${x.j==='Trouble'?' class="ngr"':''}><td>${x.j}</td><td>${wkt(x.s0)}</td><td>${x.s1?wkt(x.s1):'masih'}</td><td class="n">${x.mn!=null?dur(x.mn):''}</td><td>${esc(x.why)}</td><td>${esc(x.by)}</td></tr>`).join(''):'<tr><td colspan="6" class="e">Tidak ada trouble / stop / trial di run ini.</td></tr>'}</tbody></table></div></section>`}
 async function cariTrace(){const mode=$('tMode').value;$('tOut').innerHTML='<div class="msg">Mencari…</div>';$('tPrint').disabled=true;if(!await loadTrace())return;
-  if(mode==='lot'){const q=$('tLot').value.trim();if(!q){$('tOut').innerHTML='<div class="msg">Isi nomor lot material dulu.</div>';return}
+  if(mode==='part'){const q=$('tPart').value.trim(),Q=tN(q);if(Q.length<3){$('tOut').innerHTML='<div class="msg">Isi nomor part dulu (minimal 3 huruf/angka).</div>';return}
+    const cok=v=>tN(v).includes(Q),runs=new Map(),add=(id,t)=>{const r=tRun(id,t),k=id+'|'+r.t0;if(!runs.has(k))runs.set(k,{id,t:isNaN(r.t0)?t:r.t0,...r})};
+    TDATA.log.filter(x=>x.sEnd&&x.code&&cok(x.code)).forEach(x=>add(x.machine,tT(x.sEnd)));
+    Object.entries(ST.machines||{}).forEach(([id,e])=>{if(e.sEnd&&e.code&&cok(e.code)&&tT(e.sEnd)>=Date.now()-TDAYS*864e5)add(id,tT(e.sEnd))});
+    TDATA.qc.filter(x=>!x.batal&&cok(x.code)).forEach(x=>add(x.machine,tT(x.at)));
+    const L=[...runs.values()].filter(r=>!r.c||cok(r.c.code)).sort((a,b)=>b.t-a.t);
+    if(!L.length){$('tOut').innerHTML=`<div class="msg">Part "<b>${esc(q)}</b>" tidak ditemukan di ${TDAYS} hari terakhir. Coba pilih Data 3 bulan terakhir.</div>`;return}
+    const mc=id=>(M.find(m=>m.id===id)||{code:id}).code,uniq=A=>[...new Set(A.filter(Boolean))],uL=A=>{const m=new Map();A.filter(Boolean).forEach(v=>{const k=tN(v);if(!m.has(k))m.set(k,lotNorm(v))});return[...m.values()]};
+    const rows=L.map(r=>{const a=isNaN(r.t0)?Date.now()-TDAYS*864e5:r.t0,dlm=v=>v>=a&&v<=r.t1,qc=TDATA.qc.filter(x=>x.machine===r.id&&!x.batal&&dlm(tT(x.at))),mat=TDATA.mat.filter(x=>x.machine===r.id&&!x.batal).sort(tUrut),pre=mat.filter(x=>tT(x.at)<=a).pop(),isi=mat.filter(x=>tT(x.at)>a&&tT(x.at)<=r.t1);
+      const op=uniq(qc.map(x=>x.op));if(!op.length&&r.t1>=Date.now()-6e4&&(ST.op||{})[r.id]&&ST.op[r.id].n)op.push(ST.op[r.id].n);
+      return{...r,op,qc,ok:qc.reduce((s,x)=>s+(+x.ok||0),0),ng:qc.reduce((s,x)=>s+(+x.ng||0),0),kg:isi.reduce((s,x)=>s+(+x.kg||0),0),isi:isi.length,lots:uL([pre&&pre.lot,...isi.map(x=>x.lot)]),jenis:uniq([pre&&pre.jenis,...isi.map(x=>x.jenis)]),matNg:isi.some(x=>x.ng),now:r.t1>=Date.now()-6e4}});
+    const T=k=>rows.reduce((s,x)=>s+x[k],0),allOp=uniq(rows.flatMap(x=>x.op)),allLot=uL(rows.flatMap(x=>x.lots)),jam=rows.reduce((s,x)=>s+(isNaN(x.t0)?0:(x.t1-x.t0)/6e4),0);
+    TLAST='Part: '+q;
+    $('tOut').innerHTML=`<p class="tsum">Part <b class="hlb">${esc(q)}</b> jalan <b>${rows.length} run</b> di <b>${uniq(rows.map(x=>x.id)).length} mesin</b> (${uniq(rows.map(x=>mc(x.id))).map(esc).join(', ')}) · total ±${dur(Math.round(jam))} · operator: <b>${allOp.length?allOp.map(esc).join(', '):'belum tercatat'}</b> · material diisi <b>${fn(Math.round(T('kg')*10)/10)} kg</b> · lot: ${allLot.length?allLot.map(esc).join(', '):'–'} · QC OK <b>${fn(T('ok'))}</b> / NG <b${T('ng')?' style="color:var(--stop)"':''}>${fn(T('ng'))}</b>.</p>
+<div class="scroll"><table><thead><tr><th>Mesin</th><th>Jalan dari</th><th>Sampai</th><th class="n">Lama</th><th>Operator</th><th>Material (jenis · lot)</th><th class="n">Diisi kg</th><th class="n">QC OK</th><th class="n">QC NG</th></tr></thead><tbody>${rows.map(x=>`<tr${x.matNg?' class="ngr"':''}><td><code>${esc(mc(x.id))}</code></td><td>${isNaN(x.t0)?'sebelum data tercatat':wkt(new Date(x.t0).toISOString())}</td><td>${x.now?'sekarang':wkt(new Date(x.t1).toISOString())}</td><td class="n">${isNaN(x.t0)?'':dur(Math.round((x.t1-x.t0)/6e4))}</td><td>${x.op.length?x.op.map(esc).join(', '):'–'}</td><td>${esc(x.jenis.join(', '))}${x.lots.length?' · <b>'+x.lots.map(esc).join(', ')+'</b>':''}</td><td class="n">${x.isi?fn(Math.round(x.kg*10)/10)+' <small>('+x.isi+'×)</small>':'–'}</td><td class="n">${fn(x.ok)}</td><td class="n"${x.ng?' style="color:var(--stop)"':''}>${fn(x.ng)}</td></tr>`).join('')}</tbody></table></div>
+<p class="msg" style="margin:6px 0 0">Material = lot yang sudah ada di mesin saat run mulai + yang diisi selama run. Operator diisi tim QC.</p>
+${rows.slice(0,20).map(x=>tLapor(x.id,isNaN(x.t0)?x.t:x.t0+1,'','Run part '+q)).join('')}${rows.length>20?'<div class="msg">Hanya 20 run terbaru yang ditampilkan.</div>':''}`}
+  else if(mode==='lot'){const q=$('tLot').value.trim();if(!q){$('tOut').innerHTML='<div class="msg">Isi nomor lot material dulu.</div>';return}
     const Q=tN(q),all=TDATA.mat.filter(x=>!x.batal).sort(tUrut),U=Q?all.filter(x=>tN(x.lot).includes(Q)):[],ejaan=[...new Set(U.map(x=>String(x.lot).trim()))];
     if(!U.length){$('tOut').innerHTML=`<div class="msg">Lot "<b>${esc(q)}</b>" tidak ditemukan di ${TDAYS} hari terakhir. Coba pilih Data 3 bulan terakhir.</div>`;return}
     const sampai=x=>{const n=all.find(y=>y.machine===x.machine&&tT(y.at)>tT(x.at));return n?wkt(n.at):'sekarang (belum ada isi berikutnya)'};
@@ -1429,8 +1449,8 @@ ${kel.slice(0,20).map(x=>tLapor(x.machine,tT(x.at),q,'Lot diisi: '+wkt(x.at))).j
   $('tPrint').disabled=false}
 {$('tMc').innerHTML=M.map(m=>`<option value="${esc(m.id)}">${esc(m.code)} · ${esc(m.name)}</option>`).join('');
   const d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);$('tAt').value=d.toISOString().slice(0,16);
-  const mode=()=>{const l=$('tMode').value==='lot';$('tLotW').hidden=!l;$('tMcW').hidden=l;$('tAtW').hidden=l};$('tMode').onchange=mode;
-  $('tGo').onclick=cariTrace;$('tLot').addEventListener('keydown',e=>{if(e.key==='Enter')cariTrace()});$('tDays').onchange=()=>loadTrace(true)}
+  const mode=()=>{const v=$('tMode').value;$('tPartW').hidden=v!=='part';$('tLotW').hidden=v!=='lot';$('tMcW').hidden=v!=='mc';$('tAtW').hidden=v!=='mc'};$('tMode').onchange=mode;
+  $('tGo').onclick=cariTrace;$('tLot').addEventListener('keydown',e=>{if(e.key==='Enter')cariTrace()});$('tPart').addEventListener('keydown',e=>{if(e.key==='Enter')cariTrace()});$('tDays').onchange=()=>loadTrace(true)}
 $('tPrint').onclick=()=>{const W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
   const now=new Date(Date.now()+7*36e5).toISOString().slice(0,16).replace('T',' ');
   W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Trace Produksi</title><style>
@@ -1449,6 +1469,9 @@ h4{margin:6px 0 2px;font-size:10.5px}h4 small{font-weight:400;color:#555}tr.hl t
 ${$('tOut').innerHTML.replace(/<div class="scroll">/g,'<div>')}
 <div class="sgw"><div class="sg"><div><b>Dibuat</b><span></span><em>Tgl:</em></div><div><b>Diperiksa</b><span></span><em>Tgl:</em></div><div><b>Disetujui</b><span></span><em>Tgl:</em></div></div></div>
 <script>addEventListener('load',()=>{const i=document.images[0];(i&&!i.complete?new Promise(r=>{i.onload=i.onerror=r}):Promise.resolve()).then(()=>setTimeout(()=>print(),200))});<\/script><\/body></html>`);W.document.close()};
+/* nomor lot material: wajib, satu format. Huruf besar, tanpa spasi; pola C2612059B / C 2612 059 B ditulis C-2612-059B */
+const lotNorm=v=>{let t=String(v==null?'':v).toUpperCase().replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,'');const k=t.replace(/[-_./]/g,''),m=k.match(/^([A-Z])(\d{4})(\d{3})([A-Z]?)$/);return (m?m[1]+'-'+m[2]+'-'+m[3]+m[4]:t).slice(0,40)};
+for(const k of ['m','k'])$(k+'Lot').addEventListener('input',()=>{const v=$(k+'Lot').value,n=lotNorm(v);$(k+'Lot'+'P').textContent=v.trim()&&n!==v.trim()?'Tersimpan sebagai: '+n:''});
 /* ---------- dropdown jenis material ---------- */
 function matOpts(last,p='m'){const A=ST.matlist||[],L=A.filter(x=>!/^#/.test(x)),sel=$(p+'Jenis');let h='',g=false;
   // baris diawali # = judul grup dropdown
@@ -1470,13 +1493,13 @@ function korBuka(log,k){const [id,at]=k.split('|'),x=(log==='qc'?QLOG:MLOG).find
   $('kTitle').textContent=log==='qc'?'Koreksi hasil QC':'Koreksi isi material';
   $('kSub').innerHTML='<b>'+esc(mcCode(id))+'</b>'+(x.code?' · '+esc(x.code):'')+' · '+tgl(at)+' '+jam(at)+' · diisi oleh <b>'+esc(x.by)+'</b>'+(x.trial?' · TRIAL':'')+((x.kor||[]).length?'<br>Riwayat koreksi:<br>'+x.kor.map(c=>esc(c.t)+' ('+esc(c.by)+', '+tgl(c.at)+' '+jam(c.at)+')').join('<br>'):'');
   $('kMat').style.display=log==='mat'?'grid':'none';$('kQc').style.display=log==='qc'?'grid':'none';
-  if(log==='mat'){matOpts(x.jenis,'k');$('kKg').value=x.batal?'':x.kg;$('kLot').value=x.lot||'';$('kKetM').value=x.ket||'';$('kNgM').checked=!!x.ng}
+  if(log==='mat'){matOpts(x.jenis,'k');$('kKg').value=x.batal?'':x.kg;$('kLot').value=x.lot||'';$('kLotP').textContent='';$('kKetM').value=x.ket||'';$('kNgM').checked=!!x.ng}
   else{$('kSisi').style.display=x.rh?'grid':'none';$('kOkNg').style.display=x.rh?'none':'';const v=n=>x.batal?'':n;
     if(x.rh){$('kOkR').value=v(x.rh.ok);$('kNgR').value=v(x.rh.ng);$('kOkL').value=v(x.lh.ok);$('kNgL').value=v(x.lh.ng)}else{$('kOk').value=v(x.ok);$('kNg').value=v(x.ng)}}
   $('kBatal').hidden=!!x.batal;$('kErr').textContent='';$('kPin').value=localStorage.getItem('dandoriPin')||'';$('kor').showModal()}
 async function korKirim(batal){const {log,x}=KOR,er=t=>{$('kErr').textContent=t},pin=$('kPin').value.trim();er('');
   let d;if(batal)d={batal:true};
-  else if(log==='mat'){const kg=+$('kKg').value,s=$('kJenis').value,jenis=(s==='__lain'?$('kJenisL').value:s).trim();if(!(kg>0))return er('Isi berat material (kg).');if(!jenis)return er('Pilih jenis material.');d={kg,jenis,lot:$('kLot').value.trim(),ket:$('kKetM').value.trim(),ng:$('kNgM').checked};if(d.ng&&!d.ket)return er('Material NG: tulis keterangannya.')}
+  else if(log==='mat'){const kg=+$('kKg').value,s=$('kJenis').value,jenis=(s==='__lain'?$('kJenisL').value:s).trim();if(!(kg>0))return er('Isi berat material (kg).');if(!jenis)return er('Pilih jenis material.');const lot=lotNorm($('kLot').value);if(lot.length<3)return er('Isi nomor lot material.');d={kg,jenis,lot,ket:$('kKetM').value.trim(),ng:$('kNgM').checked};if(d.ng&&!d.ket)return er('Material NG: tulis keterangannya.')}
   else{const n=i=>$(i).value.trim()===''?0:+$(i).value;d=x.rh?{rh:{ok:n('kOkR'),ng:n('kNgR')},lh:{ok:n('kOkL'),ng:n('kNgL')}}:{ok:n('kOk'),ng:n('kNg')};
     const A=x.rh?[d.rh.ok,d.rh.ng,d.lh.ok,d.lh.ng]:[d.ok,d.ng];if(!A.every(v=>Number.isInteger(v)&&v>=0))return er('OK dan NG harus angka bulat (boleh 0).');
     if(!A.some(v=>v))return er('OK dan NG kosong. Kalau input ini salah semua, tekan Batalkan input ini.')}
