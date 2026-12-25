@@ -222,6 +222,9 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .otg{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}.otg.ok{color:var(--run);background:color-mix(in srgb,var(--run) 15%,transparent)}.otg.no{color:var(--hot);background:color-mix(in srgb,var(--hot) 15%,transparent)}
 .onl{display:grid;grid-template-columns:1fr;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;color:var(--mute)}.onl div{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:3px 0;border-top:1px solid var(--line)}.onl div:first-child{border-top:0}.onl b{color:var(--ink)}
 #uCh .ogrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}@media(max-width:560px){#uCh .ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}#uCh .uchip{grid-template-columns:1fr}}.ocard .osub{font-size:11px;color:var(--mute);margin-top:-3px}.uchip{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}.uchip span{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding:2px 5px;font-size:11px;color:var(--mute);min-width:0;white-space:nowrap}.uchip i{width:9px;height:9px;border-radius:2px;flex:none}.uchip b{margin-left:auto;color:var(--ink);font-size:12px}
+.trc{border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;background:var(--panel)}.trc header{position:static;background:none;color:inherit;padding:0;border:0;box-shadow:none;display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}.trc header b{font:800 18px ui-monospace,Consolas,monospace}.trc header span{color:var(--mute)}.trc header em{margin-left:auto;font-style:normal;font-weight:700}
+.tkv{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-bottom:6px}.tkv div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}.tkv span{font-size:12px;color:var(--mute)}.tkv b{font-size:16px;overflow-wrap:anywhere}.tkv small{font-size:12px;color:var(--mute)}
+.trc h4{margin:14px 0 4px;font-size:14px}.trc h4 small{font-weight:400;color:var(--mute)}.trc tr.hl td{background:color-mix(in srgb,var(--amb) 20%,transparent)}.trc tr.ngr td{color:var(--stop)}.trc td.e{color:var(--mute)}.hlb{background:color-mix(in srgb,var(--amb) 30%,transparent);padding:0 6px;border-radius:6px}.tsum{margin:0 0 6px}
 .otiles .utile b small{font-size:14px;font-weight:600;color:var(--mute);margin-left:4px}.onote{font-size:12px;color:var(--mute)}
 #shp-util{--u1:#1fd068;--u2:#ffb000;--u3:#a47bff;--u4:#2f8cff;--u5:#ff3b3b;--u6:#ff4fc3;--u7:#8b95a3}
 .utiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}.utile{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.utile b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.utile span{font-size:13px;color:var(--mute)}
@@ -405,7 +408,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
     <div class="card" id="side"></div>
   </div>
 
-  <div class="shs" id="shs" role="tablist" aria-label="Pilih tabel"><button type="button" role="tab" id="sh-mesin" data-s="mesin" aria-controls="shp-mesin">SEMUA MESIN</button><button type="button" role="tab" id="sh-dandori" data-s="dandori" aria-controls="shp-dandori">DANDORI</button><button type="button" role="tab" id="sh-setter" data-s="setter" aria-controls="shp-setter">SETTER</button><button type="button" role="tab" id="sh-material" data-s="material" aria-controls="shp-material">HANDLE MATERIAL</button><button type="button" role="tab" id="sh-qc" data-s="qc" aria-controls="shp-qc">QC</button><button type="button" role="tab" id="sh-util" data-s="util" aria-controls="shp-util">UTILISASI</button><button type="button" role="tab" id="sh-oee" data-s="oee" aria-controls="shp-oee">PRODUKTIVITAS</button></div>
+  <div class="shs" id="shs" role="tablist" aria-label="Pilih tabel"><button type="button" role="tab" id="sh-mesin" data-s="mesin" aria-controls="shp-mesin">SEMUA MESIN</button><button type="button" role="tab" id="sh-dandori" data-s="dandori" aria-controls="shp-dandori">DANDORI</button><button type="button" role="tab" id="sh-setter" data-s="setter" aria-controls="shp-setter">SETTER</button><button type="button" role="tab" id="sh-material" data-s="material" aria-controls="shp-material">HANDLE MATERIAL</button><button type="button" role="tab" id="sh-qc" data-s="qc" aria-controls="shp-qc">QC</button><button type="button" role="tab" id="sh-util" data-s="util" aria-controls="shp-util">UTILISASI</button><button type="button" role="tab" id="sh-oee" data-s="oee" aria-controls="shp-oee">PRODUKTIVITAS</button><button type="button" role="tab" id="sh-trace" data-s="trace" aria-controls="shp-trace">TRACE</button></div>
   <p class="msg" id="siapa" style="margin:8px 0 0" hidden></p>
   <div class="shp" id="shp-mesin" role="tabpanel" aria-labelledby="sh-mesin">
   <h2>Semua mesin</h2>
@@ -481,6 +484,18 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
     <tbody id="oTb"><tr><td colspan="12" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   <div class="utip" id="oTip" hidden></div>
+  </div>
+  <div class="shp" id="shp-trace" role="tabpanel" aria-labelledby="sh-trace" hidden>
+  <h2>Trace produksi</h2>
+  <p class="msg" style="margin:-4px 0 12px">Telusuri riwayat produksi dari <b>nomor lot material</b>, atau dari <b>mesin + tanggal & jam</b> (misalnya dari keluhan customer). Hasilnya: part, dandori, setter, material + lot, operator, hasil QC, dan trouble pada run produksi itu.</p>
+  <div class="row" style="align-items:flex-end;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+    <label class="f" style="flex:0 1 230px">Cari berdasarkan<select id="tMode"><option value="lot">Nomor lot material</option><option value="mc">Mesin + tanggal & jam</option></select></label>
+    <label class="f" style="flex:0 1 260px" id="tLotW">Nomor lot material<input id="tLot" list="tLotL" maxlength="40" autocomplete="off" placeholder="contoh: C-2612-059B"><datalist id="tLotL"></datalist></label>
+    <label class="f" style="flex:0 1 220px" id="tMcW" hidden>Mesin<select id="tMc"></select></label>
+    <label class="f" style="flex:0 1 230px" id="tAtW" hidden>Tanggal & jam<input id="tAt" type="datetime-local"></label>
+    <label class="f" style="flex:0 1 180px">Data<select id="tDays"><option value="30">30 hari terakhir</option><option value="92">3 bulan terakhir</option><option value="7">7 hari terakhir</option></select></label>
+    <button type="button" class="btn small" id="tGo" style="flex:0 0 auto">Cari</button><button type="button" class="btn alt small" id="tPrint" style="flex:0 0 auto" disabled>Cetak / simpan PDF</button></div>
+  <div id="tOut"><div class="msg">Isi nomor lot atau pilih mesin + jam, lalu tekan Cari.</div></div>
   </div>
   <p style="margin-top:22px"><button type="button" class="btn alt small" id="bAdm">Kelola PIN tim &amp; daftar material (admin)</button></p>
 </div></main>
@@ -1129,8 +1144,8 @@ $('bTri').onclick=()=>{const t=stat(cur)==='tri';stopCam();setMode(t?'tend':'tgo
 $('bStop').onclick=()=>{const e=ST.machines[cur.id];if(e&&!e.stop&&e.code&&!ph(e)){stopCam();setMode('xstop');return}if(mode==='finish'){if(confirm('FINISH DANDORI tanpa part, mesin '+cur.code+' STOP?'))kirim(true);return}stopCam();setMode('ostop')};
 
 /* ---------- tab sheet: hanya tabel yang dipilih yang terbuka; link langsung ?sheet=qc ---------- */
-const SHEETS=['mesin','dandori','setter','material','qc','util','oee'];
-function setSheet(v){if(!SHEETS.includes(v)||$('sh-'+v).hidden)v=(TABL[PERAN]||['mesin'])[0];localStorage.setItem('dashSheet',v);if(v==='util')setTimeout(loadUtil);if(v==='oee')setTimeout(loadOee);SHEETS.forEach(k=>{const on=k===v;$('shp-'+k).hidden=!on;$('sh-'+k).setAttribute('aria-selected',on);$('sh-'+k).tabIndex=on?0:-1})}
+const SHEETS=['mesin','dandori','setter','material','qc','util','oee','trace'];
+function setSheet(v){if(!SHEETS.includes(v)||$('sh-'+v).hidden)v=(TABL[PERAN]||['mesin'])[0];localStorage.setItem('dashSheet',v);if(v==='util')setTimeout(loadUtil);if(v==='oee')setTimeout(loadOee);if(v==='trace')setTimeout(()=>loadTrace());SHEETS.forEach(k=>{const on=k===v;$('shp-'+k).hidden=!on;$('sh-'+k).setAttribute('aria-selected',on);$('sh-'+k).tabIndex=on?0:-1})}
 $('shs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSheet(b.dataset.s)});
 $('shs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=SHEETS.indexOf(document.activeElement.dataset.s),k=SHEETS[(i+d+SHEETS.length)%SHEETS.length];setSheet(k);$('sh-'+k).focus()});
 {const q=new URLSearchParams(location.search).get('sheet');setSheet(q||localStorage.getItem('dashSheet'));
@@ -1361,6 +1376,78 @@ table{border-collapse:collapse;width:100%;font-size:10px;margin-top:6px}th,td{bo
 ${L.map(r=>`<tr><td><b>${esc(r.m.code)}</b></td><td class="n">${jj(r.plan)}</td><td class="n">${jj(r.run)}</td><td class="n">${fn(r.out)}</td><td class="n">${fn(r.ok)}</td><td class="n">${fn(r.ng)}</td><td class="n">${opc(r.A)}</td><td class="n">${opc(r.P)}</td><td class="n">${opc(r.Q)}</td><td class="n"><b>${opc(r.O)}</b></td><td class="n">${oVs(r.O)}</td><td>${esc(oCat(r))}</td></tr>`).join('')}
 <tr><td><b>TOTAL</b></td><td class="n">${jj(T.pl)}</td><td class="n">${jj(T.run)}</td><td class="n">${fn(T.ok+T.ng)}</td><td class="n">${fn(T.ok)}</td><td class="n">${fn(T.ng)}</td><td class="n">${opc(T.A)}</td><td class="n">${opc(T.P)}</td><td class="n">${opc(T.Q)}</td><td class="n"><b>${opc(T.O)}</b></td><td class="n">${oVs(T.O)}</td><td></td></tr>
 </tbody></table><div class="sgw"><div class="sg"><div><b>Dibuat</b><span></span><em>Tgl:</em></div><div><b>Diperiksa</b><span></span><em>Tgl:</em></div><div><b>Disetujui</b><span></span><em>Tgl:</em></div></div></div></div></div>
+<script>addEventListener('load',()=>{const i=document.images[0];(i&&!i.complete?new Promise(r=>{i.onload=i.onerror=r}):Promise.resolve()).then(()=>setTimeout(()=>print(),200))});<\/script><\/body></html>`);W.document.close()};
+/* ---------- TRACE: telusuri run produksi dari lot material atau mesin + jam ----------
+   run produksi = dari setting selesai (mold terpasang) sampai dandori berikutnya dimulai */
+let TDATA=null,TDAYS=0,TAT=0,TLAST='';
+const tN=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),tT=x=>x?Date.parse(x):NaN,wkt=x=>x?tgl(x)+' '+jam(x):'–',tUrut=(a,b)=>tT(a.at)-tT(b.at);
+async function loadTrace(paksa){const d=+$('tDays').value;
+  if(!paksa&&TDATA&&TDAYS>=d&&Date.now()-TAT<110000){tLots();return true}
+  try{const g=async q=>{const r=await fetch(API+'?'+q+'='+d,{cache:'no-store'});if(!r.ok)throw 0;return (await r.json()).log||[]};
+    const[log,qc,mat]=await Promise.all([g('log'),g('qclog'),g('matlog')]);TDATA={log,qc,mat};TDAYS=d;TAT=Date.now();tLots();return true}
+  catch{if(!TDATA){$('tOut').innerHTML='<div class="msg">Data trace tidak bisa dimuat (cek koneksi).</div>';return false}return true}}
+function tLots(){const s=[...new Set(TDATA.mat.filter(x=>!x.batal&&x.lot).map(x=>String(x.lot).trim()))].sort();$('tLotL').innerHTML=s.map(v=>`<option value="${esc(v)}">`).join('')}
+function tRun(id,t){const L=TDATA.log.filter(x=>x.machine===id),e=ST.machines[id]||{};
+  let c=L.filter(x=>x.sEnd&&tT(x.sEnd)<=t).sort((a,b)=>tT(b.sEnd)-tT(a.sEnd))[0];
+  if(e.sEnd&&e.code&&tT(e.sEnd)<=t&&(!c||tT(e.sEnd)>tT(c.sEnd)))c=e;
+  const nx=[...L.filter(x=>x.dStart).map(x=>tT(x.dStart)),e.dStart?tT(e.dStart):NaN].filter(v=>v>t).sort((a,b)=>a-b);
+  return{c,t0:c?tT(c.sEnd):NaN,t1:nx[0]||Date.now()}}
+function tLapor(id,t,hiLot,judul){const m=M.find(x=>x.id===id)||{code:id,name:'',ton:''},{c,t0,t1}=tRun(id,t),a=isNaN(t0)?Date.now()-TDAYS*864e5:t0,dlm=v=>v>=a&&v<=t1;
+  const mat=TDATA.mat.filter(x=>x.machine===id&&!x.batal).sort(tUrut),matR=mat.filter(x=>dlm(tT(x.at))),pre=mat.filter(x=>tT(x.at)<a).pop();if(pre)matR.unshift(pre);
+  const pakai=mat.filter(x=>tT(x.at)<=t).pop(),qc=TDATA.qc.filter(x=>x.machine===id&&!x.batal&&dlm(tT(x.at))).sort(tUrut),qn=qc.find(x=>tT(x.at)>=t)||qc.filter(x=>tT(x.at)<=t).pop();
+  const op=(qn&&qn.op)||(qc.filter(x=>x.op).pop()||{}).op||(t1>=Date.now()-6e4&&(ST.op||{})[id]&&ST.op[id].n)||'';
+  const code=c?c.code:(qn||pakai||{}).code||'',p=matchPart(code),nama=(c&&c.name)||(p&&p.name)||'';
+  const ev=TDATA.log.filter(x=>x.machine===id&&(x.xStart||x.oStart||x.uStart)).map(x=>{const s0=x.xStart||x.oStart||x.uStart,s1=x.xEnd||x.oEnd||x.uEnd;return{j:x.trouble?'Trouble':x.total?'Stop total':'Trial',s0,s1,mn:x.xMin||x.oMin||x.uMin,why:[x.xWhy||x.oWhy||x.uKet,x.xKet||x.oKet].filter(Boolean).join(' · '),by:[x.xBy||x.oBy||x.uBy,x.xFin||x.oFin||x.uFin].filter(Boolean).filter((v,i,A)=>A.indexOf(v)===i).join(' → ')}}).filter(x=>tT(x.s0)<=t1&&tT(x.s1||x.s0)>=a).sort((x,y)=>tT(x.s0)-tT(y.s0));
+  const ok=qc.reduce((s,x)=>s+(+x.ok||0),0),ng=qc.reduce((s,x)=>s+(+x.ng||0),0),HL=hiLot?tN(hiLot):'';
+  const sisi=x=>x.rh||x.lh?`RH ${fn((x.rh||{}).ok)}/${fn((x.rh||{}).ng)} · LH ${fn((x.lh||{}).ok)}/${fn((x.lh||{}).ng)}`:'';
+  return `<section class="trc"><header><b>${esc(m.code)}</b><span>${esc(m.name)}${m.ton?' · '+m.ton+' T':''}</span><em>${esc(judul||'Titik cek: '+wkt(new Date(t).toISOString()))}</em></header>
+<div class="tkv"><div><span>Part</span><b>${esc(code)||'–'}</b><small>${esc(nama)}</small></div>
+<div><span>Run produksi (mold terpasang)</span><b>${isNaN(t0)?'sebelum data tercatat':wkt(c.sEnd)} – ${t1>=Date.now()-6e4?'sekarang':wkt(new Date(t1).toISOString())}</b><small>${c&&c.ct?'CT '+c.ct+' s · cavity '+cavT(c):''}</small></div>
+<div><span>Lot material pada jam itu</span><b>${pakai?'<span class="'+(HL&&tN(pakai.lot).includes(HL)?'hlb':'')+'">'+esc(pakai.lot||'(tanpa lot)')+'</span>':'–'}</b><small>${pakai?esc(pakai.jenis)+' · diisi '+wkt(pakai.at)+' · '+esc(pakai.by):''}</small></div>
+<div><span>Operator mesin</span><b>${esc(op)||'–'}</b><small>${op?'diisi tim QC':'belum tercatat'}</small></div>
+<div><span>Hasil QC run ini</span><b>OK ${fn(ok)} · NG ${fn(ng)}</b><small>${qc.length}× cek QC</small></div></div>
+<h4>Proses dandori & setting</h4><div class="scroll"><table><thead><tr><th>Tahap</th><th>Oleh</th><th>Mulai</th><th>Selesai</th><th class="n">Lama</th><th>Keterangan</th></tr></thead><tbody>${c?`
+<tr><td>Dandori${c.from?' (lepas '+esc(c.from)+')':''}</td><td>${esc([c.dBy,c.fBy].filter(Boolean).filter((v,i,A)=>A.indexOf(v)===i).join(' → '))}</td><td>${wkt(c.dStart)}</td><td>${wkt(c.dEnd)}</td><td class="n">${c.dMin!=null?dur(c.dMin):''}</td><td></td></tr>
+<tr><td>Tunggu setter</td><td></td><td>${wkt(c.dEnd)}</td><td>${wkt(c.sStart)}</td><td class="n">${c.wMin!=null?dur(c.wMin):''}</td><td></td></tr>
+<tr><td>Setting</td><td>${esc([c.sBy,c.sFin].filter(Boolean).filter((v,i,A)=>A.indexOf(v)===i).join(' → '))}</td><td>${wkt(c.sStart)}</td><td>${wkt(c.sEnd)}</td><td class="n">${c.sMin!=null?dur(c.sMin):''}</td><td>${esc([c.sWhy,c.sKet].filter(Boolean).join(' · '))}</td></tr>`:'<tr><td colspan="6" class="e">Dandori/setting terjadi sebelum data mulai dicatat.</td></tr>'}</tbody></table></div>
+<h4>Isi material <small>(${matR.length}×; baris kuning = lot yang ada di mesin pada jam itu)</small></h4><div class="scroll"><table><thead><tr><th>Diisi</th><th>Jenis</th><th>Lot</th><th class="n">kg</th><th>Oleh</th><th>Ket</th></tr></thead><tbody>${matR.length?matR.map(x=>`<tr class="${x===pakai?'hl':''}${x.ng?' ngr':''}"><td>${wkt(x.at)}</td><td>${esc(x.jenis)}</td><td>${HL&&tN(x.lot).includes(HL)?'<span class="hlb">'+esc(x.lot)+'</span>':esc(x.lot)||'–'}</td><td class="n">${fn(x.kg)}</td><td>${esc(x.by)}</td><td>${x.ng?'<b>NG</b> ':''}${esc(x.ket)}</td></tr>`).join(''):'<tr><td colspan="6" class="e">Belum ada catatan isi material.</td></tr>'}</tbody></table></div>
+<h4>Cek QC <small>(${qc.length}×; baris kuning = cek pertama setelah jam itu)</small></h4><div class="scroll"><table><thead><tr><th>Jam</th><th>Part</th><th class="n">OK</th><th class="n">NG</th><th>RH / LH (OK/NG)</th><th>Operator</th><th>QC</th></tr></thead><tbody>${qc.length?qc.map(x=>`<tr class="${x===qn?'hl':''}"><td>${wkt(x.at)}</td><td>${esc(x.code)}</td><td class="n">${fn(x.ok)}</td><td class="n"${x.ng?' style="color:var(--stop)"':''}>${fn(x.ng)}</td><td>${sisi(x)}</td><td>${esc(x.op)||'–'}</td><td>${esc(x.by)}</td></tr>`).join(''):'<tr><td colspan="7" class="e">Belum ada cek QC di run ini.</td></tr>'}</tbody></table></div>
+<h4>Trouble / stop / trial <small>(${ev.length}×)</small></h4><div class="scroll"><table><thead><tr><th>Jenis</th><th>Mulai</th><th>Selesai</th><th class="n">Lama</th><th>Penyebab / keterangan</th><th>Oleh</th></tr></thead><tbody>${ev.length?ev.map(x=>`<tr${x.j==='Trouble'?' class="ngr"':''}><td>${x.j}</td><td>${wkt(x.s0)}</td><td>${x.s1?wkt(x.s1):'masih'}</td><td class="n">${x.mn!=null?dur(x.mn):''}</td><td>${esc(x.why)}</td><td>${esc(x.by)}</td></tr>`).join(''):'<tr><td colspan="6" class="e">Tidak ada trouble / stop / trial di run ini.</td></tr>'}</tbody></table></div></section>`}
+async function cariTrace(){const mode=$('tMode').value;$('tOut').innerHTML='<div class="msg">Mencari…</div>';$('tPrint').disabled=true;if(!await loadTrace())return;
+  if(mode==='lot'){const q=$('tLot').value.trim();if(!q){$('tOut').innerHTML='<div class="msg">Isi nomor lot material dulu.</div>';return}
+    const Q=tN(q),all=TDATA.mat.filter(x=>!x.batal).sort(tUrut),U=Q?all.filter(x=>tN(x.lot).includes(Q)):[],ejaan=[...new Set(U.map(x=>String(x.lot).trim()))];
+    if(!U.length){$('tOut').innerHTML=`<div class="msg">Lot "<b>${esc(q)}</b>" tidak ditemukan di ${TDAYS} hari terakhir. Coba pilih Data 3 bulan terakhir.</div>`;return}
+    const sampai=x=>{const n=all.find(y=>y.machine===x.machine&&tT(y.at)>tT(x.at));return n?wkt(n.at):'sekarang (belum ada isi berikutnya)'};
+    const kel=[],lihat=new Set();U.forEach(x=>{const r=tRun(x.machine,tT(x.at)),k=x.machine+'|'+r.t0;if(!lihat.has(k)){lihat.add(k);kel.push(x)}});
+    TLAST='Lot material: '+q;
+    $('tOut').innerHTML=`<p class="tsum">Lot <b class="hlb">${esc(q)}</b> dipakai <b>${U.length}×</b> di <b>${new Set(U.map(x=>x.machine)).size} mesin</b>${ejaan.length>1?` · ditulis dengan ${ejaan.length} cara: ${ejaan.map(esc).join(", ")} (tetap dihitung lot yang sama)`:""}${U.some(x=>x.ng)?' · <b style="color:var(--stop)">ada yang NG</b>':''}.</p>
+<div class="scroll"><table><thead><tr><th>Mesin</th><th>Diisi</th><th>Dipakai sampai (isi berikutnya)</th><th>Part</th><th>Jenis</th><th>Lot</th><th class="n">kg</th><th>Oleh</th><th>Ket</th></tr></thead><tbody>${U.map(x=>`<tr${x.ng?' class="ngr"':''}><td><code>${esc((M.find(m=>m.id===x.machine)||{code:x.machine}).code)}</code></td><td>${wkt(x.at)}</td><td>${sampai(x)}</td><td>${esc(x.code)}</td><td>${esc(x.jenis)}</td><td>${esc(x.lot)}</td><td class="n">${fn(x.kg)}</td><td>${esc(x.by)}</td><td>${x.ng?'<b>NG</b> ':''}${esc(x.ket)}</td></tr>`).join('')}</tbody></table></div>
+${kel.slice(0,20).map(x=>tLapor(x.machine,tT(x.at),q,'Lot diisi: '+wkt(x.at))).join('')}${kel.length>20?'<div class="msg">Hanya 20 run pertama yang ditampilkan.</div>':''}`}
+  else{const id=$('tMc').value,v=$('tAt').value;if(!id||!v){$('tOut').innerHTML='<div class="msg">Pilih mesin dan isi tanggal & jam.</div>';return}
+    const t=new Date(v).getTime();if(t<Date.now()-TDAYS*864e5){$('tOut').innerHTML='<div class="msg">Jam itu di luar rentang data. Pilih Data 3 bulan terakhir.</div>';return}
+    TLAST='Mesin '+((M.find(m=>m.id===id)||{}).code||id)+' · '+wkt(new Date(t).toISOString());$('tOut').innerHTML=tLapor(id,t)}
+  $('tPrint').disabled=false}
+{$('tMc').innerHTML=M.map(m=>`<option value="${esc(m.id)}">${esc(m.code)} · ${esc(m.name)}</option>`).join('');
+  const d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);$('tAt').value=d.toISOString().slice(0,16);
+  const mode=()=>{const l=$('tMode').value==='lot';$('tLotW').hidden=!l;$('tMcW').hidden=l;$('tAtW').hidden=l};$('tMode').onchange=mode;
+  $('tGo').onclick=cariTrace;$('tLot').addEventListener('keydown',e=>{if(e.key==='Enter')cariTrace()});$('tDays').onchange=()=>loadTrace(true)}
+$('tPrint').onclick=()=>{const W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
+  const now=new Date(Date.now()+7*36e5).toISOString().slice(0,16).replace('T',' ');
+  W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Trace Produksi</title><style>
+@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font:10.5px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd{display:grid;grid-template-columns:200px 1fr 190px;border:1px solid #000;margin-bottom:8px}.hd>div{padding:6px 8px}.lg{display:flex;gap:8px;align-items:center;border-right:1px solid #000}.lg img{width:40px}.lg b{font-size:9px;display:block}.lg span{font-size:8.5px}
+.tt{text-align:center;align-self:center;font:700 17px Arial}.tt small{display:block;font:400 10.5px Arial;margin-top:2px}.inf{border-left:1px solid #000;font-size:9.5px}.inf div{display:flex;justify-content:space-between;gap:6px}
+table{border-collapse:collapse;width:100%;font-size:9.5px}th,td{border:1px solid #777;padding:2px 4px;text-align:left}th{background:#c6e0b4}td.n,th.n{text-align:right}code{font:inherit;font-weight:700}
+.trc{border:1px solid #999;border-radius:6px;padding:8px;margin:8px 0;break-inside:avoid-page}.trc header{position:static;background:none;color:inherit;padding:0;border:0;box-shadow:none;display:flex;gap:10px;align-items:baseline;margin-bottom:6px}.trc header b{font-size:14px}.trc header em{margin-left:auto;font-style:normal;font-weight:700}
+.tkv{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:4px}.tkv div{border:1px solid #bbb;border-radius:4px;padding:3px 5px;display:flex;flex-direction:column}.tkv span{font-size:8.5px;color:#555}.tkv b{font-size:11px}.tkv small{font-size:8.5px;color:#555}
+h4{margin:6px 0 2px;font-size:10.5px}h4 small{font-weight:400;color:#555}tr.hl td{background:#fff2c2}tr.ngr td{color:#c00}.e{color:#666}.hlb{background:#ffe08a;padding:0 4px;border-radius:3px}.msg{color:#555}
+.sgw{display:flex;justify-content:flex-end;margin-top:12px;break-inside:avoid}.sg{display:grid;grid-template-columns:repeat(3,40mm);border:1px solid #000}.sg div{border-left:1px solid #000;text-align:center;font-size:10px;display:flex;flex-direction:column}.sg div:first-child{border-left:0}.sg b{display:block;border-bottom:1px solid #000;padding:3px;height:7mm;line-height:calc(7mm - 6px)}.sg span{display:block;height:25mm}.sg em{display:block;border-top:1px solid #000;height:6mm;font-style:normal;font-size:9px;color:#555;padding-top:1mm}
+</style></head><body>
+<div class="hd"><div class="lg"><img src="${new URL('logo.png',location.href)}" alt=""><div><b>PT. KITADA MANUFACTURING INDONESIA</b><span>ENGINEERING DEPARTEMENT</span></div></div>
+<div class="tt">LAPORAN TRACE PRODUKSI<small>${esc(TLAST)}</small></div>
+<div class="inf"><div><span>Rentang data</span><span>${TDAYS} hari terakhir</span></div><div><span>Dicetak</span><span>${now} WIB</span></div></div></div>
+${$('tOut').innerHTML.replace(/<div class="scroll">/g,'<div>')}
+<div class="sgw"><div class="sg"><div><b>Dibuat</b><span></span><em>Tgl:</em></div><div><b>Diperiksa</b><span></span><em>Tgl:</em></div><div><b>Disetujui</b><span></span><em>Tgl:</em></div></div></div>
 <script>addEventListener('load',()=>{const i=document.images[0];(i&&!i.complete?new Promise(r=>{i.onload=i.onerror=r}):Promise.resolve()).then(()=>setTimeout(()=>print(),200))});<\/script><\/body></html>`);W.document.close()};
 /* ---------- dropdown jenis material ---------- */
 function matOpts(last,p='m'){const A=ST.matlist||[],L=A.filter(x=>!/^#/.test(x)),sel=$(p+'Jenis');let h='',g=false;
