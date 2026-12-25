@@ -17,7 +17,7 @@ function lembaran(log, waktu, isi, { dari, sampai, ton }) {
     for (let h = 0; h < n; h++) out.push({ nama: M + (n > 1 ? ` (${h + 1})` : ''), mesin: M, ton: ton(id) ? ton(id) + ' T' : '', hal: h + 1, dari: n, baris: L.slice(h * 20, h * 20 + 20).map(isi) }); });
   return out;
 }
-const susun = (log, o) => lembaran(log.filter(r => !r.batal), 'at', r => { const [nama, grade] = pisahJenis(r.jenis || ''); return { tgl: r.w.tgl, model: o.model(r.code), part: r.code || '', nama, grade, lot: r.lot || '', start: '', finish: r.w.jam, kg: +r.kg, pic: r.by, ket: '' }; }, o);
+const susun = (log, o) => lembaran(log.filter(r => !r.batal), 'at', r => { const [nama, grade] = pisahJenis(r.jenis || ''); return { tgl: r.w.tgl, model: o.model(r.code), part: r.code || '', nama, grade, lot: r.lot || '', start: r.start ? wib(r.start).jam : '', finish: r.w.jam, kg: +r.kg, pic: r.by, ket: [r.ng ? 'MATERIAL NG' : '', r.ket || ''].filter(Boolean).join(' - '), ng: !!r.ng }; }, o); // ng = baris merah
 /** dandori mold saja (stop trouble, stop total dan trial tidak ikut); tanpa part baru = mold dilepas */
 const susunDandori = (log, o) => lembaran(log.filter(r => !r.trouble && !r.total && !r.uji && r.dStart && r.dEnd && (r.code || r.from)), 'dStart', r => {
   const c = r.code || r.from, a = r.dBy || '', b = r.fBy || a;
