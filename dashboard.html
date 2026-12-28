@@ -541,9 +541,9 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   </div>
   <div class="shp" id="shp-lbl" role="tabpanel" aria-labelledby="sh-lbl" hidden>
   <h2>Label produksi</h2>
-  <p class="msg" style="margin:-4px 0 12px">Tim PPIC: pilih mesin yang sedang jalan, isi quantity per box dan jumlah label, lalu cetak (8 label per A4). Setiap label punya <b>nomor label + QR</b>. Scan QR dengan HP atau ketik nomor label di tab <b>TRACE</b> untuk melihat mesin, operator, lot material, hasil QC dan trouble dari part di box itu.</p>
+  <p class="msg" style="margin:-4px 0 12px">Tim PPIC: mode <b>PRODUKSI</b> untuk mesin yang sedang jalan, mode <b>OVERPACKING</b> untuk part yang sudah selesai produksi (diambil dari hasil QC OK, 31 hari terakhir). Isi quantity per box dan jumlah label, lalu cetak (8 label per A4). Setiap label punya <b>nomor label + QR</b>. Scan QR dengan HP atau ketik nomor label di tab <b>TRACE</b> untuk melihat mesin, operator, lot material, hasil QC dan trouble dari part di box itu.</p>
   <div class="lblf">
-    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1 1 240px">Mesin<select id="lbMc"></select></label><label class="f" style="flex:0 1 170px">Sisi<select id="lbSisi"></select></label>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:0 1 260px">Mode<select id="lbMode"><option value="jalan">PRODUKSI – mesin sedang jalan</option><option value="ovp">OVERPACKING – produksi sudah selesai</option></select></label><label class="f" id="lbMcW" style="flex:1 1 240px">Mesin<select id="lbMc"></select></label><label class="f" id="lbSrcW" style="flex:1 1 380px" hidden>Data produksi (hasil QC OK)<select id="lbSrc"></select></label><label class="f" style="flex:0 1 170px">Sisi<select id="lbSisi"></select></label>
       <label class="f" style="flex:0 1 150px">Qty per box (pcs)<input id="lbQty" type="number" min="1" step="1" inputmode="numeric"></label><label class="f" style="flex:0 1 150px">Jumlah label<input id="lbN" type="number" min="1" max="200" step="1" value="8" inputmode="numeric"></label></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:0 1 170px">Tanggal produksi<input id="lbTp" type="date"></label><label class="f" style="flex:0 1 130px">Shift<select id="lbSh"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></label>
       <label class="f" style="flex:0 1 170px">Tanggal delivery (opsional)<input id="lbTd" type="date"></label><label class="f" style="flex:0 1 170px">PIN pribadi Anda<input id="lbPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off"></label></div>
@@ -1600,10 +1600,11 @@ ${iqTrace(id,c,a,t1)}<h4>Trouble / stop / trial <small>(${ev.length}×)</small><
 async function cariTrace(){const mode=$('tMode').value;$('tOut').innerHTML='<div class="msg">Mencari…</div>';$('tPrint').disabled=true;if(!await loadTrace())return;
   if(mode==='label'){const q=$('tLbl').value.trim().toUpperCase();if(q.length<8){$('tOut').innerHTML='<div class="msg">Isi nomor label (ada di label, contoh L261228-004-R01) atau scan QR label.</div>';return}
     let x;try{const r=await fetch(API+'?lbl='+encodeURIComponent(q),{cache:'no-store'});x=await r.json();if(!r.ok){$('tOut').innerHTML=`<div class="msg">${esc(x.error||'Nomor label tidak ditemukan.')}</div>`;return}}catch{$('tOut').innerHTML='<div class="msg">Data label tidak bisa dimuat (cek koneksi).</div>';return}
-    const t=Date.parse(x.at);if(t<Date.now()-TDAYS*864e5){$('tDays').value='92';if(!await loadTrace(true))return}
+    let t=Date.parse(x.at);if(x.ovp&&x.pDay)t=Math.min(Date.now(),Date.parse(x.pDay+'T23:59:59Z'));if(t<Date.now()-TDAYS*864e5){$('tDays').value='92';if(!await loadTrace(true))return}
+    if(x.ovp&&x.pDay){const q2=TDATA.qc.filter(y=>y.machine===x.machine&&y.code===x.code&&y.day===x.pDay&&!y.batal).sort(tUrut).pop();if(q2)t=tT(q2.at)}
     const sd=(q.split('-')[2]||'')[0],side=sd==='R'?'rh':sd==='L'?'lh':'p',pc=lbPart(x,side);
     TLAST='Label '+q;
-    $('tOut').innerHTML=`<p class="tsum">Label <b class="hlb">${esc(q)}</b> · part <b>${esc(pc.code)}</b> ${esc(pc.name)} · model ${esc(x.proj||'–')} · qty ${fn(x.qty)} pcs/box · produksi ${esc(x.tProd.split('-').reverse().join('/'))} shift ${esc(x.shift)}${x.tDel?' · delivery '+esc(x.tDel.split('-').reverse().join('/')):''} · dicetak ${wkt(x.at)} oleh ${esc(x.by)}</p>
+    $('tOut').innerHTML=`<p class="tsum">Label <b class="hlb">${esc(q)}</b> · part <b>${esc(pc.code)}</b> ${esc(pc.name)} · model ${esc(x.proj||'–')} · qty ${fn(x.qty)} pcs/box · produksi ${esc(x.tProd.split('-').reverse().join('/'))} shift ${esc(x.shift)}${x.tDel?' · delivery '+esc(x.tDel.split('-').reverse().join('/')):''} · dicetak ${wkt(x.at)} oleh ${esc(x.by)}${x.ovp?' · <b>OVERPACKING</b>':''}</p>
 ${tLapor(x.machine,t,x.lot||'','Label '+q+' · dicetak '+wkt(x.at))}`}
   else if(mode==='part'){const q=$('tPart').value.trim(),Q=tN(q);if(Q.length<3){$('tOut').innerHTML='<div class="msg">Isi nomor part dulu (minimal 3 huruf/angka).</div>';return}
     const cok=v=>tN(v).includes(Q),runs=new Map(),add=(id,t)=>{const r=tRun(id,t),k=id+'|'+r.t0;if(!runs.has(k))runs.set(k,{id,t:isNaN(r.t0)?t:r.t0,...r})};
@@ -1812,25 +1813,37 @@ const MODC=p=>{p=String(p||'').toUpperCase();return p.startsWith('5P')?'#ff66cc'
 const hariIni=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 function lbPart(x,s){const cs=String(x.code).split('/').map(v=>v.trim()),nm=x.name||((matchPart(cs[0])||{}).name)||'';
   if(s==='p')return{code:x.code,name:nm};const S=s.toUpperCase();return{code:s==='lh'?cs[1]:cs[0],name:/RH\s*\/\s*LH/i.test(nm)?nm.replace(/RH\s*\/\s*LH/i,S):/\b(RH|LH)\b/i.test(nm)?nm.replace(/\b(RH|LH)\b/i,S):nm+' '+S}}
+let LSRC=[];const lbOvp=()=>$('lbMode').value==='ovp';
+function lbSisiSet(code){const sv=$('lbSisi').value,two=duaSisi(code);$('lbSisi').innerHTML=two?'<option value="both">RH + LH</option><option value="rh">RH saja</option><option value="lh">LH saja</option>':'<option value="p">Part</option>';if([...$('lbSisi').options].some(o=>o.value===sv))$('lbSisi').value=sv;
+  const snp=localStorage.getItem('snp:'+code);if(snp)$('lbQty').value=snp}
+function lbModeSet(){const o=lbOvp();localStorage.setItem('lbMode',$('lbMode').value);$('lbMcW').hidden=o;$('lbSrcW').hidden=!o;$('lbErr').textContent='';if(o)lbSrcIsi();else{$('lbTp').value=hariIni();lbIsi()}}
+async function lbSrcIsi(){const v=$('lbSrc').value;$('lbSrc').innerHTML='<option value="">Memuat…</option>';$('lbInfo').innerHTML='';
+  try{const r=await fetch(API+'?lblsrc=31',{cache:'no-store'});if(!r.ok)throw 0;LSRC=(await r.json()).list||[]}catch{LSRC=[];$('lbSrc').innerHTML='<option value="">Data produksi tidak bisa dimuat (cek koneksi)</option>';return}
+  $('lbSrc').innerHTML=LSRC.length?LSRC.map((x,i)=>`<option value="${i}">${esc(x.day.split('-').reverse().join('/'))} · ${esc(mcCode(x.machine))} · ${esc(x.code)} · OK ${fn(x.ok)} pcs</option>`).join(''):'<option value="">Belum ada hasil QC OK di 31 hari terakhir</option>';
+  const k=LSRC.findIndex((x,i)=>String(i)===v);if(k>=0)$('lbSrc').value=v;lbSrcUbah()}
+function lbSrcUbah(){const x=LSRC[+$('lbSrc').value];if(!x||$('lbSrc').value===''){$('lbSisi').innerHTML='';$('lbInfo').innerHTML='';return}
+  lbSisiSet(x.code);$('lbTp').value=x.day;const p=matchPart(String(x.code).split('/')[0])||{};
+  $('lbInfo').innerHTML=`<b>OVERPACKING</b> · mesin <b>${esc(mcCode(x.machine))}</b> · part <b>${esc(x.code)}</b> ${esc(x.name||p.name||'')} · model <span class="mdc" style="background:${MODC(x.proj||p.proj)}">${esc(x.proj||p.proj||'–')}</span> · produksi ${esc(x.day.split('-').reverse().join('/'))} · hasil QC OK <b>${fn(x.ok)}</b>${x.okRh||x.okLh?` (RH ${fn(x.okRh)} · LH ${fn(x.okLh)})`:''} pcs · lot material <b>${esc(x.lot||'belum tercatat')}</b> · operator <b>${esc(x.op||'belum tercatat')}</b>`}
 function lbIsi(){const L=M.filter(m=>iqBisa(ST.machines[m.id])),v=$('lbMc').value;
   $('lbMc').innerHTML=L.length?L.map(m=>`<option value="${esc(m.id)}">${esc(m.code)} · ${esc((ST.machines[m.id]||{}).code||'')}</option>`).join(''):'<option value="">Belum ada mesin jalan / setting</option>';
   if(L.some(m=>m.id===v))$('lbMc').value=v;lbMcUbah()}
-function lbMcUbah(){const id=$('lbMc').value,e=ST.machines[id],sv=$('lbSisi').value;if(!e){$('lbSisi').innerHTML='';$('lbInfo').innerHTML='';return}
-  const two=duaSisi(e.code);$('lbSisi').innerHTML=two?'<option value="both">RH + LH</option><option value="rh">RH saja</option><option value="lh">LH saja</option>':'<option value="p">Part</option>';if([...$('lbSisi').options].some(o=>o.value===sv))$('lbSisi').value=sv;
+function lbMcUbah(){if(lbOvp())return;const id=$('lbMc').value,e=ST.machines[id];if(!e){$('lbSisi').innerHTML='';$('lbInfo').innerHTML='';return}
+  lbSisiSet(e.code);
   const p=matchPart(String(e.code).split('/')[0])||{},mi=(ST.mat||{})[id],l=mi&&mi.last,o=(ST.op||{})[id];
-  const snp=localStorage.getItem('snp:'+e.code);if(snp)$('lbQty').value=snp;
   $('lbInfo').innerHTML=`Part <b>${esc(e.code)}</b> ${esc(e.name||p.name||'')} · model <span class="mdc" style="background:${MODC(p.proj)}">${esc(p.proj||'–')}</span> · lot material <b>${l?esc(l.lot||'-'):'belum tercatat'}</b> · operator <b>${o&&o.n?esc(o.n):'belum diisi'}</b>`}
-async function loadLbl(){if(!$('lbTp').value)$('lbTp').value=hariIni();$('lbSh').value=shiftDari(new Date().toISOString());$('lbPin').value=localStorage.getItem('dandoriPin')||'';lbIsi();
+async function loadLbl(){if(!$('lbTp').value)$('lbTp').value=hariIni();$('lbSh').value=shiftDari(new Date().toISOString());$('lbPin').value=localStorage.getItem('dandoriPin')||'';
+  const md=localStorage.getItem('lbMode');if(md&&!lbLoaded)$('lbMode').value=md;lbLoaded=1;if(lbOvp())lbModeSet();else lbIsi();
   try{const r=await fetch(API+'?lblog='+$('lbDays').value,{cache:'no-store'});if(!r.ok)throw 0;LBL=(await r.json()).log||[];
-    $('lbTb').innerHTML=LBL.map((x,i)=>`<tr><td>${tgl(x.at)} ${jam(x.at)}</td><td><code>${esc(x.id)}</code></td><td><code>${esc(mcCode(x.machine))}</code></td><td><b>${esc(x.code)}</b><br><small>${esc(x.name||'')}</small></td><td><span class="mdc" style="background:${MODC(x.proj)}">${esc(x.proj||'–')}</span></td><td>${x.sisi.map(s=>s==='p'?'–':s.toUpperCase()).join('+')}</td><td class="n">${fn(x.qty)}</td><td class="n">${x.n*x.sisi.length}</td><td>${esc(x.tProd.split('-').reverse().join('/'))} · S${esc(x.shift)}</td><td>${esc(x.lot||'')}</td><td>${esc(x.op||'')}</td><td>${esc(x.by)}</td><td><button type="button" class="btn alt small" data-lbp="${i}">Cetak ulang</button></td></tr>`).join('')||'<tr><td colspan="13" class="msg">Belum ada label dicetak di periode ini.</td></tr>'}
+    $('lbTb').innerHTML=LBL.map((x,i)=>`<tr><td>${tgl(x.at)} ${jam(x.at)}</td><td><code>${esc(x.id)}</code></td><td><code>${esc(mcCode(x.machine))}</code></td><td><b>${esc(x.code)}</b><br><small>${esc(x.name||'')}</small></td><td><span class="mdc" style="background:${MODC(x.proj)}">${esc(x.proj||'–')}</span></td><td>${x.sisi.map(s=>s==='p'?'–':s.toUpperCase()).join('+')}</td><td class="n">${fn(x.qty)}</td><td class="n">${x.n*x.sisi.length}</td><td>${esc(x.tProd.split('-').reverse().join('/'))} · S${esc(x.shift)}${x.ovp?'<br><small><b>OVERPACKING</b></small>':''}</td><td>${esc(x.lot||'')}</td><td>${esc(x.op||'')}</td><td>${esc(x.by)}</td><td><button type="button" class="btn alt small" data-lbp="${i}">Cetak ulang</button></td></tr>`).join('')||'<tr><td colspan="13" class="msg">Belum ada label dicetak di periode ini.</td></tr>'}
   catch{$('lbTb').innerHTML='<tr><td colspan="13" class="msg">Riwayat label tidak bisa dimuat (cek koneksi).</td></tr>'}}
-$('lbMc').onchange=lbMcUbah;$('lbDays').onchange=loadLbl;
+let lbLoaded=0;$('lbMc').onchange=lbMcUbah;$('lbDays').onchange=loadLbl;$('lbMode').onchange=lbModeSet;$('lbSrc').onchange=lbSrcUbah;
 $('lbTb').addEventListener('click',e=>{const b=e.target.closest('[data-lbp]');if(b){const x=LBL[+b.dataset.lbp];lbCetak(x,x.machine)}});
-$('lbGo').onclick=async()=>{const er=t=>{$('lbErr').textContent=t};er('');const id=$('lbMc').value,e=ST.machines[id],pin=$('lbPin').value.trim();
-  if(!e)return er('Pilih mesin yang sedang jalan / setting.');const qty=+$('lbQty').value,n=+$('lbN').value;
+$('lbGo').onclick=async()=>{const er=t=>{$('lbErr').textContent=t};er('');const ovp=lbOvp(),sx=ovp?LSRC[+$('lbSrc').value]:null,id=ovp?(sx||{}).machine:$('lbMc').value,e=ovp?sx:ST.machines[id],pin=$('lbPin').value.trim();
+  if(ovp&&(!sx||$('lbSrc').value===''))return er('Pilih data produksi (part + tanggal) untuk overpacking.');
+  if(!e)return er('Pilih mesin yang sedang jalan / setting. Part yang sudah selesai produksi: pilih mode OVERPACKING.');const qty=+$('lbQty').value,n=+$('lbN').value;
   if(!Number.isInteger(qty)||qty<1)return er('Isi quantity per box (pcs).');if(!Number.isInteger(n)||n<1||n>200)return er('Jumlah label 1–200.');if(!$('lbTp').value)return er('Isi tanggal produksi.');if(pin.length<4)return er('Isi PIN pribadi Anda.');
   const p=matchPart(String(e.code).split('/')[0])||{};$('lbGo').disabled=true;
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,machine:id,label:{sisi:$('lbSisi').value,qty,n,tProd:$('lbTp').value,tDel:$('lbTd').value,shift:$('lbSh').value,proj:p.proj||''}})});const j=await r.json().catch(()=>({}));
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,machine:id,label:{sisi:$('lbSisi').value,qty,n,tProd:$('lbTp').value,tDel:$('lbTd').value,shift:$('lbSh').value,proj:(sx&&sx.proj)||p.proj||'',...(sx?{src:{code:sx.code,day:sx.day}}:{})}})});const j=await r.json().catch(()=>({}));
     if(!r.ok){er(j.error||('Gagal menyimpan ('+r.status+')'));return}
     localStorage.setItem('dandoriPin',pin);localStorage.setItem('snp:'+e.code,qty);lbCetak(j.label,id);loadLbl()}
   catch{er('Tidak ada koneksi ke server. Coba lagi.')}
