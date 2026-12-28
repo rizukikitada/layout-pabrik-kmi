@@ -140,6 +140,8 @@ label.f input,label.f select{font:16px Inter,sans-serif;padding:10px 12px;border
 .stabs button[aria-selected=true]{color:#fff}.stabs .t-dan[aria-selected=true]{background:#b98400;border-color:#b98400}.stabs .t-set[aria-selected=true]{background:#2f6fd6;border-color:#2f6fd6}.stabs .t-ppic[aria-selected=true]{background:#137d9b;border-color:#137d9b}.stabs .t-mat[aria-selected=true]{background:#0f9a9a;border-color:#0f9a9a}.stabs .t-qc[aria-selected=true]{background:#c0267a;border-color:#c0267a}
 @media (max-width:420px){.stabs{gap:3px}.stabs button{font-size:11.5px;padding:8px 3px;letter-spacing:0}}.stabs button.act::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amb);margin-left:4px;vertical-align:middle}.stp>.nxs:first-child,.stp>.matb:first-child,.stp>.qcbx:first-child{margin-top:8px}
 #ipq{width:min(760px,98vw)}.iqt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.iqt button{font:700 14px Inter,sans-serif;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:52px;cursor:pointer}.iqt button small{display:block;font-weight:400;font-size:11px;color:var(--mute)}.iqt button[aria-checked=true]{background:#c0267a;border-color:#c0267a;color:#fff}.iqt button[aria-checked=true] small{color:#fde7f3}.iqt button:disabled{opacity:.45;cursor:not-allowed}
+.m4f{border:1px solid #ff9f1a;border-radius:12px;padding:10px;display:grid;gap:6px}.m4f h4{margin:0;font-size:15px;color:#ff9f1a}.m4k{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px}.m4k label{display:flex;gap:6px;align-items:center;font-size:14px;min-height:32px}.m4k input{width:20px;height:20px}
+.iqh{margin-top:10px;display:grid;gap:8px}.iqh h4{margin:0;font-size:15px}.iqh3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.iqh2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.iqa{font-size:16px;font-weight:700;padding:10px;border:1px dashed var(--line);border-radius:8px;min-height:44px}.iqa.ok{color:var(--run)}.iqa.bad{color:var(--stop)}
 .iqs{border:1px solid var(--line);border-radius:12px;padding:8px 10px;overflow-x:auto}.iqs h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 table.iqg{border-collapse:collapse;width:100%;font-size:13px}.iqg td,.iqg th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:middle}.iqg .s{text-align:center;width:58px}.iqg td small{display:block;color:var(--mute);font-size:11px}.iqg tfoot td{font-weight:700;border-bottom:0}
 .iqb{width:48px;height:42px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 19px Inter,sans-serif;cursor:pointer}.iqb.O{border-color:var(--run);color:var(--run)}.iqb.X{border-color:var(--stop);background:var(--stop);color:#fff}.iqb.A{border-color:var(--amb);color:var(--amb)}
@@ -447,7 +449,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <p id="stTop" class="msg" style="margin:0 0 10px" hidden></p>
   <div class="scroll"><table>
     <thead><tr><th>Tanggal</th><th>Mesin</th><th>Jenis</th><th>Kendala / penyebab</th><th>Perbaikan</th><th>Part</th><th>Mulai–selesai</th><th class="n">Lama (mnt)</th><th class="n">Tunggu setter (mnt)</th><th>Setter</th><th class="n">CT actual</th><th class="ked lev">Edit</th></tr></thead>
-    <tbody id="stTb"><tr><td colspan="12" class="msg">Memuat…</td></tr></tbody>
+    <tbody id="stTb"><tr><td colspan="16" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   </div>
   <div class="shp" id="shp-material" role="tabpanel" aria-labelledby="sh-material" hidden>
@@ -463,7 +465,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <div class="row" style="align-items:center;margin-bottom:10px"><label class="f" style="flex:0 1 220px">Periode<select id="qlDays"><option value="1" selected>Hari ini (24 jam)</option><option value="7">7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label><span id="qlSum" class="msg" style="flex:3 1 300px"></span><button type="button" class="btn alt small" id="qlCsv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <div class="scroll"><table>
     <thead><tr><th>Tanggal</th><th>Jam</th><th>Periode</th><th>Mesin</th><th>Part jalan</th><th>Operator</th><th class="n">OK</th><th class="n">NG</th><th class="n">Actual</th><th class="n">Plan</th><th>Diisi oleh</th><th class="ked">Koreksi</th></tr></thead>
-    <tbody id="qlTb"><tr><td colspan="12" class="msg">Memuat…</td></tr></tbody>
+    <tbody id="qlTb"><tr><td colspan="16" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   </div>
   <div class="shp" id="shp-ipqc" role="tabpanel" aria-labelledby="sh-ipqc" hidden>
@@ -480,11 +482,13 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <p class="msg" style="margin:0 0 10px">Tercatat otomatis waktu tim QC mengisi nama operator yang berbeda di run yang sama. Setelah itu QC wajib cek ulang part lewat <b>IPQC FIRST ARTICLE → tahap 4M</b>; sampai dicek, kotak operator di layar TV berkedip.</p>
   <div class="row" style="align-items:flex-end;margin-bottom:10px;gap:10px;flex-wrap:wrap"><label class="f" style="flex:0 1 220px">Periode<select id="m4Days"><option value="1">Hari ini (24 jam)</option><option value="7" selected>7 hari terakhir</option><option value="31">31 hari terakhir</option></select></label>
     <label class="f" style="flex:0 1 200px">Mesin<select id="m4Mc"><option value="">Semua mesin</option></select></label>
+    <label class="f" style="flex:0 1 180px">Jenis 4M<select id="m4Jn"><option value="">Semua jenis</option><option value="man">Man</option><option value="machine">Machine / Mold</option><option value="method">Method</option><option value="material">Material</option></select></label>
+    <button type="button" class="btn small" id="m4Add" style="flex:0 0 auto">+ Input 4M change</button>
     <button type="button" class="btn small" id="m4Print" style="flex:0 0 auto">Cetak 4M change</button><button type="button" class="btn alt small" id="m4Csv" style="flex:0 0 auto">Download CSV (Excel)</button></div>
   <p id="m4Sum" class="msg" style="margin:0 0 8px"></p>
   <div class="scroll"><table>
-    <thead><tr><th>Tanggal</th><th>Jam</th><th>Mesin</th><th>Part</th><th>4M</th><th>Sebelum</th><th>Sesudah</th><th>Dicatat oleh</th><th>Cek QC</th><th>Jam cek</th><th>Cek oleh</th><th>Titik NG</th></tr></thead>
-    <tbody id="m4Tb"><tr><td colspan="12" class="msg">Memuat…</td></tr></tbody>
+    <thead><tr><th>Tanggal</th><th>Jam</th><th>Shift</th><th>Mesin</th><th>Part</th><th>4M</th><th>Departemen</th><th>Detail perubahan</th><th>Kategori</th><th>Alasan</th><th>Dicatat oleh</th><th>Cek QC</th><th>Jam cek</th><th>Cek oleh</th><th>Titik NG</th><th>Form</th></tr></thead>
+    <tbody id="m4Tb"><tr><td colspan="16" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   </div>
   <div class="shp" id="shp-util" role="tabpanel" aria-labelledby="sh-util" hidden>
@@ -530,7 +534,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <div id="oNote" style="margin:12px 0"></div>
   <div class="scroll"><table>
     <thead><tr><th>Mesin</th><th class="n">Waktu rencana (j)</th><th class="n">Running (j)</th><th class="n">Output (pcs)</th><th class="n">OK</th><th class="n">NG</th><th class="n">Availability</th><th class="n">Performance</th><th class="n">Quality</th><th class="n">OEE</th><th class="n">vs target</th><th>Catatan</th></tr></thead>
-    <tbody id="oTb"><tr><td colspan="12" class="msg">Memuat…</td></tr></tbody>
+    <tbody id="oTb"><tr><td colspan="16" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   <div class="utip" id="oTip" hidden></div>
   </div>
@@ -644,6 +648,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <div class="msg" id="iqWarn" aria-live="polite"></div>
   <div class="msg">Ketuk kotak sampel: <b>O</b> OK → <b>X</b> NG → <b>Δ</b> limit OK → kosong. Part weight & shot weight: isi standar dan hasil timbang (gram); O / X dihitung otomatis (±5%).</div>
   <div id="iqSides" style="display:grid;gap:10px"></div>
+  <div id="iqM4f"></div>
   <label class="f">Catatan (opsional)<input id="iqNote" maxlength="200" placeholder="contoh: burry sampel 2, mold dibersihkan"></label>
   <label class="f">PIN pribadi Anda<input id="iqPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off"></label>
   <div class="err" id="iqErr" role="alert"></div>
@@ -669,6 +674,20 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <div class="err" id="leErr" role="alert"></div>
   <button type="button" class="btn big" id="leSave">SIMPAN</button>
   <div class="row"><button type="button" class="btn red" id="leDel" hidden>Hapus catatan ini</button><button type="button" class="btn alt" id="leTutup">Tutup</button></div>
+</form></dialog>
+<dialog id="m4d" aria-labelledby="m4dT"><form class="dlg" method="dialog" autocomplete="off">
+  <h2 id="m4dT">Input 4M change</h2>
+  <div class="msg">Form KMI-ENG-FR-025. Setelah disimpan, mesin berkedip <b>4M CHANGE</b> sampai QC isi IPQC tahap 4M.</div>
+  <div class="row"><label class="f">Mesin<select id="m4dMc"></select></label><label class="f">Jenis 4M<select id="m4dJn"><option value="man">Man</option><option value="machine">Machine / Mold</option><option value="method">Method</option><option value="material">Material</option></select></label></div>
+  <div class="msg" id="m4dPart"></div>
+  <div class="row"><label class="f">Departemen<select id="m4dDp"><option value="eng">Engineer</option><option value="prod">Production</option><option value="qa">Quality</option><option value="ppic">PPIC</option><option value="dll">Dll</option></select></label><label class="f" id="m4dDlW" hidden>Departemen lain<input id="m4dDl" maxlength="30"></label><label class="f">Shift<select id="m4dSh"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></label></div>
+  <div><div class="msg">Kategori perubahan:</div><div class="m4k" id="m4dKat"></div></div>
+  <label class="f">Detail perubahan<input id="m4dDet" maxlength="200" placeholder="contoh: ganti mold insert cavity 2 / parameter holding 45→50 bar"></label>
+  <label class="f">Alasan perubahan<input id="m4dAl" maxlength="200" placeholder="contoh: insert aus, burry"></label>
+  <label class="f">PIN pribadi Anda<input id="m4dPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off"></label>
+  <div class="err" id="m4dErr" role="alert"></div>
+  <button type="button" class="btn big" id="m4dSave">SIMPAN 4M CHANGE</button>
+  <button type="button" class="btn alt" id="m4dX">Tutup</button>
 </form></dialog>
 <dialog id="kor" aria-labelledby="kTitle"><form class="dlg" method="dialog" autocomplete="off">
   <h2 id="kTitle">Koreksi</h2>
@@ -781,7 +800,7 @@ function matchPart(text){let t=String(text||'').toUpperCase();
 
 let ST={machines:{},mat:{},qc:{}},sel=null,online=false;
 /* tampilan per bagian (dari PIN yang tersimpan di HP): tim hanya melihat tombol & tab bagiannya. Tim ENG (admin, dandori+setter, PPIC+dandori) melihat semua. */
-const LIHAT={dandori:['dan','nxbox'],setter:['set'],material:['mat'],qc:['qcbox','qc','ipqc'],ppic:['nxbox','next','qcbox','plan']},TABL={dandori:['dandori'],setter:['setter'],material:['material'],qc:['qc','ipqc','m4'],ppic:['dandori','qc']};
+const LIHAT={dandori:['dan','nxbox'],setter:['set'],material:['mat'],qc:['qcbox','qc','ipqc'],ppic:['nxbox','next','qcbox','plan']},TABL={dandori:['dandori','m4'],setter:['setter','m4'],material:['material','m4'],qc:['qc','ipqc','m4'],ppic:['dandori','qc','m4']};
 const PRN={dandori:'tim dandori',setter:'tim setter',both:'dandori + setter',material:'tim material',qc:'tim QC',ppic:'tim PPIC',ppicdan:'PPIC + dandori',admin:'admin'};
 let PERAN=localStorage.getItem('dandoriPeran')||'',NAMA=localStorage.getItem('dandoriNama')||'';
 const lihat=k=>!LIHAT[PERAN]||LIHAT[PERAN].includes(k);const PENDM={},PENDQ={},PENDN={},PENDG={},PENDO={};const matGo=id=>((ST.mat||{})[id]||{}).go||null;
@@ -990,7 +1009,7 @@ function hpCard(m){const e=ST.machines[m.id],s=stat(m),t0=sejak(m,e),mi=(ST.mat|
   const part=e&&e.code&&s!=='dan'?`<b>${esc(e.code)}</b> ${esc(e.name)}`:s==='dan'?(e.from?'lepas '+esc(e.from):'pasang mold baru'):s==='none'?'Belum ada scan dandori':'Tidak ada part';
   const info=s==='trb'?' · '+esc(e.xWhy):s==='off'?' · '+esc(e.oWhy):s==='tri'?(e.uKet?' · '+esc(e.uKet):''):s==='run'&&e.ct?` · CT ${e.ct}s · ${jphT(e)} pcs/jam`:'';
   return `<button type="button" class="hpc ${s}" data-id="${m.id}"><i class="dt"></i><span class="no">MC ${esc(m.n)}${m.s==='N'?' baru':''}<small>${esc(m.code)} · ${m.ton}T</small></span><span class="tm">${t0?(mins(t0)<1440?clk(Date.now()-Date.parse(t0)):dur(mins(t0))):''}</span>
-   <span class="sx">${TSL[s]}${info}</span><span class="pt">${part}</span>${(o=>!o?'':o.need?'<span class="op need">OPERATOR belum diisi · tunggu QC</span>':`<span class="op">Operator <b>${esc(o.n)}</b></span>`+(o.m4?`<span class="op need">4M CHANGE ${esc(o.m4.dari)} → ${esc(o.m4.ke)} · tunggu cek QC</span>`:''))(opOf(m))}${(()=>{const q=qcOf(m);return q.n||q.over||q.plan!=null&&s==='run'?`<span class="qk">${q.tri?'Hasil trial':`${q.lanjut?'Sisa plan':'Plan'} <b>${q.plan==null?'–':(q.est?'~':'')+fn(q.plan)}</b>${q.sisi&&q.plan!=null?' / sisi':''}`}${q.sisi?q.sisi.map(s=>`<br><span class="${q.over&&!s.off?'due':''}">${s.nm}${s.off?' (tidak jalan)':''} <b>${fn(s.act)}</b></span> · OK <b>${fn(s.ok)}</b> · NG <b class="${s.ng?'ng':''}">${fn(s.ng)}</b>`).join(''):` · <span class="${q.over?'due':''}">Actual <b>${fn(q.act)}</b></span> · OK <b>${fn(q.ok)}</b> · NG <b class="${q.ng?'ng':''}">${fn(q.ng)}</b>`}</span>`:''})()}${(f=>f&&!f.kosong?`<span class="qk">${f.jeda?`Sisa plan <b>${dur(Math.max(0,f.sisa)/6e4)}</b> (${stat(m)==='tri'?'ditunda, trial':'mesin stop'})`:f.selesai?`Plan selesai <b>${jamH(f.t)}</b>`:`Finish plan <b>${jamH(f.t)}</b> (${dur(f.sisa/6e4)} lagi)`}</span>`:'')(finOf(m,qcOf(m)))}${(n=>n.length?`<span class="nk">Next <b>${esc(n[0].code)}</b> · ${nxJam(nxT(m))}${n[1]?' · +1':''}</span>`:'')(nxOf(m))}${l&&age<8*36e5?`<span class="mk">Material ${fkg(l.kg)} kg · ${agoS(age)} lalu</span>`:''}</button>`}
+   <span class="sx">${TSL[s]}${info}</span><span class="pt">${part}</span>${(o=>!o?'':o.need?'<span class="op need">OPERATOR belum diisi · tunggu QC</span>':`<span class="op">Operator <b>${esc(o.n)}</b></span>`+(o.m4?`<span class="op need">4M CHANGE ${esc(m4Txt(o.m4))} · tunggu cek QC</span>`:''))(opOf(m))}${(()=>{const q=qcOf(m);return q.n||q.over||q.plan!=null&&s==='run'?`<span class="qk">${q.tri?'Hasil trial':`${q.lanjut?'Sisa plan':'Plan'} <b>${q.plan==null?'–':(q.est?'~':'')+fn(q.plan)}</b>${q.sisi&&q.plan!=null?' / sisi':''}`}${q.sisi?q.sisi.map(s=>`<br><span class="${q.over&&!s.off?'due':''}">${s.nm}${s.off?' (tidak jalan)':''} <b>${fn(s.act)}</b></span> · OK <b>${fn(s.ok)}</b> · NG <b class="${s.ng?'ng':''}">${fn(s.ng)}</b>`).join(''):` · <span class="${q.over?'due':''}">Actual <b>${fn(q.act)}</b></span> · OK <b>${fn(q.ok)}</b> · NG <b class="${q.ng?'ng':''}">${fn(q.ng)}</b>`}</span>`:''})()}${(f=>f&&!f.kosong?`<span class="qk">${f.jeda?`Sisa plan <b>${dur(Math.max(0,f.sisa)/6e4)}</b> (${stat(m)==='tri'?'ditunda, trial':'mesin stop'})`:f.selesai?`Plan selesai <b>${jamH(f.t)}</b>`:`Finish plan <b>${jamH(f.t)}</b> (${dur(f.sisa/6e4)} lagi)`}</span>`:'')(finOf(m,qcOf(m)))}${(n=>n.length?`<span class="nk">Next <b>${esc(n[0].code)}</b> · ${nxJam(nxT(m))}${n[1]?' · +1':''}</span>`:'')(nxOf(m))}${l&&age<8*36e5?`<span class="mk">Material ${fkg(l.kg)} kg · ${agoS(age)} lalu</span>`:''}</button>`}
 function renderHp(){if(VIEW!=='hp')return;const q=$('hpQ').value.trim().toLowerCase().replace(/\s+/g,'');
   const cnt={all:M.length,run:0,tri:0,ds:0,stop:0,none:0,next:M.filter(m=>nxOf(m).length).length};M.forEach(m=>cnt[hpGrp(stat(m))]++);
   $('hpF').innerHTML=HPF.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${hpF===k}">${l} (${cnt[k]})</button>`).join('');
@@ -1024,7 +1043,7 @@ function renderTv(){const c={run:0,tri:0,dan:0,wait:0,set:0,trb:0,off:0,stop:0,n
     t.querySelector('.st').textContent=TSL[s];let bd='',ft='';
     if(s==='dan'){const im=imgOf(e.from)[0];bd=`<span class="tm">${clk(Date.now()-Date.parse(e.dStart))}</span><span class="nm">${e.from?'lepas '+esc(e.from):'pasang mold baru'}${nxOf(m)[0]?' → <b style="color:#fff">'+esc(nxOf(m)[0].code)+'</b>':''}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>oleh <b>${esc(e.dBy)}</b></span><span>start <b>${jam(e.dStart)}</b></span>`}
     else if(s==='wait'||s==='set'){const im=imgOf(e.code)[0],t0=s==='wait'?e.dEnd:e.sStart;bd=`<span class="tm">${clk(Date.now()-Date.parse(t0))}</span><span class="pn">${esc(e.code).split('/').join('/')}</span>${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=s==='wait'?`<span>dandori <b>${dur(e.dMin)}</b></span><span>${esc(e.fBy||e.dBy)}</span>`:`<span>setter <b>${esc(e.sBy)}</b></span><span>start <b>${jam(e.sStart)}</b></span>`}
-    else if(s==='run'){const im=imgOf(e.code)[0],q=qcOf(m),f=finOf(m,q);const op=opOf(m);bd=`<span class="pn">${esc(e.code).split('/').join('/')}</span><span class="nm">${esc(e.name)}</span><span class="pq"><span class="imc">${im?`<span class="im"><img src="${im}" alt=""></span>`:'<span class="im"></span>'}${op?`<span class="opbx${op.need?' need':''}${op.m4?' m4':''}"${op.m4?` title="4M change: ${esc(op.m4.dari)} → ${esc(op.m4.ke)}, tunggu cek QC"`:''}><i>${op.m4?'4M CHANGE':'OPERATOR'}</i><b>${op.need?'?':esc(op.n)}</b></span>`:''}</span>${qcHtml(q,true,f)}</span>`;ft=`<span>CT <b>${e.ct||'–'}s</b><span class="cv"> · <b>${cavT(e)}</b>${dua11(e)?"":" cav"}</span></span><span class="pj"><b>${jphT(e)||'–'}</b> pcs/jam</span>${f&&!f.kosong?`<span class="fj ${finCls(f)}">${f.selesai?'Selesai':'Finish'} <b>${jamH(f.t)}</b></span>`:''}`}
+    else if(s==='run'){const im=imgOf(e.code)[0],q=qcOf(m),f=finOf(m,q);const op=opOf(m);bd=`<span class="pn">${esc(e.code).split('/').join('/')}</span><span class="nm">${esc(e.name)}</span><span class="pq"><span class="imc">${im?`<span class="im"><img src="${im}" alt=""></span>`:'<span class="im"></span>'}${op?`<span class="opbx${op.need?' need':''}${op.m4?' m4':''}"${op.m4?` title="4M change: ${esc(m4Txt(op.m4))}, tunggu cek QC"`:''}><i>${op.m4?'4M CHANGE':'OPERATOR'}</i><b>${op.need?'?':esc(op.n)}</b></span>`:''}</span>${qcHtml(q,true,f)}</span>`;ft=`<span>CT <b>${e.ct||'–'}s</b><span class="cv"> · <b>${cavT(e)}</b>${dua11(e)?"":" cav"}</span></span><span class="pj"><b>${jphT(e)||'–'}</b> pcs/jam</span>${f&&!f.kosong?`<span class="fj ${finCls(f)}">${f.selesai?'Selesai':'Finish'} <b>${jamH(f.t)}</b></span>`:''}`}
     else if(s==='tri'){const im=imgOf(e.code)[0],q=qcOf(m),tm=Date.now()-Date.parse(e.uStart);const op=opOf(m);bd=`<span class="tm">${tm<864e5?clk(tm):dur(tm/6e4)}</span><span class="pn">${esc(e.code)}</span>${op&&op.need?'<span class="op need">OPERATOR ? · TUNGGU QC</span>':''}<span class="nm">${op&&op.n?`OP <b>${esc(op.n)}</b>${e.uKet?' · ':''}`:''}${esc(e.uKet)}</span>${q.n?`<span class="ur">OK <b>${fn(q.ok)}</b> · NG <b>${fn(q.ng)}</b></span>`:''}${sisaHtml(m)}${im?`<span class="im"><img src="${im}" alt=""></span>`:''}`;ft=`<span>setter <b>${esc(e.uBy)}</b></span><span>sejak <b>${tm<864e5?jam(e.uStart):tgl(e.uStart)}</b></span>`}
     else if(s==='trb'){bd=`<span class="tm">${clk(Date.now()-Date.parse(e.xStart))}</span><span class="pn">${esc(e.code)}</span><span class="nm">${esc(e.xWhy)}</span>${sisaHtml(m)}`;ft=`<span>setter <b>${esc(e.xBy)}</b></span><span>sejak <b>${jam(e.xStart)}</b></span>`}
     else if(s==='off'){const tm=Date.now()-Date.parse(e.oStart);bd=`<span class="tm">${tm<864e5?clk(tm):dur(tm/6e4)}</span>${e.code?`<span class="pn">${esc(e.code)}</span>`:''}<span class="nm">${esc(e.oWhy)}</span>${sisaHtml(m)}`;ft=`<span>oleh <b>${esc(e.oBy)}</b></span><span>sejak <b>${tm<864e5?jam(e.oStart):tgl(e.oStart)}</b></span>`}
@@ -1363,9 +1382,9 @@ $('uPrint').onclick=()=>{if(!URES.length)return alert('Belum ada data untuk dice
   const grafik=`<div class="top">${oDonut(KK.map(([k])=>tot[k]),KC,{size:150,sw:13,center:base>30?pc(S('run')/base):'–',sub:'RATA-RATA',ink:'#111',mute:'#555',keys:KS})}<div class="lst">${KK.map(([k,n,c])=>`<div><i style="background:${c}"></i><span>${n}</span><b>${Math.round(tot[k]/(base||1)*100)}%</b><em>${jj(tot[k])} j</em></div>`).join('')}</div></div>`+(srt==='mc'?[['MESIN LAMA',L.filter(r=>r.m.s!=='N')],['MESIN BARU',L.filter(r=>r.m.s==='N')]].filter(g=>g[1].length).map(([t,g])=>`<div class="gh">${t}</div><div class="gd">${g.map(row).join('')}</div>`).join(''):`<div class="gd">${L.map(row).join('')}</div>`);
   const tiles=[[base>30?pc(S('run')/base):'–','Utilisasi rata-rata'+(tanpa?' tanpa stop':'')+' ('+URES.length+' mesin)'],[jj(S('run'))+' j','Running'],[jj(S('dan')+S('wait')+S('set'))+' j','Dandori + tunggu + setting'],[jj(S('trb'))+' j','Trouble'],[jj(S('off'))+' j','Stop / tidak produksi'+(tanpa?' (tidak dihitung)':'')]];
   W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Utilisasi Mesin</title><style>
-@page{size:A3 landscape;margin:10mm}*{box-sizing:border-box}body{font:12px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.hd{display:grid;grid-template-columns:230px 1fr 210px;border:1px solid #000}.hd>div{padding:6px 8px}.lg{display:flex;gap:8px;align-items:center;border-right:1px solid #000}.lg img{width:44px}.lg b{font-size:9.5px;display:block}.lg span{font-size:9px}
-.tt{text-align:center;align-self:center;font:700 20px Arial}.tt small{display:block;font:400 11px Arial;margin-top:2px}.inf{border-left:1px solid #000;font-size:10px}.inf div{display:flex;justify-content:space-between;gap:6px}
+@page{size:A3 landscape;margin:10mm}${KMI_CSS}*{box-sizing:border-box}body{font:12px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+
 .md{margin:8px 0 6px;font-size:11px}.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}.tl div{border:1px solid #999;border-radius:6px;padding:5px 8px}.tl b{display:block;font-size:18px}.tl span{font-size:9.5px;color:#444}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10px;margin-bottom:4px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .gh{font-weight:700;font-size:10px;color:#444;margin:6px 0 1px}.r{display:grid;grid-template-columns:90px 1fr 42px;gap:8px;align-items:center;height:17px}.r b{font-size:10.5px}.p{text-align:right}
@@ -1378,10 +1397,10 @@ h3{font-size:13px;margin:0 0 4px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}.wrap td:first-child{white-space:nowrap}
 .dtp{break-before:page}.dtp h2{font-size:16px;margin:0 0 4px}.dr{display:grid;grid-template-columns:90px 1fr 80px;gap:8px;align-items:center;height:16px;font-size:10px}.db{display:flex;gap:1.5px;height:11px}.db span{min-width:2px}.db span:first-child{border-radius:3px 0 0 3px}.db span:last-child{border-radius:0 3px 3px 0}.dr em{text-align:right;font-style:normal}
 .sgw{display:flex;justify-content:flex-end;margin-top:14px}.sg{display:grid;grid-template-columns:repeat(3,40mm);border:1px solid #000}.sg div{border-left:1px solid #000;text-align:center;font-size:11px;display:flex;flex-direction:column}.sg div:first-child{border-left:0}.sg b{display:block;border-bottom:1px solid #000;padding:3px;height:7mm;line-height:calc(7mm - 6px)}.sg span{display:block;height:25mm}.sg em{display:block;border-top:1px solid #000;height:6mm;font-style:normal;font-size:9px;color:#555;padding-top:1mm}
-</style></head><body>
-<div class="hd"><div class="lg"><img src="${new URL('logo.png',location.href)}" alt=""><div><b>PT. KITADA MANUFACTURING INDONESIA</b><span>ENGINEERING DEPARTEMENT</span></div></div>
-<div class="tt">LAPORAN UTILISASI MESIN<small>Periode: ${esc($('uDays').selectedOptions[0].text)}</small></div>
-<div class="inf"><div><span>Waktu stop</span><b>${tanpa?'Tidak dihitung':'Dihitung (load capacity)'}</b></div><div><span>Urutan</span><span>${esc($('uSort').selectedOptions[0].text)}</span></div><div><span>Dicetak</span><span>${now} WIB</span></div></div></div>
+
+.kinf{display:flex;flex-wrap:wrap;gap:3px 26px;margin:0 0 6px;font-size:11px}</style></head><body class="land">
+${kopKMI({land:1,judul:'LAPORAN UTILISASI MESIN',doc:'-',rev:'0'})}
+<div class="kinf"><span>Periode: ${esc($('uDays').selectedOptions[0].text)}</span><span><b>Waktu stop</b> : <b>${tanpa?'Tidak dihitung':'Dihitung (load capacity)'}</b></span><span><b>Urutan</b> : <span>${esc($('uSort').selectedOptions[0].text)}</span></span><span><b>Dicetak</b> : <span>${now} WIB</span></span></div>
 <div class="md">${$('uNote').innerHTML}</div>
 <div class="tl">${tiles.map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')}</div>
 <div class="wrap"><div>${grafik}</div>
@@ -1392,9 +1411,9 @@ ${L.map(r=>`<tr><td><b>${esc(r.m.code)}</b></td><td class="n">${jj(r.cal)}</td>$
 $('dtPrint').onclick=()=>{if(!DTRES.length)return alert('Belum ada data untuk dicetak.');const W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
   const now=new Date(Date.now()+7*36e5).toISOString().slice(0,16).replace('T',' ');
   W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Downtime Mesin</title><style>
-@page{size:A3 landscape;margin:10mm}*{box-sizing:border-box}body{font:12px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.hd{display:grid;grid-template-columns:230px 1fr 210px;border:1px solid #000}.hd>div{padding:6px 8px}.lg{display:flex;gap:8px;align-items:center;border-right:1px solid #000}.lg img{width:44px}.lg b{font-size:9.5px;display:block}.lg span{font-size:9px}
-.tt{text-align:center;align-self:center;font:700 20px Arial}.tt small{display:block;font:400 11px Arial;margin-top:2px}.inf{border-left:1px solid #000;font-size:10px}.inf div{display:flex;justify-content:space-between;gap:6px}
+@page{size:A3 landscape;margin:10mm}${KMI_CSS}*{box-sizing:border-box}body{font:12px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+
 .md{margin:8px 0 6px;font-size:11px}.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}.tl div{border:1px solid #999;border-radius:6px;padding:5px 8px}.tl b{display:block;font-size:18px}.tl span{font-size:9.5px;color:#444}
 table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #777;padding:3px 5px}th{background:#c6e0b4}td.n,th.n{text-align:right}
 .top{display:flex;gap:24px;align-items:center;border:1px solid #ccc;border-radius:6px;padding:6px 12px}.lst{display:grid;grid-template-columns:1fr 1fr;gap:3px 24px;flex:1}.lst div{display:grid;grid-template-columns:12px 1fr 34px 46px;gap:6px;align-items:center;font-size:10.5px}.lst i{width:10px;height:10px;border-radius:2px}.lst b,.lst em{text-align:right;font-style:normal}
@@ -1402,10 +1421,10 @@ table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid 
 .ch{display:grid;gap:1px 5px;width:100%;font-size:7.5px;margin-top:2px}.ch span{display:flex;align-items:center;gap:2px}.ch i{width:6px;height:6px;border-radius:1px;flex:none}.ch b{margin-left:auto;font-size:7.5px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}.wrap td:first-child{white-space:nowrap}
 .sgw{display:flex;justify-content:flex-end;margin-top:14px}.sg{display:grid;grid-template-columns:repeat(3,40mm);border:1px solid #000}.sg div{border-left:1px solid #000;text-align:center;font-size:11px;display:flex;flex-direction:column}.sg div:first-child{border-left:0}.sg b{display:block;border-bottom:1px solid #000;padding:3px;height:7mm;line-height:calc(7mm - 6px)}.sg span{display:block;height:25mm}.sg em{display:block;border-top:1px solid #000;height:6mm;font-style:normal;font-size:9px;color:#555;padding-top:1mm}
-</style></head><body>
-<div class="hd"><div class="lg"><img src="${new URL('logo.png',location.href)}" alt=""><div><b>PT. KITADA MANUFACTURING INDONESIA</b><span>ENGINEERING DEPARTEMENT</span></div></div>
-<div class="tt">LAPORAN DOWNTIME MESIN<small>Periode: ${esc($('dtDays').selectedOptions[0].text)}</small></div>
-<div class="inf"><div><span>Urutan</span><span>Downtime terbesar dulu</span></div><div><span>Dicetak</span><span>${now} WIB</span></div></div></div>
+
+.kinf{display:flex;flex-wrap:wrap;gap:3px 26px;margin:0 0 6px;font-size:11px}</style></head><body class="land">
+${kopKMI({land:1,judul:'LAPORAN DOWNTIME MESIN',doc:'-',rev:'0'})}
+<div class="kinf"><span>Periode: ${esc($('dtDays').selectedOptions[0].text)}</span><span><b>Urutan</b> : <span>Downtime terbesar dulu</span></span><span><b>Dicetak</b> : <span>${now} WIB</span></span></div>
 <div class="tl">${$('dtTiles').innerText?[...$('dtTiles').children].map(d=>`<div><b>${esc(d.querySelector('b').textContent)}</b><span>${esc(d.querySelector('span').textContent)}</span></div>`).join(''):''}</div>
 ${dtCetak()}
 <script>addEventListener('load',()=>{const i=document.images[0];(i&&!i.complete?new Promise(r=>{i.onload=i.onerror=r}):Promise.resolve()).then(()=>setTimeout(()=>print(),200))});<\/script><\/body></html>`);W.document.close()};
@@ -1498,9 +1517,9 @@ $('oPrint').onclick=()=>{if(!ORES.length||!OTOT)return alert('Belum ada data unt
   const grafik=`<div class="top">${oDonut(oSegs(all),C.concat('#d5dbd8'),{size:150,sw:13,center:opc(T.O),sub:'OEE RATA-RATA',tick:oT(),ink:'#111',mute:'#555'})}<div class="lst">${oList(all,C.concat('#d5dbd8'))}</div></div>`+(srt==='mc'?[['MESIN LAMA',L.filter(r=>r.m.s!=='N')],['MESIN BARU',L.filter(r=>r.m.s==='N')]].filter(g=>g[1].length).map(([t,g])=>`<div class="gh">${t}</div><div class="gd">${g.map(row).join('')}</div>`).join(''):`<div class="gd">${L.map(row).join('')}</div>`);
   const tiles=[[opc(T.O),'OEE rata-rata ('+L.length+' mesin) · '+oTgtTxt(T.O)],[opc(T.A),'Availability'],[opc(T.P),'Performance'],[opc(T.Q),'Quality'],[fn(T.ok+T.ng)+' pcs','Output · NG '+fn(T.ng)+' pcs']];
   W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Produktivitas Mesin (OEE)</title><style>
-@page{size:A3 landscape;margin:10mm}*{box-sizing:border-box}body{font:12px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.hd{display:grid;grid-template-columns:230px 1fr 230px;border:1px solid #000}.hd>div{padding:6px 8px}.lg{display:flex;gap:8px;align-items:center;border-right:1px solid #000}.lg img{width:44px}.lg b{font-size:9.5px;display:block}.lg span{font-size:9px}
-.tt{text-align:center;align-self:center;font:700 20px Arial}.tt small{display:block;font:400 11px Arial;margin-top:2px}.inf{border-left:1px solid #000;font-size:10px}.inf div{display:flex;justify-content:space-between;gap:6px}
+@page{size:A3 landscape;margin:10mm}${KMI_CSS}*{box-sizing:border-box}body{font:12px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+
 .md{margin:8px 0 6px;font-size:10px}.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}.tl div{border:1px solid #999;border-radius:6px;padding:5px 8px}.tl b{display:block;font-size:18px}.tl span{font-size:9.5px;color:#444}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10px;margin-bottom:4px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .gh{font-weight:700;font-size:10px;color:#444;margin:6px 0 2px}.gd{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}.c{break-inside:avoid;border:1px solid #ccc;border-radius:6px;padding:3px;display:flex;flex-direction:column;align-items:center}.c b{font-size:9.5px}.tg{font-size:7.5px;font-weight:700;font-style:normal}.tg.ok{color:#0a7a3a}.tg.no{color:#c2410c}.c span{font-size:7.5px;color:#333;text-align:center;line-height:1.25}
@@ -1508,10 +1527,10 @@ $('oPrint').onclick=()=>{if(!ORES.length||!OTOT)return alert('Belum ada data unt
 .bar{display:flex;gap:1.5px;height:12px}.bar span{min-width:0}.bar span:first-child{border-radius:3px 0 0 3px}.bar span:last-child{border-radius:0 3px 3px 0}
 table{border-collapse:collapse;width:100%;font-size:10px;margin-top:6px}th,td{border:1px solid #777;padding:3px 5px}th{background:#c6e0b4}td.n,th.n{text-align:right}
 .pg{break-before:page}h3{font-size:13px;margin:0 0 4px}.onl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 16px;border:1px solid #bbb;border-radius:6px;padding:6px 10px;font-size:10px;line-height:1.35}.onl div{display:grid;grid-template-columns:72px 1fr;gap:6px}.onl b{font-size:10px}.wrap td:first-child{white-space:nowrap}.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}.wrap h3{margin-top:0}.gd{grid-template-columns:repeat(6,1fr)!important}.sgw{display:flex;justify-content:flex-end;margin-top:14px}.sg{display:grid;grid-template-columns:repeat(3,40mm);border:1px solid #000}.sg div{border-left:1px solid #000;text-align:center;font-size:11px;display:flex;flex-direction:column}.sg div:first-child{border-left:0}.sg b{display:block;border-bottom:1px solid #000;padding:3px;height:7mm;line-height:calc(7mm - 6px)}.sg span{display:block;height:25mm}.sg em{display:block;border-top:1px solid #000;height:6mm;font-style:normal;font-size:9px;color:#555;padding-top:1mm}
-</style></head><body>
-<div class="hd"><div class="lg"><img src="${new URL('logo.png',location.href)}" alt=""><div><b>PT. KITADA MANUFACTURING INDONESIA</b><span>ENGINEERING DEPARTEMENT</span></div></div>
-<div class="tt">LAPORAN PRODUKTIVITAS MESIN (OEE)<small>Periode: ${esc($('oDays').selectedOptions[0].text)}</small></div>
-<div class="inf"><div><span>Target OEE</span><b>${Math.round(oT()*100)}%</b></div><div><span>CT acuan</span><b>${$('oCt').value==='std'?'CT standar (Excel)':'CT actual setter'}</b></div><div><span>Urutan</span><span>${esc($('oSort').selectedOptions[0].text)}</span></div><div><span>Dicetak</span><span>${now} WIB</span></div></div></div>
+
+.kinf{display:flex;flex-wrap:wrap;gap:3px 26px;margin:0 0 6px;font-size:11px}</style></head><body class="land">
+${kopKMI({land:1,judul:'LAPORAN PRODUKTIVITAS MESIN (OEE)',doc:'-',rev:'0'})}
+<div class="kinf"><span>Periode: ${esc($('oDays').selectedOptions[0].text)}</span><span><b>Target OEE</b> : <b>${Math.round(oT()*100)}%</b></span><span><b>CT acuan</b> : <b>${$('oCt').value==='std'?'CT standar (Excel)':'CT actual setter'}</b></span><span><b>Urutan</b> : <span>${esc($('oSort').selectedOptions[0].text)}</span></span><span><b>Dicetak</b> : <span>${now} WIB</span></span></div>
 <div class="md">${$('oNote').innerHTML}</div>
 <div class="tl">${tiles.map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')}</div>
 
@@ -1596,18 +1615,18 @@ ${kel.slice(0,20).map(x=>tLapor(x.machine,tT(x.at),q,'Lot diisi: '+wkt(x.at))).j
 $('tPrint').onclick=()=>{const W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
   const now=new Date(Date.now()+7*36e5).toISOString().slice(0,16).replace('T',' ');
   W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Trace Produksi</title><style>
-@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font:10.5px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.hd{display:grid;grid-template-columns:200px 1fr 190px;border:1px solid #000;margin-bottom:8px}.hd>div{padding:6px 8px}.lg{display:flex;gap:8px;align-items:center;border-right:1px solid #000}.lg img{width:40px}.lg b{font-size:9px;display:block}.lg span{font-size:8.5px}
-.tt{text-align:center;align-self:center;font:700 17px Arial}.tt small{display:block;font:400 10.5px Arial;margin-top:2px}.inf{border-left:1px solid #000;font-size:9.5px}.inf div{display:flex;justify-content:space-between;gap:6px}
+@page{size:A4 portrait;margin:10mm}${KMI_CSS}*{box-sizing:border-box}body{font:10.5px/1.35 Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+
 table{border-collapse:collapse;width:100%;font-size:9.5px}th,td{border:1px solid #777;padding:2px 4px;text-align:left}th{background:#c6e0b4}td.n,th.n{text-align:right}code{font:inherit;font-weight:700}
 .trc{border:1px solid #999;border-radius:6px;padding:8px;margin:8px 0}tr,.tkv div{break-inside:avoid}h4,.trc header,.tkv{break-after:avoid}thead{display:table-header-group}code{white-space:nowrap}.trc header{position:static;background:none;color:inherit;padding:0;border:0;box-shadow:none;display:flex;gap:10px;align-items:baseline;margin-bottom:6px}.trc header b{font-size:14px}.trc header em{margin-left:auto;font-style:normal;font-weight:700}
 .tkv{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:4px}.tkv div{border:1px solid #bbb;border-radius:4px;padding:3px 5px;display:flex;flex-direction:column}.tkv span{font-size:8.5px;color:#555}.tkv b{font-size:11px}.tkv small{font-size:8.5px;color:#555}
 h4{margin:6px 0 2px;font-size:10.5px}h4 small{font-weight:400;color:#555}tr.hl td{background:#fff2c2}tr.ngr td{color:#c00}.e{color:#666}.hlb{background:#ffe08a;padding:0 4px;border-radius:3px}.msg{color:#555}
 .sgw{display:flex;justify-content:flex-end;margin-top:12px;break-inside:avoid}.sg{display:grid;grid-template-columns:repeat(3,40mm);border:1px solid #000}.sg div{border-left:1px solid #000;text-align:center;font-size:10px;display:flex;flex-direction:column}.sg div:first-child{border-left:0}.sg b{display:block;border-bottom:1px solid #000;padding:3px;height:7mm;line-height:calc(7mm - 6px)}.sg span{display:block;height:25mm}.sg em{display:block;border-top:1px solid #000;height:6mm;font-style:normal;font-size:9px;color:#555;padding-top:1mm}
-</style></head><body>
-<div class="hd"><div class="lg"><img src="${new URL('logo.png',location.href)}" alt=""><div><b>PT. KITADA MANUFACTURING INDONESIA</b><span>ENGINEERING DEPARTEMENT</span></div></div>
-<div class="tt">LAPORAN TRACE PRODUKSI<small>${esc(TLAST)}</small></div>
-<div class="inf"><div><span>Rentang data</span><span>${TDAYS} hari terakhir</span></div><div><span>Dicetak</span><span>${now} WIB</span></div></div></div>
+
+.kinf{display:flex;flex-wrap:wrap;gap:3px 26px;margin:0 0 6px;font-size:11px}</style></head><body>
+${kopKMI({judul:'LAPORAN TRACE PRODUKSI',doc:'-',rev:'0'})}
+<div class="kinf"><span>${esc(TLAST)}</span><span><b>Rentang data</b> : <span>${TDAYS} hari terakhir</span></span><span><b>Dicetak</b> : <span>${now} WIB</span></span></div>
 ${$('tOut').innerHTML.replace(/<div class="scroll">/g,'<div>')}
 <div class="sgw"><div class="sg"><div><b>Dibuat</b><span></span><em>Tgl:</em></div><div><b>Diperiksa</b><span></span><em>Tgl:</em></div><div><b>Disetujui</b><span></span><em>Tgl:</em></div></div></div>
 <script>addEventListener('load',()=>{const i=document.images[0];(i&&!i.complete?new Promise(r=>{i.onload=i.onerror=r}):Promise.resolve()).then(()=>setTimeout(()=>print(),200))});<\/script><\/body></html>`);W.document.close()};
@@ -1625,7 +1644,7 @@ const iqBisa=e=>!!(e&&e.code&&!['dandori','wait','off','none'].includes(iqPh(e))
 /* status IPQC run sekarang (dari server) + tombol untuk tim QC */
 const m4Of=(m,e)=>{const x=(ST.m4||{})[m.id];return x&&e&&x.code===e.code?x:null};
 function iqSideHtml(m,e,s){if(!lihat('qcbox')&&!lihat('qc'))return'';if(!iqBisa(e))return'';const fa=(ST.fa||{})[m.id],t=fa&&fa.code===e.code?fa.t:{},x=m4Of(m,e);
-  return `${x?`<div class="m4b${x.cek?'':' open'}"><b>4M CHANGE (Man)</b> ${jam(x.at)}: operator <b>${esc(x.dari)}</b> → <b>${esc(x.ke)}</b> · dicatat ${esc(x.by)}<br>${x.cek?`Cek QC ${x.cek.ng?'<b style="color:var(--stop)">NG '+x.cek.ng+'</b>':'<b style="color:var(--run)">OK</b>'} jam ${jam(x.cek.at)} oleh ${esc(x.cek.by)}`:'<b>Belum dicek QC</b> · isi IPQC tahap 4M'}</div>`:''}<div class="iqst" aria-label="IPQC first article run ini"><span class="msg" style="border:0;padding:2px 0">IPQC:</span>${x?`<span class="${x.cek?(x.cek.ng?'ng':'ok'):'m4o'}">4M ${x.cek?(x.cek.ng?'NG '+x.cek.ng:'✓'):'–'}</span>`:''}${IQ_K.map(k=>t[k]?`<span class="${t[k].ng?'ng':'ok'}" title="${esc(IQ_T[k])} ${jam(t[k].at)} oleh ${esc(t[k].by)}">${IQ_T[k]} ${t[k].ng?'NG '+t[k].ng:'✓'}</span>`:`<span>${IQ_T[k]} –</span>`).join('')}</div>${lihat('qc')?'<button class="btn qcb" id="bIq" style="width:100%;margin-top:8px">IPQC FIRST ARTICLE (tim QC)</button>':''}`}
+  return `${x?`<div class="m4b${x.cek?'':' open'}"><b>4M CHANGE (${esc(m4J(x))})</b> ${jam(x.at)}: ${x.dari?`operator <b>${esc(x.dari)}</b> → <b>${esc(x.ke)}</b>`:esc(x.detail||'')} · dicatat ${esc(x.by)}<br>${x.cek?`Cek QC ${x.cek.ng?'<b style="color:var(--stop)">NG '+x.cek.ng+'</b>':'<b style="color:var(--run)">OK</b>'} jam ${jam(x.cek.at)} oleh ${esc(x.cek.by)}`:'<b>Belum dicek QC</b> · isi IPQC tahap 4M'}</div>`:''}<div class="iqst" aria-label="IPQC first article run ini"><span class="msg" style="border:0;padding:2px 0">IPQC:</span>${x?`<span class="${x.cek?(x.cek.ng?'ng':'ok'):'m4o'}">4M ${x.cek?(x.cek.ng?'NG '+x.cek.ng:'✓'):'–'}</span>`:''}${IQ_K.map(k=>t[k]?`<span class="${t[k].ng?'ng':'ok'}" title="${esc(IQ_T[k])} ${jam(t[k].at)} oleh ${esc(t[k].by)}">${IQ_T[k]} ${t[k].ng?'NG '+t[k].ng:'✓'}</span>`:`<span>${IQ_T[k]} –</span>`).join('')}</div>${lihat('qc')?'<button class="btn qcb" id="bIq" style="width:100%;margin-top:8px">IPQC FIRST ARTICLE (tim QC)</button>':''}`}
 /* ---- dialog isi checksheet ---- */
 async function iqBuka(m){const e=ST.machines[m.id];if(!iqBisa(e))return alert('Mesin ini belum ada part yang di-setting / jalan.');
   const ph=iqPh(e),keys=duaSisi(e.code)?(e.sisi==='rh'||e.sisi==='lh'?[e.sisi]:['rh','lh']):['p'];
@@ -1640,19 +1659,33 @@ async function iqBuka(m){const e=ST.machines[m.id];if(!iqBisa(e))return alert('M
 /* isi awal: isian lama tahap ini (kalau mau mengganti) atau kosong; standar berat dari isian terakhir part yang sama */
 function iqIsi(){const {m,e,keys,run}=IQ,lama=run!=null?IQLOG.find(x=>x.machine===m.id&&x.code===e.code&&x.run===run&&x.tahap===IQ.tahap&&(IQ.tahap!=='4m'||IQ.m4&&x.m4===IQ.m4.id)):null,ref=IQLOG.find(x=>x.code===e.code);
   keys.forEach(k=>{const a=lama&&lama[k],r=ref&&(ref[k]||ref.rh||ref.p)||{};
-    IQ.d[k]=a?{c:a.c.map(v=>v.split('')),pwStd:a.pwStd,swStd:a.swStd,pw:a.pw.slice(),sw:a.sw.slice()}:{c:IQ_CEK.map(()=>['','','']),pwStd:r.pwStd||'',swStd:r.swStd||'',pw:['','',''],sw:['','','']}});
+    IQ.d[k]=a?{c:a.c.map(v=>v.split('')),pwStd:a.pwStd,swStd:a.swStd,pw:a.pw.slice(),sw:a.sw.slice(),q:a.qty?{ok:a.qty.ok,rep:a.qty.rep,scr:a.qty.scr}:{ok:'',rep:'',scr:''}}:{c:IQ_CEK.map(()=>['','','']),pwStd:r.pwStd||'',swStd:r.swStd||'',pw:['','',''],sw:['','',''],q:{ok:'',rep:'',scr:''}}});
   $('iqNote').value=lama&&lama.note||'';
   $('iqWarn').innerHTML=lama?`<b style="color:var(--amb)">Tahap ${IQ_T[IQ.tahap]} sudah diisi ${esc(lama.by)} jam ${jam(lama.at)}.</b> Isian lama ditampilkan; SIMPAN = mengganti isian itu.`:'';
-  $('iqSides').innerHTML=keys.map(iqSideTbl).join('');iqPaint()}
+  $('iqSides').innerHTML=keys.map(iqSideTbl).join('');iqPaint();m4fHtml()}
+const M4_JENIS={ man: 'MAN', machine: 'MACHINE / MOLD', method: 'METHOD', material: 'MATERIAL' },M4_DEPT={ eng: 'Engineer', prod: 'Production', qa: 'Quality', ppic: 'PPIC', dll: 'Dll' },M4_KAT={man: { op: 'Operator', qa: 'QC/QA', belum: 'Belum Berpengalaman', sudah: 'Sudah Berpengalaman', baru: 'Karyawan Baru', rotasi: 'Rotasi Karyawan', absen: 'Karyawan Tidak Masuk', dll: 'Dll' },machine: { tonase: 'Pindah Tonase Mesin', oli: 'Perubahan oli dan grease pada mesin/mold', baik: 'Setelah Perbaikan', pm: 'Perawatan/PM (Overhaul)', modif: 'Modifikasi Mesin/Mold', tool: 'Perubahan Perbaikan/Tooling/Poka-yoke', dll: 'Dll' },method: { param: 'Perubahan Parameter', kalib: 'Setelah Kalibrasi Alat Ukur/JIG CF', pack: 'Perubahan Packaging', ik: 'Perubahan Pada Intruksi kerja', alat: 'Pergantian Alat Ukur', robot: 'Perubahan Proses Pengambilan Part manual/Robot', dll: 'Dll' },material: { grade: 'Perubahan Grade', kemas: 'Perubahan Kemasan dan Logistik', supp: 'Perubahan (Supplier)', komp: 'Perubahan Komposisi', simpan: 'Perubahan Metode Penyimpanan dan Penanganan (Handling)', dll: 'Dll' }};
+const m4J=x=>M4_JENIS[x.jenis||'man']||'MAN',m4KatL=x=>{const k=x.f?x.f.kat.slice():[];if(x.dari&&!k.includes('op'))k.unshift('op');return k},
+  m4Kat=x=>x.f||x.dari?m4KatL(x).map(k=>(M4_KAT[x.jenis||'man']||{})[k]||k).join(', '):'',m4Det=x=>x.dari?'Ganti operator '+x.dari+' → '+x.ke:(x.detail||''),
+  m4Dept=x=>x.dept?(M4_DEPT[x.dept]||x.dept)+(x.deptLain?' ('+x.deptLain+')':''):(x.dari?'Quality':''),m4Txt=x=>x.dari?x.dari+' → '+x.ke:m4J(x)+': '+(x.detail||'');
+/* shift dari jam WIB: 1 = 07–15, 2 = 15–23, 3 = 23–07 (bisa diganti) */
+const shiftDari=t=>{const h=new Date(Date.parse(t)+7*36e5).getUTCHours();return h>=7&&h<15?'1':h>=15&&h<23?'2':'3'};
+const m4KatBox=(j,pilih,tanpa)=>Object.entries(M4_KAT[j]||{}).filter(([k])=>k!==tanpa).map(([k,t])=>`<label><input type="checkbox" value="${k}"${pilih.includes(k)?' checked':''}> ${t}</label>`).join('');
+function m4fHtml(){const b=$('iqM4f');if(IQ.tahap!=='4m'||!IQ.m4){b.innerHTML='';return}const x=IQ.m4,j=x.jenis||'man',f=x.f||{kat:[],alasan:'',shift:shiftDari(x.at)};
+  b.innerHTML=`<div class="m4f"><h4>Form 4M change · KMI-ENG-FR-025</h4><div class="msg"><b>${esc(m4J(x))}</b> · ${x.dari?`ganti operator <b>${esc(x.dari)} → ${esc(x.ke)}</b>`:esc(x.detail||'')} jam ${jam(x.at)} (dicatat ${esc(x.by)}${x.dept?' · '+esc(m4Dept(x)):''})</div>
+<div class="msg" style="margin-top:6px">${x.dari?'Kategori perubahan (Operator + pilih yang sesuai):':'Kategori perubahan (dari pengisi, ubah kalau perlu):'}</div><div class="m4k">${m4KatBox(j,f.kat,x.dari?'op':'')}</div>
+<div class="row" style="gap:8px;align-items:flex-end"><label class="f" style="flex:1 1 260px">Alasan perubahan<input id="m4Alasan" maxlength="200" placeholder="contoh: operator BUDI sakit, diganti" value="${esc(f.alasan)}"></label><label class="f" style="flex:0 1 140px">Shift<select id="m4Shift">${['1','2','3'].map(v=>`<option value="${v}"${f.shift===v?' selected':''}>Shift ${v}</option>`).join('')}</select></label></div></div>`}
 function iqTahapHtml(){$('iqTahap').innerHTML=[...IQ_K,...(IQ.m4?['4m']:[])].map(k=>{const d=k==='4m'?IQ.m4.cek:IQ.done[k],dis=IQ.ph==='setting'&&k!=='set';
   return `<button type="button" role="radio" data-t="${k}" aria-checked="${IQ.tahap===k}"${dis?' disabled':''}>${IQ_T[k]}<small>${d?(d.ng?'NG '+d.ng+' · ':'✓ ')+jam(d.at):dis?'setelah FINISH SETTING':'belum'}</small></button>`}).join('')}
 function iqSideTbl(k){const s=IQ.d[k];
   return `<div class="iqs"><h3><span>${esc(iqNama(k,IQ.e.code))}</span><button type="button" class="btn alt small" data-all="${k}">Kosong → O semua</button></h3>
 <table class="iqg"><thead><tr><th>No</th><th>Check point</th><th class="s">1</th><th class="s">2</th><th class="s">3</th></tr></thead><tbody>${IQ_CEK.map((p,i)=>{const w=IQ_W[i];
   return `<tr><td>${i+1}</td><td><b>${p[0]}</b><small>${p[1]} · ${p[2]}</small>${w?`<label class="iqsl">Std (g)<input class="iqw" data-k="${k}" data-w="${w}Std" type="number" step="any" min="0" inputmode="decimal" value="${esc(s[w+'Std'])}"></label>`:''}</td>${[0,1,2].map(j=>`<td class="s">${w?`<input class="iqw" data-k="${k}" data-w="${w}" data-j="${j}" type="number" step="any" min="0" inputmode="decimal" placeholder="g" value="${esc(s[w][j])}" aria-label="${p[0]} sampel ${j+1} (gram)">`:`<button type="button" class="iqb" data-k="${k}" data-i="${i}" data-j="${j}" aria-label="${p[0]} sampel ${j+1}"></button>`}</td>`).join('')}</tr>`}).join('')}</tbody>
-<tfoot><tr><td></td><td>Hasil sampel</td>${[0,1,2].map(j=>`<td class="s" id="iqR-${k}-${j}"></td>`).join('')}</tr></tfoot></table></div>`}
+<tfoot><tr><td></td><td>Hasil sampel</td>${[0,1,2].map(j=>`<td class="s" id="iqR-${k}-${j}"></td>`).join('')}</tr></tfoot></table>
+<div class="iqh"><h4>Hasil${IQ.keys.length>1?' '+k.toUpperCase():''}</h4><div class="iqh3">${[['ok','Qty OK'],['rep','Repair'],['scr','NG Scrap']].map(([q,t])=>`<label class="f">${t} (pcs)<input class="iqq" data-k="${k}" data-q="${q}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${esc(s.q[q])}"></label>`).join('')}</div><div class="iqh2"><label class="f">Total check<div class="iqa" id="iqTot-${k}">–</div></label><label class="f">NG %<div class="iqa" id="iqPct-${k}">–</div></label></div></div></div>`}
+const IQ_TGT=0.02,iqQ=s=>{const n=v=>v===''||v==null?null:+v,o=n(s.q.ok),r=n(s.q.rep),c=n(s.q.scr);return{o,r,c,t:(o||0)+(r||0)+(c||0),isi:[o,r,c].every(v=>v!=null&&Number.isInteger(v)&&v>=0)}};
+function iqQPaint(k){const q=iqQ(IQ.d[k]),t=$('iqTot-'+k),p=$('iqPct-'+k);if(!t)return;t.textContent=q.t?fn(q.t)+' pcs':'–';const r=q.t?((q.r||0)+(q.c||0))/q.t:0;p.textContent=q.t?(r*100).toFixed(2).replace('.',',')+'%':'–';p.className='iqa'+(q.t?(r>IQ_TGT?' bad':' ok'):'')}
 const iqC=(s,i,j)=>IQ_W[i]?iqJ(s[IQ_W[i]][j],s[IQ_W[i]+'Std']):s.c[i][j];
-function iqPaint(){for(const k of IQ.keys){const s=IQ.d[k];
+function iqPaint(){for(const k of IQ.keys){const s=IQ.d[k];iqQPaint(k);
   document.querySelectorAll(`#iqSides .iqb[data-k="${k}"]`).forEach(b=>{const v=s.c[+b.dataset.i][+b.dataset.j];b.textContent=IQ_S[v]||'';b.className='iqb '+v;b.setAttribute('aria-label',IQ_CEK[+b.dataset.i][0]+' sampel '+(+b.dataset.j+1)+': '+({O:'OK',X:'NG',A:'limit OK'}[v]||'kosong'))});
   document.querySelectorAll(`#iqSides input.iqw[data-k="${k}"][data-j]`).forEach(x=>{x.className='iqw '+iqJ(x.value,s[x.dataset.w+'Std'])});
   [0,1,2].forEach(j=>{const v=IQ_CEK.map((_,i)=>iqC(s,i,j)),el=$(`iqR-${k}-${j}`);el.innerHTML=v.includes('X')?'<span class="iqr-ng">NG</span>':v.every(Boolean)?'<span class="iqr-ok">OK</span>':'–'})}}
@@ -1660,14 +1693,18 @@ $('iqTahap').addEventListener('click',ev=>{const b=ev.target.closest('button[dat
 $('iqSides').addEventListener('click',ev=>{const b=ev.target.closest('.iqb'),a=ev.target.closest('[data-all]');
   if(b){const c=IQ.d[b.dataset.k].c[+b.dataset.i];c[+b.dataset.j]=IQ_NEXT[c[+b.dataset.j]]||'';iqPaint()}
   else if(a){IQ.d[a.dataset.all].c.forEach((r,i)=>{if(!IQ_W[i])r.forEach((v,j)=>{if(!v)r[j]='O'})});iqPaint()}});
-$('iqSides').addEventListener('input',ev=>{const x=ev.target;if(!x.classList.contains('iqw'))return;const s=IQ.d[x.dataset.k];if(x.dataset.j!=null)s[x.dataset.w][+x.dataset.j]=x.value;else s[x.dataset.w]=x.value;iqPaint()});
+$('iqSides').addEventListener('input',ev=>{const x=ev.target;if(x.classList.contains('iqq')){IQ.d[x.dataset.k].q[x.dataset.q]=x.value;iqQPaint(x.dataset.k);return}if(!x.classList.contains('iqw'))return;const s=IQ.d[x.dataset.k];if(x.dataset.j!=null)s[x.dataset.w][+x.dataset.j]=x.value;else s[x.dataset.w]=x.value;iqPaint()});
 $('iqX').onclick=()=>$('ipq').close();
 $('iqSave').onclick=async()=>{const er=t=>{$('iqErr').textContent=t};er('');const pin=$('iqPin').value.trim();
   const body={machine:IQ.m.id,pin,ipqc:{tahap:IQ.tahap,note:$('iqNote').value.trim()}};
   for(const k of IQ.keys){const s=IQ.d[k],nm=IQ.keys.length>1?k.toUpperCase()+' ':'';
     for(const w of['pw','sw'])if(!(+s[w+'Std']>0)||s[w].some(v=>!(+v>0)))return er(nm+(w==='pw'?'Part Weight':'Shot Weight')+': isi standar dan berat 3 sampel (gram).');
     const c=s.c.map((r,i)=>IQ_W[i]?'OOO':r.join('')),b=c.findIndex(v=>v.length<3);if(b>=0)return er(nm+IQ_CEK[b][0]+': isi O / X / Δ untuk 3 sampel.');
-    body.ipqc[k]={c,pwStd:+s.pwStd,pw:s.pw.map(Number),swStd:+s.swStd,sw:s.sw.map(Number)}}
+    const q=iqQ(s);if(!q.isi||q.t<1)return er(nm+'Hasil: isi Qty OK, Repair dan NG Scrap (pcs). Isi 0 kalau tidak ada.');
+    body.ipqc[k]={c,pwStd:+s.pwStd,pw:s.pw.map(Number),swStd:+s.swStd,sw:s.sw.map(Number),qty:{ok:q.o,rep:q.r,scr:q.c}}}
+  if(IQ.tahap==='4m'&&IQ.m4){const kat=[...document.querySelectorAll('#iqM4f .m4k input:checked')].map(x=>x.value),alasan=$('m4Alasan').value.trim();
+    if(!kat.length)return er('Form 4M: pilih kategori perubahan.');if(!alasan)return er('Form 4M: isi alasan perubahan.');
+    body.ipqc.m4f={kat,alasan,shift:$('m4Shift').value};body.ipqc.m4id=IQ.m4.id}
   if(pin.length<4)return er('Isi PIN pribadi Anda.');
   const ng=IQ.keys.reduce((a,k)=>a+[0,1,2].filter(j=>IQ_CEK.some((_,i)=>iqC(IQ.d[k],i,j)==='X')).length,0);
   if(ng&&!body.ipqc.note&&!confirm('Ada '+ng+' sampel NG. Simpan tanpa catatan?'))return;
@@ -1694,13 +1731,13 @@ $('iqDays').onchange=loadIq;
 let M4L=[],M4ROWS=[];
 async function loadM4(){const d=+$('m4Days').value;try{const[a,b]=await Promise.all([fetch(API+'?m4='+d,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),iqLoad(d,true).catch(()=>[])]);M4L=a.log||[];
     const mc=$('m4Mc'),v=mc.value;mc.innerHTML='<option value="">Semua mesin</option>'+[...new Set(M4L.map(x=>x.machine))].sort().map(id=>`<option value="${esc(id)}">${esc(mcCode(id))}</option>`).join('');mc.value=[...mc.options].some(o=>o.value===v)?v:'';m4Gambar()}
-  catch{$('m4Tb').innerHTML='<tr><td colspan="12" class="msg">Data 4M tidak bisa dimuat (cek koneksi).</td></tr>'}}
+  catch{$('m4Tb').innerHTML='<tr><td colspan="16" class="msg">Data 4M tidak bisa dimuat (cek koneksi).</td></tr>'}}
 function m4Titik(x){const f=IQLOG.find(y=>y.machine===x.machine&&y.tahap==='4m'&&y.m4===x.id);if(!f)return'';return[...new Set(['rh','lh','p'].filter(k=>f[k]).flatMap(k=>f[k].c.map((v,i)=>v.includes('X')?(k==='p'?'':k.toUpperCase()+' ')+IQ_CEK[i][0]:'')).filter(Boolean))].join(', ')}
-function m4Gambar(){const mc=$('m4Mc').value,L=M4ROWS=M4L.filter(x=>!mc||x.machine===mc),bl=L.filter(x=>!x.cek).length,ng=L.filter(x=>x.cek&&x.cek.ng).length;
-  $('m4Sum').innerHTML=L.length?`<b>${L.length}</b> kali ganti operator · <b style="color:${bl?'#ff9f1a':'inherit'}">${bl} belum dicek QC</b>${ng?` · <b style="color:var(--stop)">${ng} cek NG</b>`:''}`:'';
-  $('m4Tb').innerHTML=L.map(x=>`<tr data-id="${esc(x.machine)}"${x.cek&&x.cek.ng?' class="ngr"':''}><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td><code>${esc(mcCode(x.machine))}</code></td><td><b>${esc(x.code)}</b><br><small>${esc(x.name||'')}</small></td><td>MAN</td><td>${esc(x.dari)}</td><td><b>${esc(x.ke)}</b></td><td>${esc(x.by)}</td><td>${x.cek?(x.cek.ng?'<b style="color:var(--stop)">NG '+x.cek.ng+'</b>':'<b style="color:var(--run)">OK</b>'):'<b style="color:#ff9f1a">BELUM</b>'}</td><td>${x.cek?jam(x.cek.at):''}</td><td>${x.cek?esc(x.cek.by):''}</td><td class="ken">${esc(m4Titik(x))||(x.cek?'–':'')}</td></tr>`).join('')||'<tr><td colspan="12" class="msg">Belum ada 4M change di periode ini.</td></tr>'}
-$('m4Days').onchange=loadM4;$('m4Mc').onchange=m4Gambar;
-$('m4Tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
+function m4Gambar(){const mc=$('m4Mc').value,jn=$('m4Jn').value,L=M4ROWS=M4L.filter(x=>(!mc||x.machine===mc)&&(!jn||(x.jenis||'man')===jn)),bl=L.filter(x=>!x.cek).length,ng=L.filter(x=>x.cek&&x.cek.ng).length;
+  $('m4Sum').innerHTML=L.length?`<b>${L.length}</b> 4M change (${Object.keys(M4_JENIS).map(k=>[k,L.filter(x=>(x.jenis||'man')===k).length]).filter(a=>a[1]).map(([k,n])=>M4_JENIS[k]+' '+n).join(' · ')}) · <b style="color:${bl?'#ff9f1a':'inherit'}">${bl} belum dicek QC</b>${ng?` · <b style="color:var(--stop)">${ng} cek NG</b>`:''}`:'';
+  $('m4Tb').innerHTML=L.map(x=>`<tr data-id="${esc(x.machine)}"${x.cek&&x.cek.ng?' class="ngr"':''}><td>${tgl(x.at)}</td><td>${jam(x.at)}</td><td>${x.f?x.f.shift:''}</td><td><code>${esc(mcCode(x.machine))}</code></td><td><b>${esc(x.code)}</b><br><small>${esc(x.name||'')}</small></td><td>${esc(m4J(x))}</td><td>${esc(m4Dept(x))}</td><td>${esc(m4Det(x))}</td><td>${esc(m4Kat(x))}</td><td>${esc(x.f?x.f.alasan:'')}</td><td>${esc(x.by)}</td><td>${x.cek?(x.cek.ng?'<b style="color:var(--stop)">NG '+x.cek.ng+'</b>':'<b style="color:var(--run)">OK</b>'):'<b style="color:#ff9f1a">BELUM</b>'}</td><td>${x.cek?jam(x.cek.at):''}</td><td>${x.cek?esc(x.cek.by):''}</td><td class="ken">${esc(m4Titik(x))||(x.cek?'–':'')}</td><td><button type="button" class="btn alt small" data-m4p="${M4ROWS.indexOf(x)}" title="Cetak form KMI-ENG-FR-025">Cetak FR-025</button></td></tr>`).join('')||'<tr><td colspan="16" class="msg">Belum ada 4M change di periode ini.</td></tr>'}
+$('m4Days').onchange=loadM4;$('m4Mc').onchange=m4Gambar;$('m4Jn').onchange=m4Gambar;
+$('m4Tb').addEventListener('click',e=>{const b=e.target.closest('[data-m4p]');if(b){m4Form([M4ROWS[+b.dataset.m4p]]);return}const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 /* ---- kop & ttd cetak dokumen QC (ISO), sama dengan form KMI-ENG-FR-010 / FR-011 dan dashboard QC ---- */
 const KMI_CSS=`*{box-sizing:border-box}body{margin:0;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hal{width:192mm;overflow:hidden;background:#fff;break-after:page}.hal:last-child{break-after:auto}body.land .hal{width:277mm}
@@ -1710,10 +1747,10 @@ table.kop td{border:1px solid #000;padding:2px 5px;height:24px;font-size:11px;fo
 .kop .pt{font-weight:700;font-size:10px;line-height:1.25}.kop .dp{font-weight:400;font-size:10px;margin-top:3px}
 table.kop td.fm{text-align:center;font-weight:700;font-size:16px}table.kop td.jd{text-align:center;font:700 20px/1.1 Arial,Helvetica,sans-serif}
 body.land table.kop td.jd{font-size:28px}body.land table.kop td.fm{font-size:19px}body.land table.kop td{height:27px;font-size:12px}
-body.land .kop img{width:56px;height:56px}body.land .kop .pt,body.land .kop .dp{font-size:11.5px}
+body.land .kop img{width:56px;height:56px}body.land .kop .pt{font-size:11.5px}
 table.ttd{width:82mm;margin:8px 0 0 auto;border-collapse:collapse;table-layout:fixed}table.ttd td{border:1px solid #000;text-align:center;vertical-align:middle;height:19px;padding:1px 4px;font:12px Arial,sans-serif;font-weight:400;color:#000;background:none}table.ttd tr.tk td{height:62px}`;
-const kopKMI=o=>{const land=o.land,w=land?['19%','58%','11.5%','11.5%']:['27%','43%','14.5%','15.5%'];
-  return `<table class="kop"><colgroup>${w.map(x=>`<col style="width:${x}">`).join('')}</colgroup><tr><td class="lg" rowspan="3"><div><img src="${new URL('logo.png',location.href)}" alt=""><div><div class="pt">PT. KITADA MANUFACTURING INDONESIA</div><div class="dp">QUALITY CONTROL DEPARTEMENT</div></div></div></td><td class="fm">Form</td><td>Revisi / Tanggal Rev</td><td>: ${esc(o.rev||'0')}</td></tr><tr><td class="jd" rowspan="2">${esc(o.judul)}</td><td>No Dokumen</td><td>: ${esc(o.doc||'-')}</td></tr><tr><td>Halaman</td><td class="nh">: 1-1</td></tr></table>`};
+const kopKMI=o=>{const land=o.land,w=land?['25%','52%','11.5%','11.5%']:['27%','43%','14.5%','15.5%'];
+  return `<table class="kop"><colgroup>${w.map(x=>`<col style="width:${x}">`).join('')}</colgroup><tr><td class="lg" rowspan="3"><div><img src="${new URL('logo.png',location.href)}" alt=""><div class="pt">PT. KITADA MANUFACTURING INDONESIA</div></div></td><td class="fm">Form</td><td>Revisi / Tanggal Rev</td><td>: ${esc(o.rev||'0')}</td></tr><tr><td class="jd" rowspan="2">${esc(o.judul)}</td><td>No Dokumen</td><td>: ${esc(o.doc||'-')}</td></tr><tr><td>Halaman</td><td class="nh">: 1-1</td></tr></table>`};
 const ttdKMI=(o={})=>`<table class="ttd"><tr><td>Disetujui</td><td>Diperiksa</td><td>Dibuat</td></tr><tr class="tk"><td></td><td></td><td></td></tr><tr><td>${esc(o.disetujui||'')}</td><td>${esc(o.diperiksa||'')}</td><td>${esc(o.dibuat||'')}</td></tr></table>`;
 /* isi #src dibagi ke halaman A4; kop diulang tiap halaman; table.panjang dipotong per baris (judul kolom diulang); nomor Halaman 1-n */
 const KMI_PAGER=`<script>function kmiPage(){const MM=96/25.4,land=document.body.classList.contains('land'),maks=Math.floor(((land?210:297)-18)*MM)-2,src=document.getElementById('src'),kop=document.getElementById('kopT'),items=[...src.children];src.remove();
@@ -1726,24 +1763,100 @@ const H=[...document.querySelectorAll('.nh')];H.forEach((x,i)=>{x.textContent=':
 addEventListener('load',()=>{kmiPage();setTimeout(()=>print(),300)});<\/script>`;
 $('m4Print').onclick=()=>{const L=M4ROWS;if(!L.length)return alert('Belum ada data 4M change untuk dicetak.');const W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
   const w=x=>{const d=new Date(Date.parse(x)+7*36e5).toISOString();return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)+' '+d.slice(11,13)+'.'+d.slice(14,16)},now=w(new Date().toISOString()),mc=$('m4Mc').value;
-  W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>4M Change Report</title><style>
+  W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Log Sheet 4M Change</title><style>
 @page{size:A4 landscape;margin:9mm 10mm}${KMI_CSS}
 body{font:11px/1.3 Arial,Helvetica,sans-serif}
 .inf{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0 0 6px;font-size:12px}.md{margin:0 0 6px;font-size:10.5px}
 table.panjang{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10px}table.panjang th,table.panjang td{border:1px solid #000;padding:3px 4px;vertical-align:top;overflow-wrap:anywhere}
 table.panjang th{background:#c6e0b4;font-weight:700;text-align:center;vertical-align:middle}td.c{text-align:center}tr.ng td{background:#f4cccc}
 .rm{font-size:9.5px;margin-top:6px}
-</style></head><body class="land"><template id="kopT">${kopKMI({land:1,judul:'4M CHANGE REPORT',doc:'-',rev:'0'})}</template><div id="src">
-<div class="inf"><span><b>4M</b> : MAN (pergantian operator) · injection</span><span><b>Periode</b> : ${esc($('m4Days').selectedOptions[0].text)}</span><span><b>Mesin</b> : ${mc?esc(mcCode(mc)):'Semua mesin'}</span><span><b>Dicetak</b> : ${now} WIB</span></div>
-<div class="md">${L.length} kali ganti operator · ${L.filter(x=>!x.cek).length} belum dicek QC · ${L.filter(x=>x.cek&&x.cek.ng).length} cek NG. Cek QC = IPQC first article tahap 4M (3 sampel, 14 check point) setelah operator diganti.</div>
-<table class="panjang"><colgroup><col style="width:3.5%"><col style="width:9.5%"><col style="width:6.5%"><col style="width:11%"><col style="width:15%"><col style="width:4.5%"><col style="width:7.5%"><col style="width:7.5%"><col style="width:7.5%"><col style="width:6.5%"><col style="width:5%"><col style="width:7%"><col style="width:9.5%"></colgroup><thead><tr><th>No</th><th>Tanggal / jam</th><th>Mesin</th><th>Part number</th><th>Part name</th><th>4M</th><th>Sebelum</th><th>Sesudah</th><th>Dicatat oleh</th><th>Cek QC</th><th>Jam cek</th><th>Cek oleh</th><th>Titik NG</th></tr></thead><tbody>
-${L.slice().reverse().map((x,i)=>`<tr${x.cek&&x.cek.ng?' class="ng"':''}><td class="c">${i+1}</td><td>${w(x.at)}</td><td>${esc(mcCode(x.machine))}</td><td>${esc(x.code)}</td><td>${esc(x.name||'')}</td><td class="c">MAN</td><td>${esc(x.dari)}</td><td><b>${esc(x.ke)}</b></td><td>${esc(x.by)}</td><td class="c"><b>${x.cek?(x.cek.ng?'NG ('+x.cek.ng+')':'OK'):'BELUM'}</b></td><td>${x.cek?w(x.cek.at).slice(11):''}</td><td>${x.cek?esc(x.cek.by):''}</td><td>${esc(m4Titik(x))}</td></tr>`).join('')}
+</style></head><body class="land"><template id="kopT">${kopKMI({land:1,judul:'LOG SHEET 4M CHANGE',doc:'-',rev:'0'})}</template><div id="src">
+<div class="inf"><span><b>Jenis 4M</b> : ${$('m4Jn').value?esc(M4_JENIS[$('m4Jn').value]):'Semua (Man, Machine/Mold, Method, Material)'}</span><span><b>Periode</b> : ${esc($('m4Days').selectedOptions[0].text)}</span><span><b>Mesin</b> : ${mc?esc(mcCode(mc)):'Semua mesin'}</span><span><b>Dicetak</b> : ${now} WIB</span></div>
+<div class="md">${L.length} 4M change · ${L.filter(x=>!x.cek).length} belum dicek QC · ${L.filter(x=>x.cek&&x.cek.ng).length} cek NG. Cek QC = IPQC first article tahap 4M (3 sampel, 14 check point) setelah perubahan.</div>
+<table class="panjang"><colgroup><col style="width:3%"><col style="width:7.5%"><col style="width:3.5%"><col style="width:7%"><col style="width:8.5%"><col style="width:7.5%"><col style="width:5.5%"><col style="width:6.5%"><col style="width:9.5%"><col style="width:9.5%"><col style="width:9%"><col style="width:5.5%"><col style="width:5%"><col style="width:4%"><col style="width:5.5%"><col style="width:5.5%"></colgroup><thead><tr><th>No</th><th>Tanggal / jam</th><th>Shift</th><th>Mesin</th><th>Part number</th><th>Part name</th><th>4M</th><th>Dept.</th><th>Detail perubahan</th><th>Kategori</th><th>Alasan</th><th>Dicatat oleh</th><th>Cek QC</th><th>Jam cek</th><th>Cek oleh</th><th>Titik NG</th></tr></thead><tbody>
+${L.slice().reverse().map((x,i)=>`<tr${x.cek&&x.cek.ng?' class="ng"':''}><td class="c">${i+1}</td><td>${w(x.at)}</td><td class="c">${x.f?x.f.shift:''}</td><td>${esc(mcCode(x.machine))}</td><td>${esc(x.code)}</td><td>${esc(x.name||'')}</td><td class="c">${esc(m4J(x))}</td><td>${esc(m4Dept(x))}</td><td>${esc(m4Det(x))}</td><td>${esc(m4Kat(x))}</td><td>${esc(x.f?x.f.alasan:'')}</td><td>${esc(x.by)}</td><td class="c"><b>${x.cek?(x.cek.ng?'NG ('+x.cek.ng+')':'OK'):'BELUM'}</b></td><td>${x.cek?w(x.cek.at).slice(11):''}</td><td>${x.cek?esc(x.cek.by):''}</td><td>${esc(m4Titik(x))}</td></tr>`).join('')}
 </tbody></table>
-<div class="rm">OK = 3 sampel tidak ada NG · NG (n) = jumlah sampel NG · BELUM = belum dicek QC setelah ganti operator</div>
+<div class="rm">OK = 3 sampel tidak ada NG · NG (n) = jumlah sampel NG · BELUM = belum dicek QC setelah perubahan</div>
 ${ttdKMI()}
 </div>${KMI_PAGER}<\/body></html>`);W.document.close()};
+/* ---- input 4M change dari departemen ---- */
+const M4D_DEPT={qc:'qa',dandori:'prod',setter:'eng',material:'prod',ppic:'ppic',ppicdan:'ppic'};
+const m4dKat=()=>{$('m4dKat').innerHTML=m4KatBox($('m4dJn').value,[])};
+const m4dPart=()=>{const e=ST.machines[$('m4dMc').value];$('m4dPart').innerHTML=e?`Part: <b>${esc(e.code)}</b> ${esc(e.name||'')}`:''};
+$('m4Add').onclick=()=>{const L=M.filter(m=>iqBisa(ST.machines[m.id]));if(!L.length)return alert('Belum ada mesin yang jalan / setting.');
+  $('m4dMc').innerHTML=L.map(m=>`<option value="${esc(m.id)}">${esc(m.code)} · ${esc((ST.machines[m.id]||{}).code||'')}</option>`).join('');if($('m4Mc').value&&L.some(m=>m.id===$('m4Mc').value))$('m4dMc').value=$('m4Mc').value;
+  if($('m4Jn').value)$('m4dJn').value=$('m4Jn').value;$('m4dDp').value=M4D_DEPT[PERAN]||'prod';$('m4dDlW').hidden=$('m4dDp').value!=='dll';$('m4dSh').value=shiftDari(new Date().toISOString());
+  $('m4dDet').value='';$('m4dAl').value='';$('m4dDl').value='';$('m4dErr').textContent='';$('m4dPin').value=localStorage.getItem('dandoriPin')||'';m4dKat();m4dPart();$('m4d').showModal()};
+$('m4dJn').onchange=m4dKat;$('m4dMc').onchange=m4dPart;$('m4dDp').onchange=()=>{$('m4dDlW').hidden=$('m4dDp').value!=='dll'};$('m4dX').onclick=()=>$('m4d').close();
+$('m4dSave').onclick=async()=>{const er=t=>{$('m4dErr').textContent=t},kat=[...document.querySelectorAll('#m4dKat input:checked')].map(x=>x.value),pin=$('m4dPin').value.trim();
+  const q={jenis:$('m4dJn').value,dept:$('m4dDp').value,deptLain:$('m4dDl').value.trim(),kat,detail:$('m4dDet').value.trim(),alasan:$('m4dAl').value.trim(),shift:$('m4dSh').value};
+  if(!$('m4dMc').value)return er('Pilih mesin.');if(q.dept==='dll'&&!q.deptLain)return er('Tulis nama departemen lain.');if(!kat.length)return er('Pilih kategori perubahan.');
+  if(!q.detail)return er('Isi detail perubahan.');if(!q.alasan)return er('Isi alasan perubahan.');if(pin.length<4)return er('Isi PIN pribadi Anda.');
+  $('m4dSave').disabled=true;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,machine:$('m4dMc').value,m4baru:q})});const j=await r.json().catch(()=>({}));
+    if(!r.ok){er(j.error||('Gagal menyimpan ('+r.status+')'));return}
+    localStorage.setItem('dandoriPin',pin);$('m4d').close();await load();loadM4()}
+  catch{er('Tidak ada koneksi ke server. Coba lagi.')}
+  finally{$('m4dSave').disabled=false}};
+/* ---- cetak form KMI-ENG-FR-025 4M CHANGE REPORT (MAN): satu halaman per kejadian ---- */
+function m4Form(L){L=(L||[]).filter(Boolean);if(!L.length)return;const W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
+  const d=x=>{if(!x)return'';const t=new Date(Date.parse(x)+7*36e5).toISOString();return t.slice(8,10)+' / '+t.slice(5,7)+' / '+t.slice(0,4)},jm=x=>x?new Date(Date.parse(x)+7*36e5).toISOString().slice(11,16).replace(':','.'):'',
+    num=v=>String(+(+v).toFixed(2)).replace('.',','),cb=(on,t)=>`<span class="cb">${on?'☑':'☐'}</span> ${t}`,
+    jd=(v,ada)=>`<span class="jg">${cb(ada&&!v,'OK')}&nbsp;&nbsp;/&nbsp;&nbsp;${cb(ada&&v,'NG')}</span>`;
+  const hal=x=>{const m=byId[x.machine]||{code:mcCode(x.machine),ton:'',area:''},p=matchPart(String(x.code).split('/')[0])||{},f=x.f||{kat:[],alasan:'',shift:''},j=x.jenis||'man',kl=m4KatL(x),dp=x.dept||'qa';
+    const aft=IQLOG.find(y=>y.machine===x.machine&&y.tahap==='4m'&&y.m4===x.id),
+      bef=IQLOG.filter(y=>y.machine===x.machine&&y.code===x.code&&y.tahap!=='4m'&&y.at<x.at&&(!x.run||!y.run||y.run===x.run)).sort((a,b)=>a.at<b.at?1:-1)[0];
+    const ks=r=>r?['rh','lh','p'].filter(k=>r[k]):[],sm=r=>r?3*ks(r).length:'',ng=r=>r?ks(r).some(k=>r[k].ng):false;
+    const rows=[];if(aft){const two=ks(aft).length>1;for(const k of ks(aft)){const s=aft[k],nm=two?k.toUpperCase()+' ':'';
+        for(const[w,t,i]of[['pw','Part Weight',5],['sw','Shot Weight',6]])rows.push([nm+t,num(s[w+'Std'])+' g ± 5%',s[w].map(num).join(' / ')+' g','Weight Scale',s.c[i].includes('X')])}
+      const tk=[...new Set(ks(aft).flatMap(k=>aft[k].c.map((v,i)=>i!==5&&i!==6&&v.includes('X')?IQ_CEK[i][0]:'')).filter(Boolean))];
+      rows.push(['Visual (12 check point)','Limit sample / no allowed',tk.length?'NG: '+tk.join(', '):'OK semua','Visual Check',tk.length>0])}
+    while(rows.length<5)rows.push(null);
+    const ket=[x.f||aft?'':'',aft&&aft.note?'IPQC 4M: '+aft.note:'',...ks(aft).filter(k=>aft[k].qty).map(k=>'Hasil '+(k==='p'?'':k.toUpperCase()+' ')+': OK '+fn(aft[k].qty.ok)+' · repair '+fn(aft[k].qty.rep)+' · NG scrap '+fn(aft[k].qty.scr)+' pcs')].filter(Boolean);
+    return `<div class="hal">${kopKMI({judul:'4M CHANGE REPORT',doc:'KMI-ENG-FR-025',rev:'0/0',form:'FORM'})}
+<div class="bar">${esc(m4J(x))}</div><div class="box">
+<div class="ln"><b class="l1">Dibuat oleh</b><span>:</span><span class="u">${esc(x.by)}</span></div>
+<div class="ln"><b class="l1">Departement</b><span>:</span><span>${Object.entries(M4_DEPT).map(([k,t])=>cb(dp===k,t)).join(', ')} (&nbsp;${esc(x.deptLain||'')}&nbsp;&nbsp;&nbsp;&nbsp;)</span></div>
+<div class="g2"><div class="ln"><b class="l2">Nomor Mesin / Tonase</b><span>:</span><span class="u">${esc(m.code)}${m.ton?' / '+esc(m.ton)+' T':''}</span></div><div class="ln"><b class="l3">Process No</b><span>:</span><span class="u">INJECTION</span></div>
+<div class="ln"><b class="l2">Nomor Part</b><span>:</span><span class="u">${esc(x.code)}</span></div><div class="ln"><b class="l3">Nama Part</b><span>:</span><span class="u">${esc(x.name||p.name||'')}</span></div>
+<div class="ln"><b class="l2">Model</b><span>:</span><span class="u">${esc(p.proj||'')}</span></div><div class="ln"><b class="l3">Nama</b><span>:</span><span class="u">${x.dari?esc(x.ke)+' <small>(operator baru)</small>':esc(x.by)}</span></div>
+<div class="ln"><b class="l2">Line / Area</b><span>:</span><span class="u">Injection · ${esc(m.area||'')}</span></div><div class="ln"><b class="l3">Shift</b><span>:</span><span class="u">${f.shift?'Shift '+f.shift:''}</span></div></div>
+<div class="kt"><b>Katagori Perubahan :</b><div class="kg">${Object.entries(M4_KAT[j]||{}).map(([k,t])=>`<span>${cb(kl.includes(k),t)},</span>`).join('')}</div></div>
+<div class="ln dt"><b>Detail Perubahaan :</b><span>${x.dari?`Ganti operator <b>${esc(x.dari)}</b> → <b>${esc(x.ke)}</b> di tengah run, jam ${jm(x.at)} WIB`:esc(x.detail||'')+` <small>(jam ${jm(x.at)} WIB)</small>`}</span></div>
+<div class="ln dt"><b>Alasan Perubahaan :</b><span>${esc(f.alasan)}</span></div>
+<div class="qh">Quality <big>Before change</big> : Inspection report</div>
+<div class="ins"><div><b>Inspection Date</b> : ${bef?d(bef.at)+' '+jm(bef.at):'&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/'}${bef?` <small>(IPQC ${IQ_T[bef.tahap]})</small>`:''}</div><div><b>Inspector :</b> <span class="u">${bef?esc(bef.by):''}</span></div>
+<div><b>Judgment</b> : <span class="jb">${cb(bef&&!bef.ng,'OK')} ,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${cb(bef&&bef.ng,'NG')}</span></div><div><b>Sample nos.</b> <span class="sn">${sm(bef)}</span> PCS</div></div>
+<div class="ar"><svg viewBox="0 0 240 26" width="240" height="22"><polygon points="20,2 220,2 220,8 160,8 120,24 80,8 20,8" fill="#ffff00" stroke="#000" stroke-width="1"/></svg></div>
+<div class="qh">Quality <big>After change</big> ; Inspection report</div>
+<div class="ins"><div><b>Inspection Date</b> : ${aft?d(aft.at)+' '+jm(aft.at):'&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/'}${aft?' <small>(IPQC 4M)</small>':''}</div><div><b>Inspector :</b> <span class="u">${aft?esc(aft.by):''}</span></div>
+<div><b>Judgment</b> : <span class="jb">${cb(aft&&!aft.ng,'OK')} ,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${cb(aft&&aft.ng,'NG')}</span></div><div><b>Sample nos.</b> <span class="sn">${sm(aft)}</span> PCS</div></div>
+<table class="ch"><colgroup><col style="width:25%"><col style="width:19%"><col style="width:20%"><col style="width:15%"><col style="width:21%"></colgroup><tr><th>Characteristic</th><th>Standard/Tolerance</th><th>Inspection result</th><th>Metode Inspeksi</th><th>Judgment</th></tr>
+${rows.map(r=>`<tr><td>${r?esc(r[0]):''}</td><td>${r?esc(r[1]):''}</td><td>${r?esc(r[2]):''}</td><td>${r?esc(r[3]):''}</td><td class="c">${jd(r&&r[4],!!r)}</td></tr>`).join('')}</table>
+<div class="ln cd"><b>"4M"Change Date</b><span>: ${d(x.at)}</span><span class="nt">(※Don't change the case of "NG")</span></div>
+<div class="note"><b>NOTE :</b>${ket.map(t=>`<div>${esc(t)}</div>`).join('')}</div>
+<div class="ap"><b>APPROVAL</b><table><tr>${['FACTORY MANAGER','ENGINEERING HEAD','QUALITY HEAD','PPIC HEAD','PRODUCTION HEAD','PRODUCTION ENGINEERING'].map(t=>`<th>${t}</th>`).join('')}</tr><tr class="tk">${'<td></td>'.repeat(6)}</tr><tr>${['DARLY','RIZKY','ODIH','LILIK','HADI','ZAINAL'].map(t=>`<td>${t}</td>`).join('')}</tr></table></div>
+</div></div>`};
+  W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>4M Change Report ${L.length===1?esc(mcCode(L[0].machine))+' '+tgl(L[0].at):'('+L.length+')'}</title><style>
+@page{size:A4 portrait;margin:9mm}${KMI_CSS}
+body{font:11px/1.3 Arial,Helvetica,sans-serif}.cb{font-size:13px}
+.bar{background:#ff0000;color:#000;font:700 22px/1.25 Arial;padding:1px 6px;border:1px solid #000;border-top:0}
+.box{border:1px solid #000;border-top:0}.ln{display:flex;gap:6px;align-items:baseline;padding:3px 6px;min-height:6.2mm}.ln .u{flex:1;border-bottom:1px dashed #555;min-height:14px}
+.l1{width:30mm}.l2{width:40mm}.l3{width:22mm}.g2{display:grid;grid-template-columns:1.15fr 1fr;border-top:1px dashed #555;border-bottom:1px dashed #555;padding:2px 0}
+.kt{display:flex;gap:8px;padding:4px 6px;border-bottom:1px dashed #555}.kt>b{width:40mm;flex:none}.kg{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;flex:1}
+.dt{border-bottom:1px dashed #555}.dt>b{width:40mm;flex:none}
+.qh{border-top:1px solid #000;border-bottom:1px solid #000;font:700 12px Arial;padding:4px 6px}.qh big{font-size:17px}
+.ins{display:grid;grid-template-columns:1.3fr 1fr;gap:6px 10px;padding:6px}.ins .u{display:inline-block;min-width:40mm;border-bottom:1px solid #000}
+.jb{display:inline-block;border:1px solid #000;padding:3px 18px;font-weight:700}.sn{display:inline-block;border:1px solid #000;min-width:18mm;height:7mm;vertical-align:middle;text-align:center;line-height:7mm;font-weight:700;font-size:13px}
+.ar{border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;padding:2px}
+table.ch{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2px}table.ch th,table.ch td{border:1px solid #000;padding:2px 4px;height:7mm;font-size:10.5px}table.ch th{font-weight:400;background:none}table.ch td.c{text-align:center}
+.cd{border-bottom:1px solid #000}.cd>b{width:40mm;font-weight:400}.cd .nt{margin-left:auto}
+.note{min-height:20mm;padding:3px 6px;border-bottom:1px solid #000}.note div{margin-top:2px}
+.ap{padding:3px 6px 6px}.ap table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2px}.ap th,.ap td{border:1px solid #000;text-align:center;font-size:8.5px;padding:2px;font-weight:400}.ap tr.tk td{height:18mm}
+</style></head><body>${L.map(hal).join('')}
+<script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script><\/body></html>`);W.document.close()}
 $('m4Csv').onclick=()=>{const L=M4ROWS;if(!L.length)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='\ufeffTanggal;Jam;Mesin;Part;Nama part;4M;Sebelum;Sesudah;Dicatat oleh;Cek QC;Jam cek;Cek oleh;Sampel NG;Titik NG\n'+L.map(x=>[tgl(x.at),jam(x.at),mcCode(x.machine),x.code,x.name||'','MAN',x.dari,x.ke,x.by,x.cek?(x.cek.ng?'NG':'OK'):'BELUM',x.cek?jam(x.cek.at):'',x.cek?x.cek.by:'',x.cek?x.cek.ng:'',m4Titik(x)].map(q).join(';')).join('\n');
+  const csv='\ufeffTanggal;Jam;Shift;Mesin;Part;Nama part;4M;Departemen;Detail perubahan;Kategori;Alasan;Dicatat oleh;Cek QC;Jam cek;Cek oleh;Sampel NG;Titik NG\n'+L.map(x=>[tgl(x.at),jam(x.at),x.f?x.f.shift:'',mcCode(x.machine),x.code,x.name||'',m4J(x),m4Dept(x),m4Det(x),m4Kat(x),x.f?x.f.alasan:'',x.by,x.cek?(x.cek.ng?'NG':'OK'):'BELUM',x.cek?jam(x.cek.at):'',x.cek?x.cek.by:'',x.cek?x.cek.ng:'',m4Titik(x)].map(q).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='4m-change-'+new Date(Date.now()+7*36e5).toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('iqTb').addEventListener('click',ev=>{const b=ev.target.closest('[data-iq]');if(b)iqCetak(IQG[+b.dataset.iq])});
 /* ---- cetak checksheet A4 (bentuk form kertas KMI-CS-QC-B-001) ---- */
@@ -1763,18 +1876,16 @@ async function iqCetak(g){if(!g)return;const W=window.open('','_blank');if(!W)re
     const std=i=>{const w=IQ_W[i];if(!w)return'';const v=[...new Set(T.filter(x=>x[k]).map(x=>x[k][w+'Std']))];return v.length?' ( '+v.map(num).join(' / ')+' g )':''};
     return `<div class="sd"><div class="sdh"><b>${nm}</b><span>${esc(kode)}</span><em>SAMPLING (3 PCS)</em></div><table><thead><tr><th rowspan="2" class="no">No</th><th rowspan="2" class="cp">Check Point</th><th rowspan="2">Standard</th><th rowspan="2">Checking Method</th>${IQ_K.map(t=>`<th colspan="3" class="tg">${t==='set'?'Setting':IQ_T[t]}<small>${g.t[t]?w(g.t[t].at).slice(0,5)+' '+w(g.t[t].at).slice(11):''}</small></th>`).join('')}</tr><tr>${IQ_K.map(()=>'<th>1</th><th>2</th><th>3</th>').join('')}</tr></thead><tbody>
 ${IQ_CEK.map((c,i)=>`<tr><td class="no">${i+1}</td><td class="cp">${c[0]}${std(i)}</td><td class="c">${c[1]}</td><td class="c">${c[2]}</td>${IQ_K.map(t=>[0,1,2].map(j=>`<td class="v${j===0?' tg':''}">${sel(g.t[t],i,j)}</td>`).join('')).join('')}</tr>`).join('')}
-<tr class="tot"><td colspan="4" class="r">TOTAL CHECK</td>${IQ_K.map(t=>`<td colspan="3" class="tg">${g.t[t]&&g.t[t][k]?3:''}</td>`).join('')}</tr>
-<tr class="tot"><td colspan="4" class="r">OK</td>${IQ_K.map(t=>`<td colspan="3" class="tg">${g.t[t]&&g.t[t][k]?g.t[t][k].ok:''}</td>`).join('')}</tr>
-<tr class="tot"><td colspan="4" class="r">NG</td>${IQ_K.map(t=>{const v=g.t[t]&&g.t[t][k];return `<td colspan="3" class="tg${v&&v.ng?' x':''}">${v?v.ng:''}</td>`}).join('')}</tr></tbody></table></div>`};
+${[["TOTAL CHECK",q=>q.ok+q.rep+q.scr,v=>3],["OK",q=>q.ok,v=>v.ok],["REPAIR",q=>q.rep,v=>""],["NG SCRAP",q=>q.scr,v=>v.ng]].map(([t,fq,fs])=>`<tr class="tot"><td colspan="4" class="r">${t}</td>${IQ_K.map(tk=>{const v=g.t[tk]&&g.t[tk][k],x=v?(v.qty?fq(v.qty):fs(v)):"";return `<td colspan="3" class="tg${t!=="TOTAL CHECK"&&t!=="OK"&&+x?" x":""}">${x===""?"":fn(x)}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`};
   const ks=iqSisiG(g),jum=(k,f)=>T.reduce((a,x)=>a+(x[k]?+x[k][f]||0:0),0),kol=ks.map(k=>k==='p'?'PART':k.toUpperCase());
-  const notes=T.filter(x=>x.note||x.kor||x.tahap==='4m').map(x=>`<div><b>${IQ_T[x.tahap]}</b> ${w(x.at).slice(11)}: ${x.tahap==='4m'?'ganti operator '+esc(x.m4Dari||'')+' → '+esc(x.m4Ke||'')+' · cek '+(x.ng?'NG '+x.ng:'OK')+(x.note?' · ':''):''}${esc(x.note||'')}${x.kor?' <i>(diganti '+esc(x.by)+')</i>':''}</div>`).join('');
+  const notes=T.filter(x=>x.note||x.kor||x.tahap==='4m').map(x=>`<div><b>${IQ_T[x.tahap]}</b> ${w(x.at).slice(11)}: ${x.tahap==='4m'?'ganti operator '+esc(x.m4Dari||'')+' → '+esc(x.m4Ke||'')+' · cek '+(x.ng?'NG '+x.ng:'OK')+ks.map(k=>x[k]&&x[k].qty?' · '+(k==='p'?'':k.toUpperCase()+' ')+'OK '+fn(x[k].qty.ok)+' / repair '+fn(x[k].qty.rep)+' / scrap '+fn(x[k].qty.scr):'').join('')+(x.note?' · ':''):''}${esc(x.note||'')}${x.kor?' <i>(diganti '+esc(x.by)+')</i>':''}</div>`).join('');
   W.document.open();W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>IPQC ${esc(m.code)} ${esc(g.code)}</title><style>
 @page{size:A4 portrait;margin:9mm}${KMI_CSS}
 body{font:9px/1.25 Arial,sans-serif}
-table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:1px 3px;text-align:center;height:4.6mm}th{font-weight:700;background:#c6e0b4}th small{display:block;font-weight:400;font-size:7px}
-table.dm{table-layout:fixed;margin-bottom:2px}table.dm td{text-align:left;height:4.4mm;font-size:9px}table.dm td.k{font-weight:700}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:1px 3px;text-align:center;height:4.4mm}th{font-weight:700;background:#c6e0b4}th small{display:block;font-weight:400;font-size:7px}
+table.dm{table-layout:fixed;margin-bottom:2px}table.dm td{text-align:left;height:4.2mm;font-size:9px}table.dm td.k{font-weight:700}
 .sd{margin-top:4px}.sdh{display:flex;gap:10px;align-items:baseline;margin-bottom:2px}.sdh b{font-size:11px;border:1px solid #000;padding:0 10px}.sdh em{font-style:normal;text-decoration:underline;font-weight:700}
-.no{width:6mm}.cp{text-align:left;font-weight:700;width:36mm}.c{font-size:8px}td.v{width:5.6mm;font-weight:700}.tg{border-left:1.6px solid #000}.x{color:#c00}td.x{background:#fde0e0}.r{text-align:right;font-weight:700}.tot td{height:3.9mm}
+.no{width:6mm}.cp{text-align:left;font-weight:700;width:36mm}.c{font-size:8px}td.v{width:5.6mm;font-weight:700}.tg{border-left:1.6px solid #000}.x{color:#c00}td.x{background:#fde0e0}.r{text-align:right;font-weight:700}.tot td{height:3.6mm}
 .bt{display:grid;grid-template-columns:1fr 44mm 66mm;gap:6px;margin-top:6px;align-items:end}.rm div{display:grid;grid-template-columns:12mm 6mm 1fr}.nt{border:1px solid #000;min-height:20mm;padding:3px;margin-top:3px}.nt>b{display:block;border-bottom:1px solid #000;margin:-3px -3px 3px;padding:2px 3px}
 .sm td{height:4.4mm}.sm td:first-child{text-align:left;font-weight:700}.bt table.ttd{width:100%;margin:0}
 .ft{display:flex;justify-content:space-between;margin-top:5px;font-size:8px}
