@@ -239,7 +239,10 @@ table.iqg{border-collapse:collapse;width:100%;font-size:13px}.iqg td,.iqg th{bor
 #shp-util{--u1:#1fd068;--u2:#ffb000;--u3:#a47bff;--u4:#2f8cff;--u5:#ff3b3b;--u6:#ff4fc3;--u7:#8b95a3}
 .utiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}.utile{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.utile b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.utile span{font-size:13px;color:var(--mute)}
 .ulg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:0 0 10px}.ulg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.uch{display:grid;gap:4px}.ugh{font-weight:700;color:var(--mute);font-size:13px;margin:12px 0 2px;letter-spacing:.04em}
+.uch{display:grid;gap:4px}
+.dth{margin:26px 0 4px;font-size:18px}.dtch{display:grid;gap:5px}.dtr{display:grid;grid-template-columns:96px minmax(0,1fr) 92px;gap:10px;align-items:center;min-height:24px;cursor:pointer;border-radius:6px;padding:1px 4px}.dtr:hover,.dtr:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.dtr code{font-size:12.5px}.dtb{display:flex;gap:2px;height:16px}.dtb span{min-width:3px;height:100%}.dtb span:first-child{border-radius:4px 0 0 4px}.dtb span:last-child{border-radius:0 4px 4px 0}.dtb span:only-child{border-radius:4px}.dtv{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}.dtv small{color:var(--mute);margin-left:4px}
+@media (max-width:520px){.dtr{grid-template-columns:74px minmax(0,1fr) 70px;gap:6px}.dtv small{display:none}}.ugh{font-weight:700;color:var(--mute);font-size:13px;margin:12px 0 2px;letter-spacing:.04em}
 .urow{display:grid;grid-template-columns:170px minmax(0,1fr) 60px;align-items:center;gap:12px;min-height:34px;border-radius:8px;padding:3px 6px;cursor:pointer}.urow:hover,.urow:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent);outline:none}
 .ulb{font:700 13px/1.2 ui-monospace,Consolas,monospace}.ulb small{display:block;font:400 12px/1.2 Inter,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ubar{display:flex;gap:2px;height:22px}.ubar span{min-width:0;height:100%}.ubar span:first-child{border-radius:4px 0 0 4px}.ubar span:last-child{border-radius:0 4px 4px 0}.ubar span:only-child{border-radius:4px}
@@ -484,6 +487,15 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
   <div class="scroll"><table>
     <thead><tr><th>Mesin</th><th class="n">Waktu (jam)</th><th class="n">Running</th><th class="n">Dandori</th><th class="n">Tunggu setter</th><th class="n">Setting</th><th class="n">Trouble</th><th class="n">Trial</th><th class="n">Stop</th><th class="n">Utilisasi</th><th class="n">Util. tanpa stop</th></tr></thead>
     <tbody id="uTb"><tr><td colspan="11" class="msg">Memuat…</td></tr></tbody>
+  </table></div>
+  <h3 class="dth">Downtime per mesin</h3>
+  <p class="msg" style="margin:0 0 8px">Downtime = Dandori + Tunggu setter + Setting + Trouble. Trial dan Stop (tidak ada order / PM / libur) tidak dihitung downtime. Warna sama dengan indikator utilisasi.</p>
+  <div class="utiles" id="dtTiles"></div>
+  <div class="ulg" id="dtLg" aria-hidden="true"></div>
+  <div class="dtch" id="dtCh" role="img" aria-label="Grafik downtime per mesin"></div>
+  <div class="scroll" style="margin-top:12px"><table>
+    <thead><tr><th>Mesin</th><th class="n">Dandori (×)</th><th class="n">Dandori (j)</th><th class="n">Tunggu setter (j)</th><th class="n">Setting (j)</th><th class="n">Trouble (×)</th><th class="n">Trouble (j)</th><th class="n">Total downtime (j)</th><th class="n">% waktu</th><th>Kendala trouble terlama</th></tr></thead>
+    <tbody id="dtTb"><tr><td colspan="10" class="msg">Memuat…</td></tr></tbody>
   </table></div>
   <div class="utip" id="uTip" hidden></div>
   </div>
@@ -1275,7 +1287,7 @@ async function loadUtil(){const v=+$('uDays').value,need=v>0?v+1:2;
 function uGambar(){const[T0,T1]=uRentang($('uDays').value),R=URES=uHitung(ULOG||[],T0,T1),srt=$('uSort').value,tanpa=$('uStop').value==='tidak',KK=tanpa?UK.filter(k=>k[0]!=='off'):UK;
   localStorage.setItem('utilStop',$('uStop').value);R.forEach(r=>{r.base=tanpa?Math.max(r.cal-r.mn.off,0):r.cal;r.p=r.base>30?r.mn.run/r.base:null});
   $('uLg').innerHTML=UK.map(([k,n],i)=>tanpa&&k==='off'?'':`<span><i style="background:var(--u${i+1})"></i>${n}</span>`).join('');
-  if(!R.length){$('uTiles').innerHTML='';$('uCh').innerHTML='<div class="msg">Belum ada data di periode ini.</div>';$('uTb').innerHTML='<tr><td colspan="11" class="msg">Belum ada data.</td></tr>';$('uNote').textContent='';return}
+  dtGambar(R,T0,T1);if(!R.length){$('uTiles').innerHTML='';$('uCh').innerHTML='<div class="msg">Belum ada data di periode ini.</div>';$('uTb').innerHTML='<tr><td colspan="11" class="msg">Belum ada data.</td></tr>';$('uNote').textContent='';return}
   const S=k=>R.reduce((a,r)=>a+r.mn[k],0),cal=R.reduce((a,r)=>a+r.base,0);
   $('uTiles').innerHTML=[[cal>30?pc(S('run')/cal):'–','Utilisasi rata-rata'+(tanpa?' tanpa stop':'')+' ('+R.length+' mesin)'],[jj(S('run'))+' j','Running'],[jj(S('dan')+S('wait')+S('set'))+' j','Dandori + tunggu + setting'],[jj(S('trb'))+' j','Trouble'],[jj(S('off'))+' j','Stop / tidak produksi'+(tanpa?' (tidak dihitung)':'')]].map(([b,t])=>`<div class="utile"><b>${b}</b><span>${t}</span></div>`).join('');
   const urut=r=>(r.m.s==='N'?100:0)+ +r.m.n,L=[...R].sort(srt==='lo'?(a,b)=>(a.p??2)-(b.p??2):srt==='hi'?(a,b)=>(b.p??-1)-(a.p??-1):(a,b)=>urut(a)-urut(b));
@@ -1285,6 +1297,24 @@ function uGambar(){const[T0,T1]=uRentang($('uDays').value),R=URES=uHitung(ULOG||
   $('uTb').innerHTML=L.map(r=>`<tr data-id="${esc(r.m.id)}"><td><code>${esc(r.m.code)}</code></td><td class="n">${jj(r.cal)}</td>${UK.map(([k])=>`<td class="n">${jj(r.mn[k])}</td>`).join('')}<td class="n"${tanpa?'':' style="font-weight:800"'}>${pc(r.u)}</td><td class="n"${tanpa?' style="font-weight:800"':''}>${pc(r.a)}</td></tr>`).join('');
   const d0=new Date(Math.max(T0,DATA0)+7*36e5).toISOString().slice(0,16).replace('T',' ');
   $('uNote').innerHTML=`Dihitung dari ${d0} WIB sampai ${T1>=Date.now()-6e4?'sekarang':new Date(T1+7*36e5).toISOString().slice(0,16).replace('T',' ')+' WIB'}. <b>Waktu stop dihitung</b> = load capacity: Running ÷ waktu kalender, jadi mesin kosong / tidak ada order menurunkan angka (kapasitas tidak terpakai) (24 jam per hari produksi, mulai 07.00). Pilihan <b>Waktu stop: tidak dihitung</b> (dan kolom <b>Util. tanpa stop</b>) memakai Running ÷ waktu tersedia, tanpa waktu Stop / tidak produksi (tidak ada order, PM, libur, mesin tanpa mold). Waktu yang tidak di-scan dianggap Running. Data mulai dicatat 21 Des 2026; di minggu pertama tiap mesin dihitung mulai catatan pertamanya (kolom Waktu bisa berbeda).`}
+/* DOWNTIME per mesin: memakai menit hasil uHitung (sama dengan utilisasi), jumlah kejadian & kendala dari log */
+const DTK=['dan','wait','set','trb'];let DTRES=[];
+function dtHitung(R,T0,T1){const T0e=Math.max(T0,DATA0),dlm=t=>{t=Date.parse(t);return t>=T0e&&t<=T1};
+  return R.map(r=>{const L=(ULOG||[]).filter(x=>x.machine===r.m.id),dan=L.filter(x=>!x.trouble&&!x.total&&!x.uji&&x.dStart&&dlm(x.dStart)).length,tr=L.filter(x=>x.trouble&&dlm(x.xStart||x.at)),W={};
+    tr.forEach(x=>{const k=x.xWhy||'Lain-lain';W[k]=(W[k]||0)+(+x.xMin||0)});const e=(ST.machines||{})[r.m.id],now=e&&ph(e);
+    const top=Object.entries(W).sort((a,b)=>b[1]-a[1])[0],dt=DTK.reduce((a,k)=>a+r.mn[k],0);
+    return{...r,dt,nDan:dan+(now==='dandori'||now==='wait'||now==='setting'?1:0),nTrb:tr.length+(now==='trouble'?1:0),top:top?top[0]+' ('+dur(Math.round(top[1]))+')':now==='trouble'&&e.xWhy?e.xWhy+' (masih jalan)':''}})}
+function dtGambar(R,T0,T1){const UV=k=>'var(--u'+(UK.findIndex(x=>x[0]===k)+1)+')',NM={dan:'Dandori',wait:'Tunggu setter',set:'Setting',trb:'Trouble'};
+  if(!R.length){DTRES=[];$('dtTiles').innerHTML='';$('dtLg').innerHTML='';$('dtCh').innerHTML='<div class="msg">Belum ada data di periode ini.</div>';$('dtTb').innerHTML='<tr><td colspan="10" class="msg">Belum ada data.</td></tr>';return}
+  const D=DTRES=dtHitung(R,T0,T1).sort((a,b)=>b.dt-a.dt||((a.m.s==='N'?100:0)+ +a.m.n)-((b.m.s==='N'?100:0)+ +b.m.n)),S=k=>D.reduce((a,r)=>a+r.mn[k],0),tot=D.reduce((a,r)=>a+r.dt,0),cal=D.reduce((a,r)=>a+r.cal,0),mx=Math.max(...D.map(r=>r.dt),1),top=D[0];
+  $('dtTiles').innerHTML=[[jj(tot)+' j','Total downtime ('+D.length+' mesin)'],[cal>0?pc(tot/cal):'–','Downtime ÷ waktu kalender'],[jj(S('dan')+S('wait')+S('set'))+' j','Dandori + tunggu + setting'],[jj(S('trb'))+' j','Trouble'],[top&&top.dt>=1?esc(top.m.code):'–','Downtime terbesar'+(top&&top.dt>=1?' · '+jj(top.dt)+' j':'')]].map(([b,t])=>`<div class="utile"><b>${b}</b><span>${t}</span></div>`).join('');
+  $('dtLg').innerHTML=DTK.map(k=>`<span><i style="background:${UV(k)}"></i>${NM[k]}</span>`).join('');
+  const lbl=v=>v<60?Math.round(v)+' mnt':jj(v)+' j';
+  $('dtCh').innerHTML=D.map(r=>`<div class="dtr" data-id="${esc(r.m.id)}" tabindex="0" aria-label="${esc(r.m.code)}: downtime ${lbl(r.dt)}, ${DTK.filter(k=>r.mn[k]>=1).map(k=>NM[k]+' '+lbl(r.mn[k])).join(', ')}"><code>${esc(r.m.code)}</code><div class="dtb" style="width:${(r.dt/mx*100).toFixed(2)}%">${DTK.map(k=>r.mn[k]>=.5?`<span style="flex:${r.mn[k].toFixed(1)} 1 0;background:${UV(k)}" title="${NM[k]}: ${lbl(r.mn[k])}"></span>`:'').join('')}</div><div class="dtv"><b>${r.dt>=.5?lbl(r.dt):'0'}</b><small>${r.cal>0?pc(r.dt/r.cal):''}</small></div></div>`).join('');
+  $('dtTb').innerHTML=D.map(r=>`<tr data-id="${esc(r.m.id)}"><td><code>${esc(r.m.code)}</code></td><td class="n">${r.nDan}</td><td class="n">${jj(r.mn.dan)}</td><td class="n">${jj(r.mn.wait)}</td><td class="n">${jj(r.mn.set)}</td><td class="n">${r.nTrb}</td><td class="n"${r.mn.trb>=1?' style="color:var(--stop)"':''}>${jj(r.mn.trb)}</td><td class="n"><b>${jj(r.dt)}</b></td><td class="n">${r.cal>0?pc(r.dt/r.cal):'–'}</td><td class="ken">${esc(r.top)||'–'}</td></tr>`).join('')+`<tr style="font-weight:800"><td>TOTAL</td><td class="n">${D.reduce((a,r)=>a+r.nDan,0)}</td><td class="n">${jj(S('dan'))}</td><td class="n">${jj(S('wait'))}</td><td class="n">${jj(S('set'))}</td><td class="n">${D.reduce((a,r)=>a+r.nTrb,0)}</td><td class="n">${jj(S('trb'))}</td><td class="n">${jj(tot)}</td><td class="n">${cal>0?pc(tot/cal):'–'}</td><td></td></tr>`}
+$('dtCh').addEventListener('click',e=>{const r=e.target.closest('.dtr');if(r)location.hash=r.dataset.id});
+$('dtCh').addEventListener('keydown',e=>{const r=e.target.closest('.dtr');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=r.dataset.id}});
+$('dtTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)location.hash=r.dataset.id});
 $('uDays').onchange=loadUtil;$('uSort').onchange=uGambar;$('uStop').value=localStorage.getItem('utilStop')==='tidak'?'tidak':'ya';$('uStop').onchange=uGambar;
 $('uCh').addEventListener('click',e=>{const r=e.target.closest('.ocard');if(r)location.hash=r.dataset.id});
 $('uCh').addEventListener('keydown',e=>{const r=e.target.closest('.ocard');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=r.dataset.id}});
@@ -1318,6 +1348,7 @@ h3{font-size:13px;margin:0 0 4px}
 .gd{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.c{break-inside:avoid;border:1px solid #ccc;border-radius:6px;padding:3px;display:flex;flex-direction:column;align-items:center}.c b{font-size:9.5px}
 .ch{display:grid;grid-template-columns:1fr 1fr;gap:1px 5px;width:100%;font-size:7.5px;margin-top:2px}.ch span{display:flex;align-items:center;gap:2px}.ch i{width:6px;height:6px;border-radius:1px;flex:none}.ch b{margin-left:auto;font-size:7.5px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}.wrap td:first-child{white-space:nowrap}
+.dtp{break-before:page}.dtp h2{font-size:16px;margin:0 0 4px}.dr{display:grid;grid-template-columns:90px 1fr 80px;gap:8px;align-items:center;height:16px;font-size:10px}.db{display:flex;gap:1.5px;height:11px}.db span{min-width:2px}.db span:first-child{border-radius:3px 0 0 3px}.db span:last-child{border-radius:0 3px 3px 0}.dr em{text-align:right;font-style:normal}
 .sgw{display:flex;justify-content:flex-end;margin-top:14px}.sg{display:grid;grid-template-columns:repeat(3,40mm);border:1px solid #000}.sg div{border-left:1px solid #000;text-align:center;font-size:11px;display:flex;flex-direction:column}.sg div:first-child{border-left:0}.sg b{display:block;border-bottom:1px solid #000;padding:3px;height:7mm;line-height:calc(7mm - 6px)}.sg span{display:block;height:25mm}.sg em{display:block;border-top:1px solid #000;height:6mm;font-style:normal;font-size:9px;color:#555;padding-top:1mm}
 </style></head><body>
 <div class="hd"><div class="lg"><img src="${new URL('logo.png',location.href)}" alt=""><div><b>PT. KITADA MANUFACTURING INDONESIA</b><span>ENGINEERING DEPARTEMENT</span></div></div>
@@ -1329,7 +1360,14 @@ h3{font-size:13px;margin:0 0 4px}
 <div><h3>Rincian per mesin (jam)</h3><table><thead><tr><th>Mesin</th><th class="n">Waktu</th>${UK.map(k=>`<th class="n">${k[1]}</th>`).join('')}<th class="n">Utilisasi</th><th class="n">Util. tanpa stop</th></tr></thead><tbody>
 ${L.map(r=>`<tr><td><b>${esc(r.m.code)}</b></td><td class="n">${jj(r.cal)}</td>${UK.map(([k])=>`<td class="n">${jj(r.mn[k])}</td>`).join('')}<td class="n"${tanpa?'':' style="font-weight:700"'}>${pc(r.u)}</td><td class="n"${tanpa?' style="font-weight:700"':''}>${pc(r.a)}</td></tr>`).join('')}
 </tbody></table><div class="sgw"><div class="sg"><div><b>Dibuat</b><span></span><em>Tgl:</em></div><div><b>Diperiksa</b><span></span><em>Tgl:</em></div><div><b>Disetujui</b><span></span><em>Tgl:</em></div></div></div></div></div>
+${dtCetak()}
 <script>addEventListener('load',()=>{const i=document.images[0];(i&&!i.complete?new Promise(r=>{i.onload=i.onerror=r}):Promise.resolve()).then(()=>setTimeout(()=>print(),200))});<\/script><\/body></html>`);W.document.close()};
+function dtCetak(){const D=DTRES;if(!D.length)return'';const C={dan:'#ffb000',wait:'#a47bff',set:'#2f8cff',trb:'#ff3b3b'},NM={dan:'Dandori',wait:'Tunggu setter',set:'Setting',trb:'Trouble'},mx=Math.max(...D.map(r=>r.dt),1),S=k=>D.reduce((a,r)=>a+r.mn[k],0),tot=D.reduce((a,r)=>a+r.dt,0),cal=D.reduce((a,r)=>a+r.cal,0),lbl=v=>v<60?Math.round(v)+' mnt':jj(v)+' j';
+  return `<div class="dtp"><h2>DOWNTIME PER MESIN</h2><div class="md">Downtime = Dandori + Tunggu setter + Setting + Trouble (Trial dan Stop tidak dihitung). Total <b>${jj(tot)} j</b> (${cal>0?pc(tot/cal):'–'} dari waktu kalender) · dandori + tunggu + setting <b>${jj(S('dan')+S('wait')+S('set'))} j</b> · trouble <b>${jj(S('trb'))} j</b>.</div>
+<div class="wrap"><div><div class="lgd">${DTK.map(k=>`<span><i style="background:${C[k]}"></i>${NM[k]}</span>`).join('')}</div>${D.map(r=>`<div class="dr"><b>${esc(r.m.code)}</b><div class="db" style="width:${(r.dt/mx*100).toFixed(2)}%">${DTK.map(k=>r.mn[k]>=.5?`<span style="flex:${r.mn[k].toFixed(1)} 1 0;background:${C[k]}"></span>`:'').join('')}</div><em><b>${r.dt>=.5?lbl(r.dt):'0'}</b> · ${r.cal>0?pc(r.dt/r.cal):''}</em></div>`).join('')}</div>
+<div><table><thead><tr><th>Mesin</th><th class="n">Dandori ×</th><th class="n">Dandori</th><th class="n">Tunggu</th><th class="n">Setting</th><th class="n">Trouble ×</th><th class="n">Trouble</th><th class="n">Total (j)</th><th class="n">%</th><th>Kendala trouble terlama</th></tr></thead><tbody>
+${D.map(r=>`<tr><td><b>${esc(r.m.code)}</b></td><td class="n">${r.nDan}</td><td class="n">${jj(r.mn.dan)}</td><td class="n">${jj(r.mn.wait)}</td><td class="n">${jj(r.mn.set)}</td><td class="n">${r.nTrb}</td><td class="n">${jj(r.mn.trb)}</td><td class="n"><b>${jj(r.dt)}</b></td><td class="n">${r.cal>0?pc(r.dt/r.cal):'–'}</td><td>${esc(r.top)||'–'}</td></tr>`).join('')}
+<tr style="font-weight:700"><td>TOTAL</td><td class="n">${D.reduce((a,r)=>a+r.nDan,0)}</td><td class="n">${jj(S('dan'))}</td><td class="n">${jj(S('wait'))}</td><td class="n">${jj(S('set'))}</td><td class="n">${D.reduce((a,r)=>a+r.nTrb,0)}</td><td class="n">${jj(S('trb'))}</td><td class="n">${jj(tot)}</td><td class="n">${cal>0?pc(tot/cal):'–'}</td><td></td></tr></tbody></table></div></div></div>`}
 $('uCsv').onclick=()=>{if(!URES.length)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',n=x=>(x/60).toFixed(2).replace('.',','),p=x=>x==null?'':(x*100).toFixed(1).replace('.',',');
   const csv='\ufeffMesin;Waktu (jam);'+UK.map(k=>k[1]+' (jam)').join(';')+';Utilisasi (%);Util. tanpa stop (%)\n'+URES.map(r=>[r.m.code,n(r.cal),...UK.map(([k])=>n(r.mn[k])),p(r.u),p(r.a)].map(q).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='utilisasi-mesin-'+$('uDays').selectedOptions[0].text.replace(/[^\w]+/g,'-').toLowerCase()+'.csv';a.click()};
@@ -1603,7 +1641,14 @@ async function loadIq(){try{const L=await iqLoad(+$('iqDays').value,true),d=+$('
 $('iqDays').onchange=loadIq;
 $('iqTb').addEventListener('click',ev=>{const b=ev.target.closest('[data-iq]');if(b)iqCetak(IQG[+b.dataset.iq])});
 /* ---- cetak checksheet A4 (bentuk form kertas KMI-CS-QC-B-001) ---- */
-function iqCetak(g){if(!g)return;const W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
+/* TOTAL PROCESS = actual OK+NG yang diisi QC (ISI OK / NG) selama run ini — QC tidak isi dua kali */
+async function iqActual(g){const t0=Date.parse(g.run||'')||Math.min(...Object.values(g.t).map(x=>Date.parse(x.at)));
+  const lain=IQG.filter(x=>x.id===g.id&&x!==g).map(x=>Date.parse(x.run||'')).filter(v=>v>t0),t1=lain.length?Math.min(...lain):Infinity;
+  const d=Math.min(60,Math.ceil((Date.now()-t0)/864e5)+1);let L=[];try{const r=await fetch(API+'?qclog='+d,{cache:'no-store'});if(r.ok)L=(await r.json()).log||[]}catch(e){return null}
+  const A={rh:{ok:0,ng:0},lh:{ok:0,ng:0},p:{ok:0,ng:0}};L.filter(x=>x.machine===g.id&&!x.batal&&(!x.code||x.code===g.code)&&Date.parse(x.at)>=t0&&Date.parse(x.at)<t1).forEach(x=>{
+    if(x.rh||x.lh)['rh','lh'].forEach(k=>{if(x[k]){A[k].ok+=+x[k].ok||0;A[k].ng+=+x[k].ng||0}});A.p.ok+=+x.ok||0;A.p.ng+=+x.ng||0});return A}
+async function iqCetak(g){if(!g)return;const W=window.open('','_blank');if(!W)return alert('Pop-up diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');
+  W.document.write('<p style="font:16px sans-serif;padding:20px">Menyiapkan checksheet…</p>');const ACT=await iqActual(g);
   const m=byId[g.id]||{code:mcCode(g.id),name:''},p=matchPart(String(g.code).split('/')[0])||{},T=Object.values(g.t).sort((a,b)=>a.at<b.at?-1:1),f=T[0];
   const w=x=>{if(!x)return'';const d=new Date(Date.parse(x)+7*36e5).toISOString();return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)+' '+d.slice(11,13)+'.'+d.slice(14,16)},num=v=>String(+(+v).toFixed(2)).replace('.',',');
   const mats=[...new Set(T.filter(x=>x.lot||x.jenis).map(x=>[x.jenis,x.lot&&'lot '+x.lot].filter(Boolean).join(' · ')))],ops=[...new Set(T.map(x=>x.op).filter(Boolean))],qcs=[...new Set(T.map(x=>x.by))];
@@ -1617,7 +1662,7 @@ ${IQ_CEK.map((c,i)=>`<tr><td class="no">${i+1}</td><td class="cp">${c[0]}${std(i
 <tr class="tot"><td colspan="4" class="r">NG</td>${IQ_K.map(t=>{const v=g.t[t]&&g.t[t][k];return `<td colspan="3" class="tg${v&&v.ng?' x':''}">${v?v.ng:''}</td>`}).join('')}</tr></tbody></table></div>`};
   const ks=iqSisiG(g),jum=(k,f)=>T.reduce((a,x)=>a+(x[k]?+x[k][f]||0:0),0),kol=ks.map(k=>k==='p'?'PART':k.toUpperCase());
   const notes=T.filter(x=>x.note||x.kor).map(x=>`<div><b>${IQ_T[x.tahap]}</b> ${w(x.at).slice(11)}: ${esc(x.note||'')}${x.kor?' <i>(diganti '+esc(x.by)+')</i>':''}</div>`).join('');
-  W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>IPQC ${esc(m.code)} ${esc(g.code)}</title><style>
+  W.document.open();W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>IPQC ${esc(m.code)} ${esc(g.code)}</title><style>
 @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{font:9px/1.25 Arial,sans-serif;color:#000;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hd{display:grid;grid-template-columns:40mm 1fr 20mm 27mm 22mm 36mm;border:1px solid #000}.hd>div{border-left:1px solid #000;padding:2px 4px}.hd>div:first-child{border-left:0}
 .lg{display:flex;gap:5px;align-items:center;grid-row:span 4}.lg img{width:28px}.lg b{font-size:7.5px;display:block}.tt{grid-row:span 4;text-align:center;font:700 13px Arial;display:flex;align-items:center;justify-content:center}
@@ -1637,7 +1682,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:1p
 ${ks.map(sisiTbl).join('')}
 <div class="bt"><div><div class="rm"><b>Remark :</b><div><span>O</span><span>:</span><span>OK</span></div><div><span>X</span><span>:</span><span>NG</span></div><div><span>Δ</span><span>:</span><span>LIMIT OK</span></div></div>
 <div class="nt"><b>NOTE</b>${notes}${ops.length?'<div>Operator: '+ops.map(esc).join(', ')+'</div>':''}</div></div>
-<div><table class="sm"><tr><td></td>${kol.map(x=>`<th>${x}</th>`).join('')}</tr><tr><td>TOTAL PROCESS</td>${ks.map(k=>`<td>${jum(k,'ok')+jum(k,'ng')}</td>`).join('')}</tr><tr><td>OK</td>${ks.map(k=>`<td>${jum(k,'ok')}</td>`).join('')}</tr><tr><td>NG</td>${ks.map(k=>`<td class="${jum(k,'ng')?'x':''}">${jum(k,'ng')}</td>`).join('')}</tr></table>
+<div><table class="sm"><tr><td></td>${kol.map(x=>`<th>${x}</th>`).join('')}</tr><tr><td>TOTAL PROCESS</td>${ks.map(k=>`<td>${ACT?fn(ACT[k].ok+ACT[k].ng):'?'}</td>`).join('')}</tr><tr><td>OK</td>${ks.map(k=>`<td>${ACT?fn(ACT[k].ok):''}</td>`).join('')}</tr><tr><td>NG</td>${ks.map(k=>`<td class="${ACT&&ACT[k].ng?'x':''}">${ACT?fn(ACT[k].ng):''}</td>`).join('')}</tr><tr><td colspan="${ks.length+1}" style="font-size:6.5pt;font-weight:400;color:#555;text-align:left">Actual = isian OK / NG QC selama run ini</td></tr></table>
 <table class="sm" style="margin-top:6px"><tr><td></td>${kol.map(x=>`<th>${x}</th>`).join('')}</tr><tr><td>NG SETTING</td>${ks.map(k=>{const v=g.t.set&&g.t.set[k];return `<td class="${v&&v.ng?'x':''}">${v?v.ng:''}</td>`}).join('')}</tr></table></div>
 <div class="qs"><b>QC Section</b><div class="g"><div><span>Signed</span><i></i><em>Name: ${esc(qcs.join(', '))}</em></div><div><span>Checked</span><i></i><em>Name:</em></div></div></div></div>
 <div class="ft"><div>FR/STI-PR-05/001/03<br>KMI-FR-QA-003<br>No Doc : KMI-CS-QC-B-001</div><div>Rev 1 30/07/2026 · Rev 2 14/08/2026 · Rev 3 07/09/2026 · Rev 4 15/10/2026</div><div>Dicetak dari dashboard ${w(new Date().toISOString())} WIB</div></div>
