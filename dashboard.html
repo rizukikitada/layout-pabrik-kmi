@@ -222,7 +222,9 @@ table.iqg{border-collapse:collapse;width:100%;font-size:13px}.iqg td,.iqg th{bor
 .ngr td:not(.ked){background:rgba(229,57,53,.22)}.ngb{color:#ff6b6b;font-weight:800}.mgo{border:2px solid #14b8a6;border-radius:10px;padding:10px 12px;font-weight:700}.chk{display:flex;gap:10px;align-items:center;font-weight:700;color:#ff8a80}.chk input{width:22px;height:22px}
 .kn{display:block;font-size:12px;color:#d98200;white-space:normal;min-width:150px;font-weight:600}tr.btl td:not(.ked){opacity:.6}tr.btl td.n{text-decoration:line-through}
 .ken{white-space:normal;min-width:190px}
-.shs{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px;margin:34px 0 0;scroll-margin-top:12px}
+.shp{scroll-margin-top:12px}
+body.tbl .views,body.tbl #vHp,body.tbl #vTv,body.tbl #vMap{display:none!important}
+.shs{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px;margin:0 0 16px;scroll-margin-top:12px}
 .shs button{font:700 min(16px,max(11px,1.12vw))/1.2 Inter,sans-serif;overflow-wrap:anywhere;padding-left:4px!important;padding-right:4px!important;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:14px 10px;min-height:50px;cursor:pointer}
 .shs button[aria-selected=true]{background:var(--run);border-color:var(--run);color:#fff}.shs button:focus-visible{outline:3px solid #7fdcb4;outline-offset:2px}
 .shp>h2{margin-top:22px}
@@ -339,6 +341,7 @@ table.iqg{border-collapse:collapse;width:100%;font-size:13px}.iqg td,.iqg th{bor
   #vbFs{display:none}
 }
 /* layar penuh (tombol ⛶ atau dibuka dari ikon di layar utama HP): sembunyikan menu & judul */
+header.band{display:none!important}
 body.fs>nav,body.fs>footer,body.fs header.band,body.fs .views .msg{display:none!important}
 @media (display-mode:fullscreen),(display-mode:standalone){body>nav,body>footer,header.band,.views .msg{display:none!important}}
 @media (display-mode:fullscreen){#hpFs{display:none!important}}
@@ -381,6 +384,7 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
 </div></header>
 
 <main class="band"><div class="in">
+  <div class="shs" id="shs" role="tablist" aria-label="Pilih tabel"><button type="button" role="tab" id="sh-mon" data-s="mon" aria-controls="shp-mon">MONITOR</button><button type="button" role="tab" id="sh-mesin" data-s="mesin" aria-controls="shp-mesin">SEMUA MESIN</button><button type="button" role="tab" id="sh-dandori" data-s="dandori" aria-controls="shp-dandori">DANDORI</button><button type="button" role="tab" id="sh-setter" data-s="setter" aria-controls="shp-setter">SETTER</button><button type="button" role="tab" id="sh-material" data-s="material" aria-controls="shp-material">HANDLE MATERIAL</button><button type="button" role="tab" id="sh-qc" data-s="qc" aria-controls="shp-qc">QC</button><button type="button" role="tab" id="sh-ipqc" data-s="ipqc" aria-controls="shp-ipqc">IPQC</button><button type="button" role="tab" id="sh-m4" data-s="m4" aria-controls="shp-m4">4M CHANGE</button><button type="button" role="tab" id="sh-lbl" data-s="lbl" aria-controls="shp-lbl">LABEL</button><button type="button" role="tab" id="sh-util" data-s="util" aria-controls="shp-util">UTILISASI</button><button type="button" role="tab" id="sh-dt" data-s="dt" aria-controls="shp-dt">DOWNTIME</button><button type="button" role="tab" id="sh-oee" data-s="oee" aria-controls="shp-oee">PRODUK&shy;TIVITAS</button><button type="button" role="tab" id="sh-trace" data-s="trace" aria-controls="shp-trace">TRACE</button></div>
   <p class="live" id="live"><i></i><span>Menghubungkan…</span></p>
   <div class="views" role="group" aria-label="Tampilan">
     <button type="button" class="btn" id="vbHp" aria-pressed="false">Daftar mesin (HP)</button>
@@ -425,8 +429,8 @@ body.fs main.band,body.fs main.band>.in{padding-top:max(8px,env(safe-area-inset-
     <div class="card" id="side"></div>
   </div>
 
-  <div class="shs" id="shs" role="tablist" aria-label="Pilih tabel"><button type="button" role="tab" id="sh-mesin" data-s="mesin" aria-controls="shp-mesin">SEMUA MESIN</button><button type="button" role="tab" id="sh-dandori" data-s="dandori" aria-controls="shp-dandori">DANDORI</button><button type="button" role="tab" id="sh-setter" data-s="setter" aria-controls="shp-setter">SETTER</button><button type="button" role="tab" id="sh-material" data-s="material" aria-controls="shp-material">HANDLE MATERIAL</button><button type="button" role="tab" id="sh-qc" data-s="qc" aria-controls="shp-qc">QC</button><button type="button" role="tab" id="sh-ipqc" data-s="ipqc" aria-controls="shp-ipqc">IPQC</button><button type="button" role="tab" id="sh-m4" data-s="m4" aria-controls="shp-m4">4M CHANGE</button><button type="button" role="tab" id="sh-lbl" data-s="lbl" aria-controls="shp-lbl">LABEL</button><button type="button" role="tab" id="sh-util" data-s="util" aria-controls="shp-util">UTILISASI</button><button type="button" role="tab" id="sh-dt" data-s="dt" aria-controls="shp-dt">DOWNTIME</button><button type="button" role="tab" id="sh-oee" data-s="oee" aria-controls="shp-oee">PRODUK&shy;TIVITAS</button><button type="button" role="tab" id="sh-trace" data-s="trace" aria-controls="shp-trace">TRACE</button></div>
   <p class="msg" id="siapa" style="margin:8px 0 0" hidden></p>
+  <div class="shp" id="shp-mon" hidden></div>
   <div class="shp" id="shp-mesin" role="tabpanel" aria-labelledby="sh-mesin">
   <h2>Semua mesin</h2>
   <div class="scroll"><table>
@@ -1270,11 +1274,11 @@ $('bTri').onclick=()=>{const t=stat(cur)==='tri';stopCam();setMode(t?'tend':'tgo
 $('bStop').onclick=()=>{const e=ST.machines[cur.id];if(e&&!e.stop&&e.code&&!ph(e)){stopCam();setMode('xstop');return}if(mode==='finish'){if(confirm('FINISH DANDORI tanpa part, mesin '+cur.code+' STOP?'))kirim(true);return}stopCam();setMode('ostop')};
 
 /* ---------- tab sheet: hanya tabel yang dipilih yang terbuka; link langsung ?sheet=qc ---------- */
-const SHEETS=['mesin','dandori','setter','material','qc','ipqc','m4','lbl','util','dt','oee','trace'];
-function setSheet(v){if(!SHEETS.includes(v)||$('sh-'+v).hidden)v=(TABL[PERAN]||['mesin'])[0];localStorage.setItem('dashSheet',v);if(v==='util')setTimeout(loadUtil);if(v==='dt')setTimeout(loadDt);if(v==='oee')setTimeout(loadOee);if(v==='trace')setTimeout(()=>loadTrace());if(v==='ipqc')setTimeout(loadIq);if(v==='m4')setTimeout(loadM4);if(v==='lbl')setTimeout(loadLbl);SHEETS.forEach(k=>{const on=k===v;$('shp-'+k).hidden=!on;$('sh-'+k).setAttribute('aria-selected',on);$('sh-'+k).tabIndex=on?0:-1})}
-$('shs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSheet(b.dataset.s)});
+const SHEETS=['mon','mesin','dandori','setter','material','qc','ipqc','m4','lbl','util','dt','oee','trace'];
+function setSheet(v){if(!SHEETS.includes(v)||$('sh-'+v).hidden)v='mon';localStorage.setItem('dashSheet',v);if(v==='util')setTimeout(loadUtil);if(v==='dt')setTimeout(loadDt);if(v==='oee')setTimeout(loadOee);if(v==='trace')setTimeout(()=>loadTrace());if(v==='ipqc')setTimeout(loadIq);if(v==='m4')setTimeout(loadM4);if(v==='lbl')setTimeout(loadLbl);document.body.classList.toggle('tbl',v!=='mon');SHEETS.forEach(k=>{const on=k===v;$('shp-'+k).hidden=!on;$('sh-'+k).setAttribute('aria-selected',on);$('sh-'+k).tabIndex=on?0:-1})}
+$('shs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setSheet(b.dataset.s);if($('shs').getBoundingClientRect().top<0)$('shs').scrollIntoView({block:'start'})}});
 $('shs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=SHEETS.indexOf(document.activeElement.dataset.s),k=SHEETS[(i+d+SHEETS.length)%SHEETS.length];setSheet(k);$('sh-'+k).focus()});
-{const q=new URLSearchParams(location.search).get('sheet');setSheet(q||localStorage.getItem('dashSheet'));
+{const q=new URLSearchParams(location.search).get('sheet');setSheet(q||'mon');
   /* data mesin datang belakangan dan mendorong tabel ke bawah: ikuti terus sampai 15 detik atau sampai layar disentuh */
   if(q){const ke=()=>$('shs').scrollIntoView({block:'start'}),ro=new ResizeObserver(ke),EV=['pointerdown','touchstart','wheel','keydown'];
     const stop=()=>{ro.disconnect();EV.forEach(e=>removeEventListener(e,stop))};
@@ -2153,9 +2157,9 @@ const rndPin=()=>{let p;do p=String(100000+crypto.getRandomValues(new Uint32Arra
 const inp='font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%';
 function admRender(){$('admTb').innerHTML=ADM.map((t,i)=>`<tr><td><input data-i="${i}" data-k="n" value="${esc(t.n)}" maxlength="40" placeholder="nama" style="${inp};min-width:150px"></td><td><input data-i="${i}" data-k="p" value="${esc(t.p)}" inputmode="numeric" maxlength="12" style="${inp};width:110px;font-family:ui-monospace,Consolas,monospace"></td><td><select data-i="${i}" data-k="r" style="${inp};width:auto">${[['dandori','Dandori'],['setter','Setter'],['both','Dandori + setter'],['material','Material handling'],['qc','QC'],['ppic','PPIC (planning)'],['ppicdan','PPIC + Dandori']].map(([v,l])=>`<option value="${v}"${(t.r||'both')===v?' selected':''}>${l}</option>`).join('')}</select></td><td><button type="button" class="btn red small" data-del="${i}" aria-label="Hapus ${esc(t.n)}">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4" class="msg">Belum ada orang. Tekan + Tambah orang.</td></tr>'}
 async function admCall(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:admPin,...body})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Gagal ('+r.status+')'));return j}
-function terapPeran(){const t=TABL[PERAN],vis=SHEETS.filter(k=>k==='mesin'||!t||t.includes(k));SHEETS.forEach(k=>$('sh-'+k).hidden=!vis.includes(k));
+function terapPeran(){const t=TABL[PERAN],vis=SHEETS.filter(k=>k==='mon'||k==='mesin'||!t||t.includes(k));SHEETS.forEach(k=>$('sh-'+k).hidden=!vis.includes(k));
   $('shs').style.setProperty('--n',vis.length);$('shs').classList.toggle('sedikit',vis.length<5);$('bAdm').hidden=!!LIHAT[PERAN];$('lgAdd').hidden=!lihat('dan');$('stAdd').hidden=!lihat('set');
-  const a=localStorage.getItem('dashSheet');setSheet(t&&!t.includes(a)?t[0]:a);
+  const a=localStorage.getItem('dashSheet');setSheet(t&&a!=='mon'&&!t.includes(a)?t[0]:a);
   $('siapa').hidden=!PERAN;if(PERAN){$('siapa').innerHTML='Masuk sebagai <b>'+esc(NAMA)+'</b> ('+(PRN[PERAN]||PERAN)+')'+(LIHAT[PERAN]?' · hanya bagian Anda yang tampil':' · tim ENG, semua bagian tampil')+'<button type="button" id="bGanti">Ganti orang</button>';$('bGanti').onclick=hapusPeran}
   side()}
 function simpanPeran(j){if(!j||!j.peran||(j.peran===PERAN&&j.nama===NAMA))return;PERAN=j.peran;NAMA=j.nama||'';localStorage.setItem('dandoriPeran',PERAN);localStorage.setItem('dandoriNama',NAMA);terapPeran()}
