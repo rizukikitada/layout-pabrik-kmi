@@ -1822,9 +1822,10 @@ async function lbSrcIsi(){const v=$('lbSrc').value;$('lbSrc').innerHTML='<option
   try{const r=await fetch(API+'?lblsrc=31',{cache:'no-store'});if(!r.ok)throw 0;LSRC=(await r.json()).list||[]}catch{LSRC=[];$('lbSrc').innerHTML='<option value="">Data produksi tidak bisa dimuat (cek koneksi)</option>';return}
   $('lbSrc').innerHTML=LSRC.length?LSRC.map((x,i)=>`<option value="${i}">${esc(x.day.split('-').reverse().join('/'))} · ${esc(mcCode(x.machine))} · ${esc(x.code)} · OK ${fn(x.ok)} pcs</option>`).join(''):'<option value="">Belum ada hasil QC OK di 31 hari terakhir</option>';
   const k=LSRC.findIndex((x,i)=>String(i)===v);if(k>=0)$('lbSrc').value=v;lbSrcUbah()}
+const lbOkS=(x,k)=>k==='rh'?x.okRh:k==='lh'?x.okLh:x.ok,lbSdh=(x,k)=>((x.sdh||{})[k]||0);
 function lbSrcUbah(){const x=LSRC[+$('lbSrc').value];if(!x||$('lbSrc').value===''){$('lbSisi').innerHTML='';$('lbInfo').innerHTML='';return}
   lbSisiSet(x.code);$('lbTp').value=x.day;const p=matchPart(String(x.code).split('/')[0])||{};
-  $('lbInfo').innerHTML=`<b>OVERPACKING</b> · mesin <b>${esc(mcCode(x.machine))}</b> · part <b>${esc(x.code)}</b> ${esc(x.name||p.name||'')} · model <span class="mdc" style="background:${MODC(x.proj||p.proj)}">${esc(x.proj||p.proj||'–')}</span> · produksi ${esc(x.day.split('-').reverse().join('/'))} · hasil QC OK <b>${fn(x.ok)}</b>${x.okRh||x.okLh?` (RH ${fn(x.okRh)} · LH ${fn(x.okLh)})`:''} pcs · lot material <b>${esc(x.lot||'belum tercatat')}</b> · operator <b>${esc(x.op||'belum tercatat')}</b>`}
+  $('lbInfo').innerHTML=`<b>OVERPACKING</b> · mesin <b>${esc(mcCode(x.machine))}</b> · part <b>${esc(x.code)}</b> ${esc(x.name||p.name||'')} · model <span class="mdc" style="background:${MODC(x.proj||p.proj)}">${esc(x.proj||p.proj||'–')}</span> · produksi ${esc(x.day.split('-').reverse().join('/'))} · hasil QC OK <b>${fn(x.ok)}</b>${x.okRh||x.okLh?` (RH ${fn(x.okRh)} · LH ${fn(x.okLh)})`:''} pcs${(()=>{const K=duaSisi(x.code)?['rh','lh']:['p'];return K.some(k=>lbSdh(x,k))?' · sudah dilabel '+K.map(k=>(k==='p'?'':k.toUpperCase()+' ')+fn(lbSdh(x,k))+' (sisa '+fn(Math.max(0,lbOkS(x,k)-lbSdh(x,k)))+')').join(' · '):''})()} · lot material <b>${esc(x.lot||'belum tercatat')}</b> · operator <b>${esc(x.op||'belum tercatat')}</b>`}
 function lbIsi(){const L=M.filter(m=>iqBisa(ST.machines[m.id])),v=$('lbMc').value;
   $('lbMc').innerHTML=L.length?L.map(m=>`<option value="${esc(m.id)}">${esc(m.code)} · ${esc((ST.machines[m.id]||{}).code||'')}</option>`).join(''):'<option value="">Belum ada mesin jalan / setting</option>';
   if(L.some(m=>m.id===v))$('lbMc').value=v;lbMcUbah()}
@@ -1843,6 +1844,8 @@ $('lbGo').onclick=async()=>{const er=t=>{$('lbErr').textContent=t};er('');const 
   if(ovp&&(!sx||$('lbSrc').value===''))return er('Pilih data produksi (part + tanggal) untuk overpacking.');
   if(!e)return er('Pilih mesin yang sedang jalan / setting. Part yang sudah selesai produksi: pilih mode OVERPACKING.');const qty=+$('lbQty').value,n=+$('lbN').value;
   if(!Number.isInteger(qty)||qty<1)return er('Isi quantity per box (pcs).');if(!Number.isInteger(n)||n<1||n>200)return er('Jumlah label 1–200.');if(!$('lbTp').value)return er('Isi tanggal produksi.');if(pin.length<4)return er('Isi PIN pribadi Anda.');
+  if(sx){const sv=$('lbSisi').value,K=sv==='both'?['rh','lh']:[sv],lebih=K.filter(k=>qty*n+lbSdh(sx,k)>lbOkS(sx,k));
+    if(lebih.length&&!confirm('PERINGATAN: QTY MELEBIHI JUMLAH OK!\n\n'+lebih.map(k=>(k==='p'?'Part':k.toUpperCase())+': cetak '+fn(qty*n)+' pcs ('+n+' label × '+fn(qty)+')'+(lbSdh(sx,k)?' + sudah dilabel '+fn(lbSdh(sx,k)):'')+' = '+fn(qty*n+lbSdh(sx,k))+' pcs, hasil QC OK hanya '+fn(lbOkS(sx,k))+' pcs').join('\n')+'\n\nCek lagi qty per box / jumlah label. Tetap cetak?'))return}
   const p=matchPart(String(e.code).split('/')[0])||{};$('lbGo').disabled=true;
   try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,machine:id,label:{sisi:$('lbSisi').value,qty,n,tProd:$('lbTp').value,tDel:$('lbTd').value,shift:$('lbSh').value,proj:(sx&&sx.proj)||p.proj||'',...(sx?{src:{code:sx.code,day:sx.day}}:{})}})});const j=await r.json().catch(()=>({}));
     if(!r.ok){er(j.error||('Gagal menyimpan ('+r.status+')'));return}
@@ -1858,12 +1861,12 @@ function lbCetak(x,machine){const W=window.open('','_blank');if(!W)return alert(
 <tr><td colspan="2" class="pt"><img src="${logo}" alt="">PT.KITADA MANUFACTURING INDONESIA</td><td rowspan="3" class="ft">${fu?`<img src="${fu}" alt="">`:''}</td></tr>
 <tr><td colspan="2" class="nm" style="background:${bg}">${esc(pc.name)}</td></tr>
 <tr><td colspan="2" class="pn" style="background:${bg}">${esc(pc.code)}</td></tr>
-<tr class="md" style="background:${MODC(x.proj)}"><td>MODEL</td><td colspan="2">: ${esc(x.proj||'')}</td></tr>
-<tr class="qt"><td>QUANTITY</td><td colspan="2">: <b>${fn(x.qty)}</b> PCS</td></tr>
+<tr class="md"><td style="background:${MODC(x.proj)}">MODEL</td><td style="background:${MODC(x.proj)}">: ${esc(x.proj||'')}</td><td rowspan="2" class="ovpc">${x.ovp?'OV':''}</td></tr>
+<tr class="qt"><td>QUANTITY</td><td>: <b>${fn(x.qty)}</b> PCS</td></tr>
 <tr class="h"><td>PRODUKSI</td><td>QUALITY</td><td>PPIC &amp; DELIVERY</td></tr>
-<tr class="kd"><td>A.B.C.D.E.F.G.H.I.J.<br>K.L.M.N.O.P.Q.R.S<br>T.U.V.W.X.Y.Z. OV.TR.<br>@. %. -. +.</td><td>QA. QB. QC<br><br>QE. QF. TR</td><td>PG. PF<br><br>PD. PR</td></tr>
+<tr class="kd"><td class="nmo">${x.op?`<b>${esc(x.op)}</b><small>Operator</small>`:'<small>Operator</small>'}</td><td class="nmo">${x.qcBy?`<b>${esc(x.qcBy)}</b><small>QC</small>`:'<small>QC</small>'}</td><td class="pp4"><table><tr><td>PG</td><td>PF</td></tr><tr><td>PD</td><td>PR</td></tr></table></td></tr>
 <tr class="h"><td>TANGGAL PRODUKSI</td><td>TANGGAL INSPEKSI</td><td>TANGGAL DELIVERY</td></tr>
-<tr class="tg"><td>${d(x.tProd)} · S${esc(x.shift)}</td><td></td><td>${d(x.tDel)}</td></tr>
+<tr class="tg"><td>${d(x.tProd)} · S${esc(x.shift)}</td><td>${d(x.tIns)}</td><td>${d(x.tDel)}</td></tr>
 <tr class="tr"><td colspan="3"><div><img class="qr" src="${qr(no)}" alt=""><div><b>${esc(no)}</b><br>${esc(mcCode(machine))} · Shift ${esc(x.shift)}${x.op?' · Op '+esc(x.op):''}<br>Lot ${esc(x.lot||'-')}${x.jenis?' · '+esc(x.jenis):''}</div></div></td></tr></table></div>`};
   const pg=[];for(let i=0;i<L.length;i+=8)pg.push(L.slice(i,i+8));
   W.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Label ${esc(x.id)}</title><style>
@@ -1873,8 +1876,8 @@ function lbCetak(x,machine){const W=window.open('','_blank');if(!W)return alert(
 .pt{font:700 10px/1 Arial Narrow,Arial,sans-serif;height:6.5mm;text-align:left!important;white-space:nowrap}.pt img{height:5mm;vertical-align:middle;margin-right:3px}
 .ft img{max-width:100%;max-height:16mm;object-fit:contain}.nm{font:700 12px Arial;height:5.5mm}.pn{font:700 17px Arial;height:6.5mm}
 .md td,.qt td{text-align:left;font-size:9.5px;height:4mm;border-left:0;border-right:0}.md td:first-child,.qt td:first-child{border-left:1px solid #000}
-.h td{font-weight:700;font-size:7.5px;height:4mm}.kd td{font-size:7.5px;height:10.5mm;line-height:1.15}.tg td{height:4.5mm;font-size:9px;font-weight:700}
-.tr td{text-align:left;padding:1px 3px}.tr td>div{display:flex;gap:5px;align-items:center}.tr .qr{width:12.5mm;height:12.5mm;image-rendering:pixelated;flex:none}.tr b{font-size:11px}
+.h td{font-weight:700;font-size:7.5px;height:4mm}.kd td{font-size:7.5px;height:10.5mm;line-height:1.15}.kd td.nmo{vertical-align:middle}.nmo b{display:block;font-size:12px;line-height:1.2}.nmo small{display:block;font-size:7.5px;color:#444}.kd td.pp4{padding:0}.pp4 table{width:100%;height:10.5mm;border-collapse:collapse}.pp4 table td{border:1px solid #000;border-top:0;font-size:12px;font-weight:700;width:50%;height:auto;vertical-align:top;text-align:left;padding:1px 3px}.pp4 table{border:0!important;margin:0}.pp4 tr:last-child td{border-bottom:0!important}.pp4 tr td:first-child{border-left:0!important}.pp4 tr td:last-child{border-right:0!important}.pp4 tr:first-child td{border-top:0!important}.tg td{height:4.5mm;font-size:9px;font-weight:700}
+.tr td{text-align:left;padding:1px 3px}.tr td>div{display:flex;gap:5px;align-items:center}.tr .qr{width:12.5mm;height:12.5mm;image-rendering:pixelated;flex:none}.tr b{font-size:11px}.ovpc{text-align:center!important;vertical-align:middle;font-weight:800;font-size:15.5px!important;letter-spacing:.3px;padding:0 2px!important;background:#fff}
 </style></head><body>${pg.map(p=>`<div class="pg">${p.map(satu).join('')}</div>`).join('')}
 <script>addEventListener('load',()=>setTimeout(()=>print(),400))<\/script><\/body></html>`);W.document.close()}
 /* buka dari QR label: dashboard.html?lbl=L261228-004-R01 -> tab TRACE */
